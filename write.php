@@ -8,12 +8,15 @@ declare(strict_types=1);
 //   php write.php [folder]          var/turnout by default
 // Then start the viewer on the folder (see the viewer's README).
 
+use Nyholm\Psr7\Factory\Psr17Factory;
 use Turnout\Demo\Users\App;
 use Turnout\Demo\Users\Log;
 use Turnout\Demo\Users\Request;
 use Turnout\Demo\Users\Response;
 use Turnout\Demo\Users\User;
 use Turnout\Demo\Users\Users;
+use Turnout\Demo\Web\Web;
+use Turnout\Http\Respond;
 use Turnout\Pipeline\Export\PipelineExport;
 use Turnout\Pipeline\Pipeline;
 use Turnout\Pipeline\Trace\Recorder;
@@ -59,9 +62,13 @@ function run(Pipeline $app, Request $request, string $label, string $folder): Re
 $password = ['password' => 'correct horse', 'confirm' => 'correct horse', 'terms' => 'yes'];
 $app = App::pipeline(new Users(['ada' => new User('ada', 'ada@example.com'), 'alan' => new User('alan', 'alan@example.org')]), new Log(working: false));
 
-// the pipeline, once per version: a trace names the version it ran on
-$pipeline = PipelineExport::of($app->describe());
-write("$folder/pipelines/{$pipeline['name']}-{$pipeline['version']}.json", $pipeline);
+// the pipelines, once per version: a trace names the version it ran on. The application, and the
+// application on the web (a PSR-7 request read, the application run, its response written)
+$factory = new Psr17Factory();
+foreach ([$app, Web::pipeline(new Users(), new Respond($factory, $factory))] as $shown) {
+    $pipeline = PipelineExport::of($shown->describe());
+    write("$folder/pipelines/{$pipeline['name']}-{$pipeline['version']}.json", $pipeline);
+}
 
 foreach ([
     new Request('POST', '/users', ['name' => 'grace', 'email' => 'grace@example.com', ...$password]),
