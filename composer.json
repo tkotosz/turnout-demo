@@ -10,6 +10,10 @@
         },
         {
             "type": "path",
+            "url": "../turnout"
+        },
+        {
+            "type": "path",
             "url": "../types"
         },
         {
@@ -27,7 +31,10 @@
     ],
     "require": {
         "php": ">=8.4",
+        "nyholm/psr7": "^1.8",
+        "nyholm/psr7-server": "^1.1",
         "turnout/pipeline": "dev-main",
+        "turnout/turnout": "dev-main",
         "turnout/types": "dev-main"
     },
     "require-dev": {
