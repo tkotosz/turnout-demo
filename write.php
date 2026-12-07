@@ -8,7 +8,6 @@ declare(strict_types=1);
 //   php write.php [folder]          var/turnout by default
 // Then start the viewer on the folder (see the viewer's README).
 
-use Nyholm\Psr7\Factory\Psr17Factory;
 use Turnout\Demo\Users\App;
 use Turnout\Demo\Users\Log;
 use Turnout\Demo\Users\Request;
@@ -16,6 +15,7 @@ use Turnout\Demo\Users\Response;
 use Turnout\Demo\Users\User;
 use Turnout\Demo\Users\Users;
 use Turnout\Demo\Web\Web;
+use Turnout\Http\Message\HttpFactory;
 use Turnout\Http\Respond;
 use Turnout\Pipeline\Export\PipelineExport;
 use Turnout\Pipeline\Pipeline;
@@ -64,7 +64,7 @@ $app = App::pipeline(new Users(['ada' => new User('ada', 'ada@example.com'), 'al
 
 // the pipelines, once per version: a trace names the version it ran on. The application, and the
 // application on the web (a PSR-7 request read, the application run, its response written)
-$factory = new Psr17Factory();
+$factory = new HttpFactory();
 foreach ([$app, Web::pipeline(new Users(), new Respond($factory, $factory))] as $shown) {
     $pipeline = PipelineExport::of($shown->describe());
     write("$folder/pipelines/{$pipeline['name']}-{$pipeline['version']}.json", $pipeline);
