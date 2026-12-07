@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Turnout\Demo\Users;
 
-use Turnout\NoThrow;
+use Turnout\Pipeline\NoThrow;
 
 /** A request, as small as the demo needs. */
 final readonly class Request

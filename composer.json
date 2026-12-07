@@ -6,7 +6,7 @@
     "repositories": [
         {
             "type": "path",
-            "url": "../turnout"
+            "url": "../pipeline"
         },
         {
             "type": "path",
@@ -27,7 +27,7 @@
     ],
     "require": {
         "php": ">=8.4",
-        "turnout/turnout": "dev-main",
+        "turnout/pipeline": "dev-main",
         "turnout/types": "dev-main"
     },
     "require-dev": {

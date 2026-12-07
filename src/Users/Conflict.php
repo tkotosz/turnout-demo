@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Turnout\Demo\Users;
 
-use Turnout\NoThrow;
+use Turnout\Pipeline\NoThrow;
 
 /** The answer to an email already taken. */
 final class Conflict

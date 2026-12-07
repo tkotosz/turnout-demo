@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Turnout\Demo\Users;
 
-use Turnout\NoThrow;
+use Turnout\Pipeline\NoThrow;
 
 /** The answer to a listing: one line per user. */
 final class Listed

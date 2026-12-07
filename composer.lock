@@ -4,15 +4,15 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "9b887423e9445a12d4d75ace9d49c69d",
+    "content-hash": "f418e085cc07c2b95dfdd9a9d553b59d",
     "packages": [
         {
-            "name": "turnout/turnout",
+            "name": "turnout/pipeline",
             "version": "dev-main",
             "dist": {
                 "type": "path",
-                "url": "../turnout",
-                "reference": "92cef0f3cc3903588018d5ecf8504effa15248d3"
+                "url": "../pipeline",
+                "reference": "4261db717e99cc21cedc8b054052a3c84dd860fc"
             },
             "require": {
                 "php": ">=8.4",
@@ -23,19 +23,15 @@
                 "phpunit/phpunit": "^13.5",
                 "turnout/phpstan-extension": "dev-main"
             },
-            "bin": [
-                "bin/turnout"
-            ],
             "type": "library",
             "autoload": {
                 "psr-4": {
-                    "Turnout\\": "src/"
+                    "Turnout\\Pipeline\\": "src/"
                 }
             },
             "autoload-dev": {
                 "psr-4": {
-                    "Turnout\\Tests\\": "tests/",
-                    "Turnout\\Examples\\": "examples/"
+                    "Turnout\\Pipeline\\Tests\\": "tests/"
                 }
             },
             "license": [
@@ -2094,7 +2090,7 @@
             "dist": {
                 "type": "path",
                 "url": "../phpstan-extension",
-                "reference": "477dfceecab8125010076a68e5af15edf28f3e66"
+                "reference": "4ee5e8c7abd4c5e9c47dc1882c4cf9361d7292d8"
             },
             "require": {
                 "php": ">=8.4",
@@ -2104,7 +2100,7 @@
             },
             "require-dev": {
                 "phpunit/phpunit": "^13.5",
-                "turnout/turnout": "dev-main"
+                "turnout/pipeline": "dev-main"
             },
             "type": "phpstan-extension",
             "extra": {
@@ -2125,7 +2121,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "PHPStan support for turnout/turnout: which errors a pipeline can end with, whether every one is handled, whether a step that says it throws nothing really does not",
+            "description": "PHPStan support for turnout/pipeline: which errors a pipeline can end with, whether every one is handled, whether a step that says it throws nothing really does not",
             "keywords": [
                 "phpstan",
                 "pipeline",
@@ -2242,7 +2238,7 @@
     "aliases": [],
     "minimum-stability": "dev",
     "stability-flags": {
-        "turnout/turnout": 20,
+        "turnout/pipeline": 20,
         "turnout/types": 20,
         "turnout/phpstan-extension": 20
     },

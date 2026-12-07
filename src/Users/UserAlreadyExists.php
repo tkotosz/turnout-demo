@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Turnout\Demo\Users;
 
-use Turnout\DomainError;
-use Turnout\NoThrow;
+use Turnout\Pipeline\DomainError;
+use Turnout\Pipeline\NoThrow;
 
 final readonly class UserAlreadyExists implements DomainError
 {

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Turnout\Demo\Users;
 
-use Turnout\Invalid;
-use Turnout\NoThrow;
+use Turnout\Pipeline\Invalid;
+use Turnout\Pipeline\NoThrow;
 
 /** Every problem of an import at once, row by row (counted from 1). */
 final class ReportInvalidRows

@@ -1,6 +1,6 @@
 # Turnout demo
 
-A small users application built with Turnout (`turnout/turnout`): typed two-track pipelines, values on
+A small users application built with Turnout's pipelines (`turnout/pipeline`): typed two-track pipelines, values on
 one track and domain errors on the other, checked by PHPStan.
 
 - **Routes** chosen by `Pipeline::choose()`: create a user, import users, list them, get one,
@@ -18,7 +18,7 @@ it.
 ## Running it
 
 Until the packages are published, it takes them from the folders beside it (composer path
-repositories): `turnout`, `types`, `phpstan-extension`, `phpstan-utility-types`,
+repositories): `pipeline`, `types`, `phpstan-extension`, `phpstan-utility-types`,
 `phpstan-no-throw`.
 
 ```sh
@@ -26,12 +26,12 @@ composer install
 vendor/bin/phpunit                         # every request answered as it should be
 vendor/bin/phpstan analyse                 # level max, with Turnout's PHPStan extension
 
-php record.php                             # a few requests run, their traces kept in var/traces
-vendor/bin/turnout view --traces var/traces   # the viewer on http://127.0.0.1:8070, runs to replay
+php write.php                              # its pipeline and a few runs, as documents in var/turnout
 ```
 
-`pipelines.php` lists the pipelines the viewer shows; `vendor/bin/turnout view` reads it by
-default.
+`write.php` writes the pipeline's document (`var/turnout/pipelines/`) and a trace of each request
+it runs (`var/turnout/traces/`), with the library's `PipelineExport` and `Recorder`. Start the
+Turnout viewer on that folder to see the flow and replay the runs (see the viewer's README).
 
 ## License
 
