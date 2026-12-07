@@ -1,0 +1,53 @@
+{
+    "name": "turnout/demo",
+    "description": "A small users application built with Turnout: routes, a sign-up, an import, a comparison, a log that can fail",
+    "type": "project",
+    "license": "MIT",
+    "repositories": [
+        {
+            "type": "path",
+            "url": "../turnout"
+        },
+        {
+            "type": "path",
+            "url": "../types"
+        },
+        {
+            "type": "path",
+            "url": "../phpstan-extension"
+        },
+        {
+            "type": "path",
+            "url": "../phpstan-utility-types"
+        },
+        {
+            "type": "path",
+            "url": "../phpstan-no-throw"
+        }
+    ],
+    "require": {
+        "php": ">=8.4",
+        "turnout/turnout": "dev-main",
+        "turnout/types": "dev-main"
+    },
+    "require-dev": {
+        "phpstan/phpstan": "^2.4",
+        "phpunit/phpunit": "^13.5",
+        "turnout/phpstan-extension": "dev-main"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Turnout\\Demo\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Turnout\\Demo\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "sort-packages": true
+    }
+}

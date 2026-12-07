@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  # Weekly run, to notice when a new release of the library or of PHPStan or PHPUnit breaks the demo
+  schedule:
+    - cron: '0 2 * * 6'
+
+permissions:
+  contents: read
+
+# a new push to a branch or pull request cancels its runs that are still going
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: PHP ${{ matrix.php }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # every PHP version composer.json allows (>=8.4)
+        php: ['8.4', '8.5', '8.6']
+    # the demo and, beside it, the packages it takes: composer.json's path repositories, until
+    # they are published
+    defaults:
+      run:
+        working-directory: demo
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: demo
+
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/turnout
+          path: turnout
+
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/types
+          path: types
+
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/phpstan-extension
+          path: phpstan-extension
+
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/phpstan-utility-types
+          path: phpstan-utility-types
+
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/phpstan-no-throw
+          path: phpstan-no-throw
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          tools: composer:v2
+
+      - name: Validate composer.json
+        run: composer validate --strict
+
+      - name: Install dependencies
+        run: composer update --no-interaction --no-progress
+
+      - name: Run the tests
+        run: vendor/bin/phpunit
+
+      - name: Run PHPStan (level max)
+        run: vendor/bin/phpstan analyse --no-progress

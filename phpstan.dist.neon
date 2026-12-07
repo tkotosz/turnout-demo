@@ -1,0 +1,12 @@
+includes:
+    - vendor/turnout/phpstan-utility-types/extension.neon
+    - vendor/turnout/phpstan-no-throw/extension.neon
+    - vendor/turnout/phpstan-extension/extension.neon
+
+parameters:
+    level: max
+    paths:
+        - src
+        - tests
+        - pipelines.php
+        - record.php
