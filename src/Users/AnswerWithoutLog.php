@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Turnout\Demo\Users;
 
-use Turnout\NoThrow;
+use Turnout\Pipeline\NoThrow;
 
 /** The conflict could not be logged: it is answered all the same. */
 final readonly class AnswerWithoutLog

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Turnout\Demo\Users;
 
-use Turnout\BrokenPipe;
-use Turnout\NoneAccepted;
-use Turnout\NoThrow;
-use Turnout\Pipeline;
+use Turnout\Pipeline\BrokenPipe;
+use Turnout\Pipeline\NoneAccepted;
+use Turnout\Pipeline\NoThrow;
+use Turnout\Pipeline\Pipeline;
 
 /** The application: two routes, and every error answered. */
 final class App

@@ -8,5 +8,4 @@ parameters:
     paths:
         - src
         - tests
-        - pipelines.php
-        - record.php
+        - write.php

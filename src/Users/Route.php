@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Turnout\Demo\Users;
 
-use Turnout\NoThrow;
-use Turnout\NotAccepted;
+use Turnout\Pipeline\NoThrow;
+use Turnout\Pipeline\NotAccepted;
 
 /** A guard: the request is for this method and path (a path ending in `*` takes the rest). */
 final readonly class Route
