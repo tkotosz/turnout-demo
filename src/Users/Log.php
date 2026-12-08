@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Turnout\Demo\Users;
 
-/** Where the app writes what happened: in memory, for the demo; it can be down, as a real one can. */
+/** Where the application writes what happened: in memory, for the demo. It can be down, as a real one can. */
 final class Log
 {
     /** @var list<string> */

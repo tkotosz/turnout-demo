@@ -11,9 +11,9 @@ declare(strict_types=1);
 
 use Nyholm\Psr7\Factory\Psr17Factory;
 use Nyholm\Psr7Server\ServerRequestCreator;
+use Turnout\Demo\Api;
 use Turnout\Demo\Users\User;
 use Turnout\Demo\Users\Users;
-use Turnout\Demo\Web\Web;
 use Turnout\Http\Emitter;
 use Turnout\Http\Handler;
 use Turnout\Http\Respond;
@@ -27,4 +27,4 @@ $request = new ServerRequestCreator($factory, $factory, $factory, $factory)->fro
 $users = new Users(['ada' => new User('ada', 'ada@example.com'), 'alan' => new User('alan', 'alan@example.org')]);
 $traces = new Traces(getenv('TURNOUT_TRACES') ?: __DIR__ . '/../var/traces', Keep::Every, values: true);
 
-Emitter::emit(new Handler(Web::pipeline($users, new Respond($factory, $factory)), traces: $traces)->handle($request));
+Emitter::emit(new Handler(Api::pipeline($users, new Respond($factory, $factory)), traces: $traces)->handle($request));

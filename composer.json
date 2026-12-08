@@ -1,6 +1,6 @@
 {
     "name": "turnout/demo",
-    "description": "A small users application built with Turnout: routes, a sign-up, an import, a comparison, a log that can fail",
+    "description": "A small users API built with Turnout: routes, a sign-up, an import, a comparison, a log that can fail",
     "type": "project",
     "license": "MIT",
     "repositories": [

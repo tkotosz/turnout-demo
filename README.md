@@ -1,41 +1,54 @@
 # Turnout demo
 
-A small users application built with Turnout's pipelines (`turnout/pipeline`): typed two-track pipelines, values on
-one track and domain errors on the other, checked by PHPStan.
+A small users API built with Turnout: the web framework (`turnout/turnout`) on the typed
+two-track pipelines (`turnout/pipeline`), values on one track and domain errors on the other,
+checked by PHPStan.
 
-- **Routes** chosen by `Pipeline::choose()`: create a user, import users, list them, get one,
-  compare two.
-- **A sign-up** checked with `Pipeline::validateAll()`: every field's problem reported at once.
-- **An import** of rows checked with `Pipeline::validateEach()`, then saved with
-  `Pipeline::each()`.
-- **A comparison** of two users found with `Pipeline::all()`.
-- **Errors handled** on the error track: a conflict answered by a pipeline of its own (logged, and
-  answered all the same when the log is down), a missing user, a store that is down.
+## Reading it
 
-`src/Users/App.php` builds the whole flow; every step, check and handler is a small class beside
-it.
+Start with `src/Api.php`: the whole application as one pipeline. A `choose` of five routes, each
+read top to bottom (the route; what it needs read from the request into typed values; the
+domain's steps; the response), then the errors every route can give, answered once.
+
+| Route | What it shows |
+|---|---|
+| `POST /users` | the body read into a `SignUp`; every field checked at once (`validateAll`); a conflict answered by a pipeline of its own (`tee` to a log that can be down, then a 409) |
+| `POST /users/import` | rows read from JSON; every row checked at once (`validateEach`); each saved (`each`), the first conflict stopping it |
+| `GET /users` | each user described (`each`); the listing audited on the way (`tee`) |
+| `GET /users/{name}` | a typed route parameter; not found answered after the routes |
+| `GET /compare/{first}/{second}` | both users found (`all`), the first not found stopping it |
+
+After the routes: no such user 404, a body that cannot be read 400, no route 404 (problem
+details, RFC 9457), and anything that broke (the store down) 500.
+
+The folders:
+
+- `src/Users/`: the domain, no HTTP: `User`, `Users` (the store; it can be down), the errors,
+  `SaveUser`, `Log`.
+- `src/SignUp/`, `src/Import/`, `src/Lookup/`: each route's steps: reading the request, the
+  checks, the responses.
+- `src/Conflict/`: an email address taken, answered for the sign-up and the import alike.
+- `src/Body.php`, `src/Unreadable.php`: a request's body as fields (a form or a JSON object).
+
+Every step is a small class taking one value and giving the next, or a domain error.
 
 ## On the web
 
-`src/Web/Web.php` is the application's HTTP API, written with Turnout's web framework
-(`turnout/turnout`): the requests it takes, each by its route (`GET /users/{name}`, …), read into
-the application's own `Request` (a form or a JSON body), the application's pipeline run (with its
-own routing: `write.php` drives it without HTTP), its `Response` written as a PSR-7 one. A request
-the API does not take is answered 404, a body it cannot read 400, both as problem details
-(RFC 9457); anything that breaks 500. `public/index.php` is the front controller:
+`public/index.php` is the front controller: the request read from PHP's globals (with
+`nyholm/psr7-server`), answered by the `Handler`, sent by the `Emitter`.
 
 ```sh
 php -S 127.0.0.1:8080 -t public
-curl http://127.0.0.1:8080/users/ada                       # ada <ada@example.com>
+curl http://127.0.0.1:8080/users/ada                       # {"name":"ada","email":"ada@example.com"}
 curl -d name=grace -d email=grace@example.com -d password='correct horse' \
-     -d confirm='correct horse' -d terms=yes http://127.0.0.1:8080/users    # created grace
+     -d confirm='correct horse' -d terms=yes http://127.0.0.1:8080/users    # 201, grace
 ```
 
 The users are kept in memory: every request starts again from ada and alan.
 
 Every request's run is kept in `var/traces` (or the folder `TURNOUT_TRACES` names), labeled with
-its route, with the `Web` pipeline's document beside them. The viewer started on the folder
-replays them: `npm start -- ../demo/var/traces` in the viewer.
+its route, with the pipeline's document beside them. The viewer started on the folder replays
+them: `npm start -- ../demo/var/traces` in the viewer.
 
 ## Running it
 
@@ -45,16 +58,11 @@ repositories): `pipeline`, `turnout`, `types`, `phpstan-extension`, `phpstan-uti
 
 ```sh
 composer install
-vendor/bin/phpunit                         # every request answered as it should be, on the web too
+vendor/bin/phpunit                         # every request answered as it should be, on a real server too
 vendor/bin/phpstan analyse                 # level max, with Turnout's PHPStan extension
 
-php write.php                              # its pipeline and a few runs, as documents in var/turnout
+php write.php                              # a few requests' runs, kept in var/traces, for the viewer
 ```
-
-`write.php` writes the pipelines' documents (the application's and the web edge's, in
-`var/turnout/pipelines/`) and a trace of each request
-it runs (`var/turnout/traces/`), with the library's `PipelineExport` and `Recorder`. Start the
-Turnout viewer on that folder to see the flow and replay the runs (see the viewer's README).
 
 ## License
 

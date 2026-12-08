@@ -420,7 +420,7 @@
             "dist": {
                 "type": "path",
                 "url": "../pipeline",
-                "reference": "0dd7611f39e33d2a4e2facde82c946753a5a859d"
+                "reference": "6992198f838d1c5777ae6c1826d83384e36a6440"
             },
             "require": {
                 "php": ">=8.4",
