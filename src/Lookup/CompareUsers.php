@@ -30,6 +30,6 @@ final readonly class CompareUsers
                 'first' => Pipeline::for(Compared::class)->pipe(new FindCompared($this->users, 'first')),
                 'second' => Pipeline::for(Compared::class)->pipe(new FindCompared($this->users, 'second')),
             ]))
-            ->pipe(new Compare());
+            ->pipe(Compare::class);
     }
 }
