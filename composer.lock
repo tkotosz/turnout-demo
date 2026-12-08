@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "8ca99110f02c732529d6357c41ce94d7",
+    "content-hash": "2c0a131db39b783c1e02062c68d57885",
     "packages": [
         {
             "name": "nyholm/psr7",
@@ -443,6 +443,51 @@
             "published-time": "2023-04-11T06:15:22+00:00"
         },
         {
+            "name": "tkotosz/container",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "../container",
+                "reference": "244a029e0d0c30e1a5b88e4ac6b1fd9bf3cfc4a4"
+            },
+            "require": {
+                "php": ">=8.4",
+                "psr/container": "^2.0"
+            },
+            "provide": {
+                "psr/container-implementation": "1.1|2.0"
+            },
+            "require-dev": {
+                "phpstan/phpstan": "^2.4",
+                "phpunit/phpunit": "^13.5"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Tkotosz\\Container\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Tkotosz\\Container\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "A small PSR-11 container: autowiring by constructor, a few definitions, each entry built once, get() typed for PHPStan, errors naming the chain",
+            "keywords": [
+                "autowiring",
+                "container",
+                "dependency injection",
+                "di",
+                "psr-11"
+            ],
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
             "name": "tkotosz/no-throw",
             "version": "dev-main",
             "dist": {
@@ -531,7 +576,7 @@
             "dist": {
                 "type": "path",
                 "url": "../pipeline",
-                "reference": "d09ec755242a1630a5a47727e4c9d4ad8293fd53"
+                "reference": "38465dc6fe1e1f834ac826ca497cf7b746cd9b3d"
             },
             "require": {
                 "php": ">=8.4",
@@ -570,7 +615,7 @@
             "dist": {
                 "type": "path",
                 "url": "../turnout",
-                "reference": "efafbdd58cfaa76ab0dbb352bf7169e674390ae2"
+                "reference": "2085295692ade74e014416b8265640b77ebc0392"
             },
             "require": {
                 "php": ">=8.4",
@@ -582,6 +627,7 @@
                 "psr/http-message-implementation": "^1.0 || ^2.0",
                 "psr/http-server-handler": "^1.0",
                 "psr/http-server-middleware": "^1.0",
+                "tkotosz/container": "dev-main",
                 "tkotosz/no-throw": "dev-main",
                 "tkotosz/types": "dev-main",
                 "turnout/pipeline": "dev-main"
@@ -2815,7 +2861,7 @@
             "dist": {
                 "type": "path",
                 "url": "../phpstan-no-throw",
-                "reference": "af414c9337fe79521368f585c440a3760ad7bd6b"
+                "reference": "6f8261fd7f368e18684b9012a7a737f263a491ab"
             },
             "require": {
                 "php": ">=8.4",
@@ -2918,7 +2964,7 @@
             "dist": {
                 "type": "path",
                 "url": "../phpstan-extension",
-                "reference": "2836d35363fef89fdb03ee2856c4d1e3d9b56846"
+                "reference": "9511e388bca13c81923c9c9d43335e01b2f4a892"
             },
             "require": {
                 "php": ">=8.4",
