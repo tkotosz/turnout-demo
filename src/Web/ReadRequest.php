@@ -4,18 +4,20 @@ declare(strict_types=1);
 
 namespace Turnout\Demo\Web;
 
-use Psr\Http\Message\ServerRequestInterface;
 use Turnout\Demo\Users\Request;
+use Turnout\Http\Routing\Matched;
 
 /**
- * A PSR-7 request read into the application's own request: its method, its path, and its body's
- * fields (a form, or a JSON object), with `rows` (a list of records, for an import) apart. The
- * application then works with typed values, not with PSR-7's.
+ * A request a route of the API took, read into the application's own request: its method, its
+ * path, and its body's fields (a form, or a JSON object), with `rows` (a list of records, for an
+ * import) apart. The application then works with typed values, not with PSR-7's.
  */
 final class ReadRequest
 {
-    public function __invoke(ServerRequestInterface $request): Request|Unreadable
+    /** @param Matched<array<string, string|int>> $matched */
+    public function __invoke(Matched $matched): Request|Unreadable
     {
+        $request = $matched->request;
         $fields = $request->getParsedBody();
         if (str_starts_with($request->getHeaderLine('Content-Type'), 'application/json')) {
             $fields = json_decode((string) $request->getBody(), true);

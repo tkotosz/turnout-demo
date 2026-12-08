@@ -10,13 +10,16 @@ use Turnout\Demo\Users\App;
 use Turnout\Demo\Users\Log;
 use Turnout\Demo\Users\Users;
 use Turnout\Http\Respond;
+use Turnout\Http\Routing\Route;
 use Turnout\Http\ServerError;
+use Turnout\Pipeline\NoneAccepted;
 use Turnout\Pipeline\Pipeline;
 
 /**
- * The application on the web: a PSR-7 request read into the application's own request, the
- * application's pipeline, its response written as a PSR-7 one. A request it cannot read is
- * answered 400; anything that breaks on the way, 500.
+ * The application's HTTP API, with the framework: the requests it takes (each by its route), read
+ * into the application's own request, the application's pipeline (its own routing: it is driven
+ * without HTTP too), its response written as a PSR-7 one. A request the API does not take is
+ * answered 404, one it cannot read 400, both as problem details; anything that breaks, 500.
  */
 final class Web
 {
@@ -24,10 +27,18 @@ final class Web
     public static function pipeline(Users $users, Respond $respond, Log $log = new Log()): Pipeline
     {
         return Pipeline::for(ServerRequestInterface::class, 'Web')
+            ->pipe(Pipeline::choose(
+                Pipeline::for(ServerRequestInterface::class)->pipe(Route::get('/users')),
+                Pipeline::for(ServerRequestInterface::class)->pipe(Route::get('/users/{name}')),
+                Pipeline::for(ServerRequestInterface::class)->pipe(Route::post('/users')),
+                Pipeline::for(ServerRequestInterface::class)->pipe(Route::post('/users/import')),
+                Pipeline::for(ServerRequestInterface::class)->pipe(Route::get('/compare/{first}/{second}')),
+            ))
             ->pipe(new ReadRequest())
             ->pipe(App::pipeline($users, $log))
             ->pipe(new WriteResponse($respond))
-            ->pipeError(static fn (Unreadable $e): ResponseInterface => $respond->text(400, $e->reason), 'Answer unreadable')
+            ->pipeError(static fn (NoneAccepted $e): ResponseInterface => $respond->problem(404, 'Not Found'), 'Answer not found')
+            ->pipeError(static fn (Unreadable $e): ResponseInterface => $respond->problem(400, 'Unreadable request', $e->reason), 'Answer unreadable')
             ->pipeError(new ServerError($respond->text(500, 'something broke')));
     }
 }
