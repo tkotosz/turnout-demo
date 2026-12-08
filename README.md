@@ -17,10 +17,12 @@ it.
 
 ## On the web
 
-`src/Web/Web.php` is the application on the web, with Turnout's HTTP edge (`turnout/turnout`): a
-PSR-7 request read into the application's own `Request` (a form or a JSON body), the application's
-pipeline run, its `Response` written as a PSR-7 one. A body it cannot read is answered 400,
-anything that breaks 500. `public/index.php` is the front controller:
+`src/Web/Web.php` is the application's HTTP API, written with Turnout's web framework
+(`turnout/turnout`): the requests it takes, each by its route (`GET /users/{name}`, …), read into
+the application's own `Request` (a form or a JSON body), the application's pipeline run (with its
+own routing: `write.php` drives it without HTTP), its `Response` written as a PSR-7 one. A request
+the API does not take is answered 404, a body it cannot read 400, both as problem details
+(RFC 9457); anything that breaks 500. `public/index.php` is the front controller:
 
 ```sh
 php -S 127.0.0.1:8080 -t public
@@ -31,11 +33,15 @@ curl -d name=grace -d email=grace@example.com -d password='correct horse' \
 
 The users are kept in memory: every request starts again from ada and alan.
 
+Every request's run is kept in `var/traces` (or the folder `TURNOUT_TRACES` names), labeled with
+its route, with the `Web` pipeline's document beside them. The viewer started on the folder
+replays them: `npm start -- ../demo/var/traces` in the viewer.
+
 ## Running it
 
 Until the packages are published, it takes them from the folders beside it (composer path
 repositories): `pipeline`, `turnout`, `types`, `phpstan-extension`, `phpstan-utility-types`,
-`phpstan-no-throw`.
+`phpstan-no-throw`, `schemas`.
 
 ```sh
 composer install
