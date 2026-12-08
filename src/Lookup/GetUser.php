@@ -14,14 +14,18 @@ use Turnout\Pipeline\NotAccepted;
 use Turnout\Pipeline\Pipeline;
 
 /** GET /users/{name}: the user; not found goes on, answered after the routes. */
-final class GetUser
+final readonly class GetUser
 {
+    public function __construct(private Users $users)
+    {
+    }
+
     /** @return Pipeline<ServerRequestInterface, ResponseInterface, NotAccepted|UserNotFound|BrokenPipe> */
-    public static function pipeline(Users $users): Pipeline
+    public function pipeline(): Pipeline
     {
         return Pipeline::for(ServerRequestInterface::class, 'Get a user')
             ->pipe(Route::get('/users/{name}'))
-            ->pipe(new FindUser($users))
+            ->pipe(new FindUser($this->users))
             ->pipe(new Found());
     }
 }

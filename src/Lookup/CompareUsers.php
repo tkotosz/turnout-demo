@@ -14,17 +14,21 @@ use Turnout\Pipeline\NotAccepted;
 use Turnout\Pipeline\Pipeline;
 
 /** GET /compare/{first}/{second}: both users found (`all`), the first not found stopping it. */
-final class CompareUsers
+final readonly class CompareUsers
 {
+    public function __construct(private Users $users)
+    {
+    }
+
     /** @return Pipeline<ServerRequestInterface, ResponseInterface, NotAccepted|UserNotFound|BrokenPipe> */
-    public static function pipeline(Users $users): Pipeline
+    public function pipeline(): Pipeline
     {
         return Pipeline::for(ServerRequestInterface::class, 'Compare two users')
             ->pipe(Route::get('/compare/{first}/{second}'))
             ->pipe(Compared::of(...), 'Read the names')
             ->pipe(Pipeline::all([
-                'first' => Pipeline::for(Compared::class)->pipe(new FindCompared($users, 'first')),
-                'second' => Pipeline::for(Compared::class)->pipe(new FindCompared($users, 'second')),
+                'first' => Pipeline::for(Compared::class)->pipe(new FindCompared($this->users, 'first')),
+                'second' => Pipeline::for(Compared::class)->pipe(new FindCompared($this->users, 'second')),
             ]))
             ->pipe(new Compare());
     }

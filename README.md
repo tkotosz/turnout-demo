@@ -2,26 +2,32 @@
 
 A small users API built with Turnout: the web framework (`turnout/turnout`) on the typed
 two-track pipelines (`turnout/pipeline`), values on one track and domain errors on the other,
-checked by PHPStan.
+checked by PHPStan. It is a project as the skeleton (`turnout/skeleton`) starts one, grown to
+five routes.
 
 ## Reading it
 
-Start where a request comes in, `public/index.php`:
+Start where a request comes in, `public/index.php`, the skeleton's, never edited:
 
 ```php
-$users = new Users([new User('ada', 'ada@example.com'), new User('alan', 'alan@example.org')]);
-$traces = new Traces(getenv('TURNOUT_TRACES') ?: __DIR__ . '/../var/traces', Keep::Every, values: true);
-
-Server::serve(Api::pipeline($users), traces: $traces);
+Kernel::boot(dirname(__DIR__))->serve();
 ```
 
-`Server::serve()` reads the request PHP received, has the application answer it, and sends the
-response; the PSR-7 implementation installed (`nyholm/psr7`) is found by `php-http/discovery`.
+The kernel reads `config/services.php`. It tells the container three things:
+- the application's class (`Application::class => Api::class`);
+- how to build the users store (ada and alan, kept in memory);
+- where the runs are kept (`Traces`).
+
+The container builds everything else from its constructor. `serve()` then:
+1. reads the request PHP received (the PSR-7 implementation installed, `nyholm/psr7`, is found
+   by `php-http/discovery`);
+2. has the application answer it;
+3. sends the response.
 
 Then `src/Api.php`, the whole application: its five routes (the first that takes the request
-answers it), then the errors they can give, answered once. Each route is a class with its
-pipeline, read top to bottom: the route; what it needs read from the request into typed values;
-the domain's steps; the response.
+answers it), then the errors they can give, answered once. Each route is a class: what it needs
+comes in through its constructor, and `pipeline()` reads top to bottom: the route; what it needs
+read from the request into typed values; the domain's steps; the response.
 
 | Route | Its pipeline | What it shows |
 |---|---|---|
@@ -31,8 +37,10 @@ the domain's steps; the response.
 | `GET /users/{name}` | `Lookup/GetUser` | a typed route parameter; not found answered after the routes |
 | `GET /compare/{first}/{second}` | `Lookup/CompareUsers` | both users found (`all`), the first not found stopping it |
 
-After the routes (`src/Answers/`): no such user 404, a body that cannot be read 400, no route 404
-(problem details, RFC 9457), and anything that broke (the store down) 500.
+After the routes, as problem details (RFC 9457):
+- the application's own answers (`src/Answers/`): no such user 404, a body that can't be read 400;
+- the framework's: no route 404 (`NoSuchRoute`), and anything that broke (the store down) 500
+  (`ServerError`).
 
 - `src/Users/`: the domain, no HTTP: `User`, `Users` (the store; it can be down), the errors,
   `SaveUser`, `Log`.
@@ -42,17 +50,18 @@ After the routes (`src/Answers/`): no such user 404, a body that cannot be read 
 ## On the web
 
 ```sh
-php -S 127.0.0.1:8080 -t public
-curl http://127.0.0.1:8080/users/ada                       # {"name":"ada","email":"ada@example.com"}
+vendor/bin/turnout serve                                    # http://127.0.0.1:8000
+curl http://127.0.0.1:8000/users/ada                        # {"name":"ada","email":"ada@example.com"}
 curl -d name=grace -d email=grace@example.com -d password='correct horse' \
-     -d confirm='correct horse' -d terms=yes http://127.0.0.1:8080/users    # 201, grace
+     -d confirm='correct horse' -d terms=yes http://127.0.0.1:8000/users    # 201, grace
 ```
 
 The users are kept in memory: every request starts again from ada and alan.
 
 Every request's run is kept in `var/traces` (or the folder `TURNOUT_TRACES` names), labeled with
-its route, with the pipeline's document beside them. The viewer started on the folder replays
-them: `npm start -- ../demo/var/traces` in the viewer.
+its route, with the pipeline's document beside them. `vendor/bin/turnout view` (on
+http://127.0.0.1:8070) draws the application and replays the runs. The viewer's own project,
+started on the folder, does the same: `npm start -- ../demo/var/traces` in the viewer.
 
 ## Running it
 
@@ -62,7 +71,7 @@ repositories): `pipeline`, `turnout`, `types`, `phpstan-extension`, `phpstan-uti
 
 ```sh
 composer install
-vendor/bin/phpunit                         # every request answered as it should be, on a real server too
+vendor/bin/phpunit                         # every request answered as it should be (the project booted), on a real server too
 vendor/bin/phpstan analyse                 # level max, with Turnout's PHPStan extension
 
 php write.php                              # a few requests' runs, kept in var/traces, for the viewer

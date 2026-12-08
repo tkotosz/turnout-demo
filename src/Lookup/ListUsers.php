@@ -14,16 +14,20 @@ use Turnout\Pipeline\NotAccepted;
 use Turnout\Pipeline\Pipeline;
 
 /** GET /users: each user described (`each`), the listing audited on the way (`tee`). */
-final class ListUsers
+final readonly class ListUsers
 {
+    public function __construct(private Users $users, private Audit $audit)
+    {
+    }
+
     /** @return Pipeline<ServerRequestInterface, ResponseInterface, NotAccepted|BrokenPipe> */
-    public static function pipeline(Users $users, Audit $audit): Pipeline
+    public function pipeline(): Pipeline
     {
         return Pipeline::for(ServerRequestInterface::class, 'List users')
             ->pipe(Route::get('/users'))
-            ->pipe(new AllUsers($users))
+            ->pipe(new AllUsers($this->users))
             ->pipe(Pipeline::each(Pipeline::for(User::class, 'Describe a user')->pipe(new Describe())))
-            ->tee($audit)
+            ->tee($this->audit)
             ->pipe(new Listed());
     }
 }

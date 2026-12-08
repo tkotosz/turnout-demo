@@ -9,15 +9,13 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
-use Turnout\Demo\Api;
 use Turnout\Demo\Lookup\Audit;
 use Turnout\Demo\Users\Log;
-use Turnout\Demo\Users\User;
 use Turnout\Demo\Users\Users;
-use Turnout\Http\Handler;
+use Turnout\Kernel;
 use Turnout\Trace\Traces;
 
-/** Every request the application takes answered as it should be, through the Handler, as a server has it answered. */
+/** Every request the application takes answered as it should be: the project booted, as its front controller boots it, and handed the request. */
 final class ApiTest extends TestCase
 {
     private const string JSON = 'application/json';
@@ -58,41 +56,41 @@ final class ApiTest extends TestCase
     #[DataProvider('requests')]
     public function testEachRequestIsAnswered(ServerRequestInterface $request, int $status, string $type, string $body): void
     {
-        $response = self::handle(self::users(), $request);
+        $response = self::kernel()->handle($request);
 
         self::assertSame([$status, $type, $body], [$response->getStatusCode(), $response->getHeaderLine('Content-Type'), (string) $response->getBody()]);
     }
 
     public function testAConflictIsLogged(): void
     {
-        $log = new Log();
+        $kernel = self::kernel();
 
-        self::handle(self::users(), self::form('/users', ['name' => 'ada2', 'email' => 'ada@example.com', ...self::PASSWORD]), $log);
+        $kernel->handle(self::form('/users', ['name' => 'ada2', 'email' => 'ada@example.com', ...self::PASSWORD]));
 
-        self::assertSame(['ada@example.com given again, already taken'], $log->lines);
+        self::assertSame(['ada@example.com given again, already taken'], $kernel->container()->get(Log::class)->lines);
     }
 
     public function testAConflictIsAnsweredWhenTheLogIsDown(): void
     {
-        $response = self::handle(self::users(), self::form('/users', ['name' => 'ada2', 'email' => 'ada@example.com', ...self::PASSWORD]), new Log(working: false));
+        $response = self::kernel([Log::class => new Log(working: false)])->handle(self::form('/users', ['name' => 'ada2', 'email' => 'ada@example.com', ...self::PASSWORD]));
 
         self::assertSame(409, $response->getStatusCode());
     }
 
     public function testAStoreThatIsDownIsAnsweredWithA500(): void
     {
-        $response = self::handle(new Users(up: false), self::form('/users', ['name' => 'grace', 'email' => 'grace@example.com', ...self::PASSWORD]));
+        $response = self::kernel([Users::class => new Users(up: false)])->handle(self::form('/users', ['name' => 'grace', 'email' => 'grace@example.com', ...self::PASSWORD]));
 
         self::assertSame([500, '{"title":"Something broke","status":500}'], [$response->getStatusCode(), (string) $response->getBody()]);
     }
 
     public function testAListingIsAudited(): void
     {
-        $audit = new Audit();
+        $kernel = self::kernel();
 
-        self::handle(self::users(), self::get('/users'), audit: $audit);
+        $kernel->handle(self::get('/users'));
 
-        self::assertSame(['2 users listed'], $audit->notes);
+        self::assertSame(['2 users listed'], $kernel->container()->get(Audit::class)->notes);
     }
 
     public function testTheFrontControllerServesItAsAWebApplication(): void
@@ -127,14 +125,15 @@ final class ApiTest extends TestCase
         self::assertCount(1, $documents);
     }
 
-    private static function users(): Users
+    /**
+     * The project, its services as `config/services.php` has them (ada and alan known), but for
+     * those given; keeping no runs.
+     *
+     * @param array<string, object> $services
+     */
+    private static function kernel(array $services = []): Kernel
     {
-        return new Users([new User('ada', 'ada@example.com'), new User('alan', 'alan@example.org')]);
-    }
-
-    private static function handle(Users $users, ServerRequestInterface $request, Log $log = new Log(), Audit $audit = new Audit()): ResponseInterface
-    {
-        return new Handler(Api::pipeline($users, $log, $audit))->handle($request);
+        return Kernel::boot(dirname(__DIR__), [Traces::class => null, ...$services]);
     }
 
     private static function get(string $path): ServerRequestInterface
