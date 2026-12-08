@@ -19,8 +19,8 @@ use Turnout\Http\ServerError;
 use Turnout\Pipeline\Pipeline;
 
 /**
- * The whole application: its five routes (the first that takes the request answers it), then
- * the errors they can give, answered once.
+ * The whole application: its five routes (the first that takes the request answers it; each makes
+ * its pipeline), then the errors they can give, answered once.
  */
 final readonly class Api implements Application
 {
@@ -38,11 +38,11 @@ final readonly class Api implements Application
     {
         return Pipeline::for(ServerRequestInterface::class, 'Users API')
             ->pipe(Pipeline::choose(
-                $this->createUser->pipeline(),
-                $this->importUsers->pipeline(),
-                $this->listUsers->pipeline(),
-                $this->getUser->pipeline(),
-                $this->compareUsers->pipeline(),
+                $this->createUser,
+                $this->importUsers,
+                $this->listUsers,
+                $this->getUser,
+                $this->compareUsers,
             ))
             ->pipeError(new NoSuchUser())
             ->pipeError(new UnreadableRequest())

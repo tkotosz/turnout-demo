@@ -21,7 +21,7 @@ final readonly class AnswerConflict
     }
 
     /** @return Pipeline<UserAlreadyExists, ResponseInterface, BrokenPipe> */
-    public function pipeline(): Pipeline
+    public function __invoke(): Pipeline
     {
         return Pipeline::for(UserAlreadyExists::class, 'Answer a conflict')
             ->tee(new LogConflict($this->log))

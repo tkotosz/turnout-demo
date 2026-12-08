@@ -21,7 +21,7 @@ final readonly class CompareUsers
     }
 
     /** @return Pipeline<ServerRequestInterface, ResponseInterface, NotAccepted|UserNotFound|BrokenPipe> */
-    public function pipeline(): Pipeline
+    public function __invoke(): Pipeline
     {
         return Pipeline::for(ServerRequestInterface::class, 'Compare two users')
             ->pipe(Route::get('/compare/{first}/{second}'))

@@ -27,7 +27,7 @@ final readonly class ImportUsers
     }
 
     /** @return Pipeline<ServerRequestInterface, ResponseInterface, NotAccepted|Unreadable|BrokenPipe> */
-    public function pipeline(): Pipeline
+    public function __invoke(): Pipeline
     {
         return Pipeline::for(ServerRequestInterface::class, 'Import users')
             ->pipe(Route::post('/users/import'))
@@ -35,7 +35,7 @@ final readonly class ImportUsers
             ->pipe(Pipeline::validateEach(Pipeline::for(Row::class, 'Check a row')->pipe(new CheckRow())))
             ->pipe(Pipeline::each(Pipeline::for(User::class, 'Save a user')->pipe(new SaveUser($this->users))))
             ->pipe(new Imported())
-            ->pipeError($this->answerConflict->pipeline())
+            ->pipeError(($this->answerConflict)())
             ->pipeError(new ReportInvalidRows());
     }
 }

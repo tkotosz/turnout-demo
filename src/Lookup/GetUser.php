@@ -21,7 +21,7 @@ final readonly class GetUser
     }
 
     /** @return Pipeline<ServerRequestInterface, ResponseInterface, NotAccepted|UserNotFound|BrokenPipe> */
-    public function pipeline(): Pipeline
+    public function __invoke(): Pipeline
     {
         return Pipeline::for(ServerRequestInterface::class, 'Get a user')
             ->pipe(Route::get('/users/{name}'))
