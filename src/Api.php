@@ -123,6 +123,6 @@ final class Api
             ->pipeError(static fn (Unreadable $e): ResponseInterface => $respond->problem(400, 'Unreadable request', $e->reason), 'Unreadable request')
             ->pipeError(static fn (NoneAccepted $e): ResponseInterface => $respond->problem(404, 'Not Found'), 'No such route')
             // anything that broke (the store down): a 500, prepared in advance
-            ->pipeError(new ServerError($respond->problem(500, 'Something broke')));
+            ->pipeError(new ServerError($respond->problem(500, 'Something broke')), 'Something broke');
     }
 }
