@@ -9,7 +9,7 @@ use Psr\Http\Message\ResponseInterface;
 /** The conflict could not be logged: it is answered all the same. */
 final readonly class AnswerWithoutLog
 {
-    public function __construct(private Conflict $conflict)
+    public function __construct(private Conflict $conflict = new Conflict())
     {
     }
 

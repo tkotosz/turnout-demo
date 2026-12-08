@@ -7,9 +7,15 @@ namespace Turnout\Demo\Users;
 /** Where users are kept: in memory, for the demo. It can be down, as a database can. */
 final class Users
 {
-    /** @param array<string, User> $byName */
-    public function __construct(private array $byName = [], private bool $up = true)
+    /** @var array<string, User> */
+    private array $byName = [];
+
+    /** @param list<User> $users the users kept to begin with */
+    public function __construct(array $users = [], private bool $up = true)
     {
+        foreach ($users as $user) {
+            $this->byName[$user->name] = $user;
+        }
     }
 
     public function add(User $user): User|UserAlreadyExists

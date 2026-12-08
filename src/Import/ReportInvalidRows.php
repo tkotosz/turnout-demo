@@ -11,7 +11,7 @@ use Turnout\Pipeline\Invalid;
 /** 422: every invalid row at once, each by its number (counted from 1). */
 final readonly class ReportInvalidRows
 {
-    public function __construct(private Respond $respond)
+    public function __construct(private Respond $respond = new Respond())
     {
     }
 

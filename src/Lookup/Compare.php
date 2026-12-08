@@ -11,7 +11,7 @@ use Turnout\Http\Respond;
 /** 200: two users side by side: whether their email addresses share a domain. */
 final readonly class Compare
 {
-    public function __construct(private Respond $respond)
+    public function __construct(private Respond $respond = new Respond())
     {
     }
 
