@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Turnout\Demo\Import;
 
 use Turnout\Demo\Users\User;
-use Turnout\Pipeline\NoThrow;
+use Tkotosz\NoThrow\NoThrow;
 
 /** A row made a user, or its first problem. */
 final class CheckRow

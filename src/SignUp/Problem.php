@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Turnout\Demo\SignUp;
 
 use Turnout\Pipeline\DomainError;
-use Turnout\Pipeline\NoThrow;
+use Tkotosz\NoThrow\NoThrow;
 
 /**
  * What is not right in a field of a sign-up, to tell the person. Which field it is comes from

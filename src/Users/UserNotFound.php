@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Turnout\Demo\Users;
 
 use Turnout\Pipeline\DomainError;
-use Turnout\Pipeline\NoThrow;
+use Tkotosz\NoThrow\NoThrow;
 
 final readonly class UserNotFound implements DomainError
 {

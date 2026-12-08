@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Turnout\Demo\Lookup;
 
 use Turnout\Http\Routing\Matched;
-use Turnout\Pipeline\NoThrow;
+use Tkotosz\NoThrow\NoThrow;
 
 /** The two names `GET /compare/{first}/{second}` gives. */
 final readonly class Compared

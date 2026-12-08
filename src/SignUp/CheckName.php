@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Turnout\Demo\SignUp;
 
-use Turnout\Pipeline\NoThrow;
+use Tkotosz\NoThrow\NoThrow;
 
 /** The name: at least 2 characters. */
 final class CheckName

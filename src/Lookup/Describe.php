@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Turnout\Demo\Lookup;
 
 use Turnout\Demo\Users\User;
-use Turnout\Pipeline\NoThrow;
+use Tkotosz\NoThrow\NoThrow;
 
 /** A user in a listing: the name, and where the user is (`GET /users/{name}`). */
 final class Describe

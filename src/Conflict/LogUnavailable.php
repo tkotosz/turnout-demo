@@ -6,7 +6,7 @@ namespace Turnout\Demo\Conflict;
 
 use Turnout\Demo\Users\UserAlreadyExists;
 use Turnout\Pipeline\DomainError;
-use Turnout\Pipeline\NoThrow;
+use Tkotosz\NoThrow\NoThrow;
 
 /** The conflict could not be logged: it holds the conflict, so it can still be answered. */
 final readonly class LogUnavailable implements DomainError
