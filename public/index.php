@@ -9,20 +9,21 @@ declare(strict_types=1);
 // route, values included (the demo's data is made up; an application keeps values only when it
 // may), with the pipeline's document beside them: the viewer started on the folder replays them.
 
+use Nyholm\Psr7\Factory\Psr17Factory;
+use Nyholm\Psr7Server\ServerRequestCreator;
 use Turnout\Demo\Users\User;
 use Turnout\Demo\Users\Users;
 use Turnout\Demo\Web\Web;
 use Turnout\Http\Emitter;
 use Turnout\Http\Handler;
-use Turnout\Http\Message\HttpFactory;
 use Turnout\Http\Respond;
 use Turnout\Trace\Keep;
 use Turnout\Trace\Traces;
 
 require __DIR__ . '/../vendor/autoload.php';
 
-$factory = new HttpFactory();
-$request = HttpFactory::fromGlobals();
+$factory = new Psr17Factory();
+$request = new ServerRequestCreator($factory, $factory, $factory, $factory)->fromGlobals();
 $users = new Users(['ada' => new User('ada', 'ada@example.com'), 'alan' => new User('alan', 'alan@example.org')]);
 $traces = new Traces(getenv('TURNOUT_TRACES') ?: __DIR__ . '/../var/traces', Keep::Every, values: true);
 

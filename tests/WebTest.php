@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Turnout\Demo\Tests;
 
+use Nyholm\Psr7\Factory\Psr17Factory;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ServerRequestInterface;
@@ -11,7 +12,6 @@ use Turnout\Demo\Users\User;
 use Turnout\Demo\Users\Users;
 use Turnout\Demo\Web\Web;
 use Turnout\Http\Handler;
-use Turnout\Http\Message\HttpFactory;
 use Turnout\Http\Respond;
 use Turnout\Trace\Traces;
 
@@ -24,7 +24,7 @@ final class WebTest extends TestCase
     /** @return iterable<string, array{ServerRequestInterface, int, string, string}> */
     public static function requests(): iterable
     {
-        $factory = new HttpFactory();
+        $factory = new Psr17Factory();
         $password = ['password' => 'correct horse', 'confirm' => 'correct horse', 'terms' => 'yes'];
         yield 'a form creating a user' => [$factory->createServerRequest('POST', '/users')->withParsedBody(['name' => 'grace', 'email' => 'grace@example.com', ...$password]), 201, 'created grace', self::TEXT];
         yield 'JSON creating a user' => [self::json('POST', '/users', ['name' => 'grace', 'email' => 'grace@example.com', ...$password]), 201, 'created grace', self::TEXT];
@@ -40,7 +40,7 @@ final class WebTest extends TestCase
     #[DataProvider('requests')]
     public function testEachRequestIsAnswered(ServerRequestInterface $request, int $status, string $body, string $type): void
     {
-        $factory = new HttpFactory();
+        $factory = new Psr17Factory();
         $users = new Users(['ada' => new User('ada', 'ada@example.com'), 'alan' => new User('alan', 'alan@example.org')]);
         $response = new Handler(Web::pipeline($users, new Respond($factory, $factory)))->handle($request);
 
@@ -82,7 +82,7 @@ final class WebTest extends TestCase
     /** @param array<mixed>|string $data */
     private static function json(string $method, string $path, array|string $data): ServerRequestInterface
     {
-        $factory = new HttpFactory();
+        $factory = new Psr17Factory();
 
         return $factory->createServerRequest($method, $path)
             ->withHeader('Content-Type', 'application/json')
