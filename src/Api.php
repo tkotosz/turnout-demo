@@ -24,29 +24,20 @@ use Turnout\Pipeline\Pipeline;
  */
 final readonly class Api implements Application
 {
-    public function __construct(
-        private CreateUser $createUser,
-        private ImportUsers $importUsers,
-        private ListUsers $listUsers,
-        private GetUser $getUser,
-        private CompareUsers $compareUsers,
-    ) {
-    }
-
     /** @return Pipeline<ServerRequestInterface, ResponseInterface, never> */
     public function pipeline(): Pipeline
     {
         return Pipeline::for(ServerRequestInterface::class, 'Users API')
             ->pipe(Pipeline::choose(
-                $this->createUser,
-                $this->importUsers,
-                $this->listUsers,
-                $this->getUser,
-                $this->compareUsers,
+                CreateUser::class,
+                ImportUsers::class,
+                ListUsers::class,
+                GetUser::class,
+                CompareUsers::class,
             ))
-            ->pipeError(new NoSuchUser())
-            ->pipeError(new UnreadableRequest())
-            ->pipeError(new NoSuchRoute())
-            ->pipeError(new ServerError());
+            ->pipeError(NoSuchUser::class)
+            ->pipeError(UnreadableRequest::class)
+            ->pipeError(NoSuchRoute::class)
+            ->pipeError(ServerError::class);
     }
 }

@@ -18,17 +18,20 @@ The kernel reads `config/services.php`. It tells the container three things:
 - how to build the users store (ada and alan, kept in memory);
 - where the runs are kept (`Traces`).
 
-The container builds everything else from its constructor. `serve()` then:
+The container builds everything else from its constructor: the application, and every route,
+step and handler its pipeline names by class. `serve()` then:
 1. reads the request PHP received (the PSR-7 implementation installed, `nyholm/psr7`, is found
    by `php-http/discovery`);
 2. has the application answer it;
 3. sends the response.
 
-Then `src/Api.php`, the whole application: its five routes (the first that takes the request
-answers it), then the errors they can give, answered once. Each route is a class making its
-pipeline: what it needs comes in through its constructor, and `__invoke()` reads top to bottom: the
-route; what it needs read from the request into typed values; the domain's steps; the response.
-`choose` takes the routes as they are.
+Then `src/Api.php`, the whole application: its five routes named by class (the first that takes
+the request answers it), then the errors they can give, answered once. Each route is a class
+making its pipeline, and `__invoke()` reads top to bottom: the route; what it needs read from the
+request into typed values; the domain's steps; the response. Its steps are named by class
+(`->pipe(SaveUser::class)`): a step needing the users store takes it in its own constructor, and
+the container makes it, so no route or application passes anything along. One step is given as an
+object, `new FindCompared($this->users, 'first')`, as it is made with which user to find.
 
 | Route | Its pipeline | What it shows |
 |---|---|---|

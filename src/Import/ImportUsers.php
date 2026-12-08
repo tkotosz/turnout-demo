@@ -10,7 +10,6 @@ use Turnout\Demo\Conflict\AnswerConflict;
 use Turnout\Demo\Unreadable;
 use Turnout\Demo\Users\SaveUser;
 use Turnout\Demo\Users\User;
-use Turnout\Demo\Users\Users;
 use Turnout\Http\Routing\Route;
 use Turnout\Pipeline\BrokenPipe;
 use Turnout\Pipeline\NotAccepted;
@@ -22,20 +21,16 @@ use Turnout\Pipeline\Pipeline;
  */
 final readonly class ImportUsers
 {
-    public function __construct(private Users $users, private AnswerConflict $answerConflict)
-    {
-    }
-
     /** @return Pipeline<ServerRequestInterface, ResponseInterface, NotAccepted|Unreadable|BrokenPipe> */
     public function __invoke(): Pipeline
     {
         return Pipeline::for(ServerRequestInterface::class, 'Import users')
             ->pipe(Route::post('/users/import'))
-            ->pipe(new ReadRows())
-            ->pipe(Pipeline::validateEach(Pipeline::for(Row::class, 'Check a row')->pipe(new CheckRow())))
-            ->pipe(Pipeline::each(Pipeline::for(User::class, 'Save a user')->pipe(new SaveUser($this->users))))
-            ->pipe(new Imported())
-            ->pipeError(($this->answerConflict)())
-            ->pipeError(new ReportInvalidRows());
+            ->pipe(ReadRows::class)
+            ->pipe(Pipeline::validateEach(Pipeline::for(Row::class, 'Check a row')->pipe(CheckRow::class)))
+            ->pipe(Pipeline::each(Pipeline::for(User::class, 'Save a user')->pipe(SaveUser::class)))
+            ->pipe(Imported::class)
+            ->pipeError(AnswerConflict::class)
+            ->pipeError(ReportInvalidRows::class);
     }
 }
