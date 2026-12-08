@@ -20,5 +20,5 @@ return [
 
     // every request's run kept, values included (the demo's data is made up), in var/traces or
     // the folder TURNOUT_TRACES names, to replay in the viewer (vendor/bin/turnout view)
-    Traces::class => static fn (): Traces => new Traces(getenv('TURNOUT_TRACES') ?: dirname(__DIR__) . '/var/traces', Keep::Every, values: true),
+    Traces::class => static fn (): Traces => new Traces(getenv('TURNOUT_TRACES') ?: dirname(__DIR__) . '/var/traces', Keep::Every, values: true, root: dirname(__DIR__)),
 ];

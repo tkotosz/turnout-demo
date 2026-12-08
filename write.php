@@ -20,7 +20,7 @@ require __DIR__ . '/vendor/autoload.php';
 
 $folder = $argv[1] ?? __DIR__ . '/var/traces';
 $factory = new Psr17Factory();
-$traces = new Traces($folder, Keep::Every, values: true);
+$traces = new Traces($folder, Keep::Every, values: true, root: __DIR__);
 $form = static fn (string $path, array $fields): ServerRequestInterface => $factory->createServerRequest('POST', $path)->withParsedBody($fields);
 $json = static fn (string $path, mixed $data): ServerRequestInterface => $factory->createServerRequest('POST', $path)
     ->withHeader('Content-Type', 'application/json')
