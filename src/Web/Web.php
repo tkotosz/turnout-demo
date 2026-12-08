@@ -28,11 +28,11 @@ final class Web
     {
         return Pipeline::for(ServerRequestInterface::class, 'Web')
             ->pipe(Pipeline::choose(
-                Pipeline::for(ServerRequestInterface::class)->pipe(Route::get('/users')),
-                Pipeline::for(ServerRequestInterface::class)->pipe(Route::get('/users/{name}')),
-                Pipeline::for(ServerRequestInterface::class)->pipe(Route::post('/users')),
-                Pipeline::for(ServerRequestInterface::class)->pipe(Route::post('/users/import')),
-                Pipeline::for(ServerRequestInterface::class)->pipe(Route::get('/compare/{first}/{second}')),
+                Pipeline::for(ServerRequestInterface::class, 'List users')->pipe(Route::get('/users')),
+                Pipeline::for(ServerRequestInterface::class, 'Get a user')->pipe(Route::get('/users/{name}')),
+                Pipeline::for(ServerRequestInterface::class, 'Create a user')->pipe(Route::post('/users')),
+                Pipeline::for(ServerRequestInterface::class, 'Import users')->pipe(Route::post('/users/import')),
+                Pipeline::for(ServerRequestInterface::class, 'Compare two users')->pipe(Route::get('/compare/{first}/{second}')),
             ))
             ->pipe(new ReadRequest())
             ->pipe(App::pipeline($users, $log))
