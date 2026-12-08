@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Turnout\Demo\Users;
 
-/** Where users are kept: in memory, for the demo; it can be down, as a database can. */
+/** Where users are kept: in memory, for the demo. It can be down, as a database can. */
 final class Users
 {
     /** @param array<string, User> $byName */

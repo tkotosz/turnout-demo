@@ -1,0 +1,22 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Turnout\Demo\Lookup;
+
+use Psr\Http\Message\ResponseInterface;
+use Turnout\Demo\Users\User;
+use Turnout\Http\Respond;
+
+/** 200: the user. */
+final readonly class Found
+{
+    public function __construct(private Respond $respond)
+    {
+    }
+
+    public function __invoke(User $user): ResponseInterface
+    {
+        return $this->respond->json(200, ['name' => $user->name, 'email' => $user->email]);
+    }
+}

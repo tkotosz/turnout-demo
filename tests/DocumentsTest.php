@@ -6,7 +6,7 @@ namespace Turnout\Demo\Tests;
 
 use PHPUnit\Framework\TestCase;
 
-/** What `write.php` writes: the application's pipelines and runs, each a document its schema accepts. */
+/** What `write.php` writes: the application's pipeline and runs, each a document its schema accepts. */
 final class DocumentsTest extends TestCase
 {
     public function testWritePhpWritesDocumentsTheirSchemasAccept(): void
@@ -15,9 +15,9 @@ final class DocumentsTest extends TestCase
         exec(sprintf('%s %s %s 2>&1', escapeshellarg(PHP_BINARY), escapeshellarg(dirname(__DIR__) . '/write.php'), escapeshellarg($folder)), $output, $code);
         try {
             self::assertSame(0, $code, implode("\n", $output));
-            $pipelines = glob("$folder/pipelines/*.json") ?: [];
-            $traces = glob("$folder/traces/*.json") ?: [];
-            self::assertCount(2, $pipelines, 'Users and Web');
+            $pipelines = glob("$folder/_pipelines/*.json") ?: [];
+            $traces = glob("$folder/users-api/*.json") ?: [];
+            self::assertCount(1, $pipelines, 'Users API, in one version');
             self::assertNotSame([], $traces);
             foreach ([...$pipelines, ...$traces] as $file) {
                 Documents::assertValidJson((string) file_get_contents($file));
