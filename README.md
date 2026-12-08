@@ -25,9 +25,10 @@ The container builds everything else from its constructor. `serve()` then:
 3. sends the response.
 
 Then `src/Api.php`, the whole application: its five routes (the first that takes the request
-answers it), then the errors they can give, answered once. Each route is a class: what it needs
-comes in through its constructor, and `pipeline()` reads top to bottom: the route; what it needs
-read from the request into typed values; the domain's steps; the response.
+answers it), then the errors they can give, answered once. Each route is a class making its
+pipeline: what it needs comes in through its constructor, and `__invoke()` reads top to bottom: the
+route; what it needs read from the request into typed values; the domain's steps; the response.
+`choose` takes the routes as they are.
 
 | Route | Its pipeline | What it shows |
 |---|---|---|

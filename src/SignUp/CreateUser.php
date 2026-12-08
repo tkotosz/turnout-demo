@@ -23,7 +23,7 @@ final readonly class CreateUser
     }
 
     /** @return Pipeline<ServerRequestInterface, ResponseInterface, NotAccepted|Unreadable|BrokenPipe> */
-    public function pipeline(): Pipeline
+    public function __invoke(): Pipeline
     {
         return Pipeline::for(ServerRequestInterface::class, 'Create a user')
             ->pipe(Route::post('/users'))
@@ -38,7 +38,7 @@ final readonly class CreateUser
             ->pipe(new NewUser())
             ->pipe(new SaveUser($this->users))
             ->pipe(new Created())
-            ->pipeError($this->answerConflict->pipeline())
+            ->pipeError(($this->answerConflict)())
             ->pipeError(new ReportInvalid());
     }
 }
