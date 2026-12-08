@@ -36,7 +36,6 @@
     "require": {
         "php": ">=8.4",
         "nyholm/psr7": "^1.8",
-        "nyholm/psr7-server": "^1.1",
         "tkotosz/types": "dev-main",
         "turnout/pipeline": "dev-main",
         "turnout/turnout": "dev-main"
@@ -61,6 +60,9 @@
         }
     },
     "config": {
-        "sort-packages": true
+        "sort-packages": true,
+        "allow-plugins": {
+            "php-http/discovery": false
+        }
     }
 }

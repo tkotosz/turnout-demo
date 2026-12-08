@@ -4,23 +4,26 @@ declare(strict_types=1);
 
 namespace Turnout\Demo\Lookup;
 
+use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\ServerRequestInterface;
 use Turnout\Demo\Users\User;
 use Turnout\Demo\Users\Users;
-use Turnout\Http\Routing\Matched;
+use Turnout\Http\Routing\Route;
+use Turnout\Pipeline\BrokenPipe;
+use Turnout\Pipeline\NotAccepted;
+use Turnout\Pipeline\Pipeline;
 
-/** Every user, for `GET /users`. */
-final readonly class ListUsers
+/** GET /users: each user described (`each`), the listing audited on the way (`tee`). */
+final class ListUsers
 {
-    public function __construct(private Users $users)
+    /** @return Pipeline<ServerRequestInterface, ResponseInterface, NotAccepted|BrokenPipe> */
+    public static function pipeline(Users $users, Audit $audit): Pipeline
     {
-    }
-
-    /**
-     * @param Matched<array{}> $matched
-     * @return list<User>
-     */
-    public function __invoke(Matched $matched): array
-    {
-        return $this->users->all();
+        return Pipeline::for(ServerRequestInterface::class, 'List users')
+            ->pipe(Route::get('/users'))
+            ->pipe(new AllUsers($users))
+            ->pipe(Pipeline::each(Pipeline::for(User::class, 'Describe a user')->pipe(new Describe())))
+            ->tee($audit)
+            ->pipe(new Listed());
     }
 }

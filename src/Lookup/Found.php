@@ -11,7 +11,7 @@ use Turnout\Http\Respond;
 /** 200: the user. */
 final readonly class Found
 {
-    public function __construct(private Respond $respond)
+    public function __construct(private Respond $respond = new Respond())
     {
     }
 

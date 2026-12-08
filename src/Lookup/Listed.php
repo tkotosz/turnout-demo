@@ -10,7 +10,7 @@ use Turnout\Http\Respond;
 /** 200: the listing. */
 final readonly class Listed
 {
-    public function __construct(private Respond $respond)
+    public function __construct(private Respond $respond = new Respond())
     {
     }
 

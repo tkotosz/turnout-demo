@@ -15,7 +15,6 @@ use Turnout\Demo\Users\Log;
 use Turnout\Demo\Users\User;
 use Turnout\Demo\Users\Users;
 use Turnout\Http\Handler;
-use Turnout\Http\Respond;
 use Turnout\Trace\Traces;
 
 /** Every request the application takes answered as it should be, through the Handler, as a server has it answered. */
@@ -130,14 +129,12 @@ final class ApiTest extends TestCase
 
     private static function users(): Users
     {
-        return new Users(['ada' => new User('ada', 'ada@example.com'), 'alan' => new User('alan', 'alan@example.org')]);
+        return new Users([new User('ada', 'ada@example.com'), new User('alan', 'alan@example.org')]);
     }
 
     private static function handle(Users $users, ServerRequestInterface $request, Log $log = new Log(), Audit $audit = new Audit()): ResponseInterface
     {
-        $factory = new Psr17Factory();
-
-        return new Handler(Api::pipeline($users, new Respond($factory, $factory), $log, $audit))->handle($request);
+        return new Handler(Api::pipeline($users, $log, $audit))->handle($request);
     }
 
     private static function get(string $path): ServerRequestInterface
