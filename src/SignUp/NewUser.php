@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Turnout\Demo\SignUp;
 
 use Turnout\Demo\Users\User;
-use Turnout\Pipeline\NoThrow;
+use Tkotosz\NoThrow\NoThrow;
 
 /** The user a checked sign-up makes. The password is checked, not kept: the demo keeps no passwords. */
 final class NewUser

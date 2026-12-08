@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Turnout\Demo\SignUp;
 
-use Turnout\Pipeline\NoThrow;
+use Tkotosz\NoThrow\NoThrow;
 
 /** The email address: with an @, at least. */
 final class CheckEmail

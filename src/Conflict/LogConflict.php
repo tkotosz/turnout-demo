@@ -6,7 +6,7 @@ namespace Turnout\Demo\Conflict;
 
 use Turnout\Demo\Users\Log;
 use Turnout\Demo\Users\UserAlreadyExists;
-use Turnout\Pipeline\NoThrow;
+use Tkotosz\NoThrow\NoThrow;
 
 /**
  * Logs an email address already taken: a dead end, the error goes on unchanged. Writing a log can

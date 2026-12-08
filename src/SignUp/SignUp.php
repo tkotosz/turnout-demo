@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Turnout\Demo\SignUp;
 
-use Turnout\Pipeline\NoThrow;
+use Tkotosz\NoThrow\NoThrow;
 
 /** A sign-up as sent, not checked yet: a field not sent is empty. */
 final readonly class SignUp
