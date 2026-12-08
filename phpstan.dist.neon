@@ -10,3 +10,4 @@ parameters:
         - tests
         - write.php
         - public
+        - config

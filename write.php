@@ -10,11 +10,9 @@ declare(strict_types=1);
 
 use Nyholm\Psr7\Factory\Psr17Factory;
 use Psr\Http\Message\ServerRequestInterface;
-use Turnout\Demo\Api;
 use Turnout\Demo\Users\Log;
-use Turnout\Demo\Users\User;
 use Turnout\Demo\Users\Users;
-use Turnout\Http\Handler;
+use Turnout\Kernel;
 use Turnout\Trace\Keep;
 use Turnout\Trace\Traces;
 
@@ -29,9 +27,9 @@ $json = static fn (string $path, mixed $data): ServerRequestInterface => $factor
     ->withBody($factory->createStream(json_encode($data, JSON_THROW_ON_ERROR)));
 $password = ['password' => 'correct horse', 'confirm' => 'correct horse', 'terms' => 'yes'];
 
-// ada and alan known; the log down, so a conflict is answered without it
-$users = new Users([new User('ada', 'ada@example.com'), new User('alan', 'alan@example.org')]);
-$handler = new Handler(Api::pipeline($users, new Log(working: false)), traces: $traces);
+// the project as config/services.php has it (ada and alan known), the runs kept in the folder
+// given; the log down, so a conflict is answered without it
+$kernel = Kernel::boot(__DIR__, [Traces::class => $traces, Log::class => new Log(working: false)]);
 $requests = [
     $form('/users', ['name' => 'grace', 'email' => 'grace@example.com', ...$password]),
     $form('/users', ['name' => 'ada2', 'email' => 'ada@example.com', ...$password]),
@@ -45,12 +43,12 @@ $requests = [
     $factory->createServerRequest('GET', '/nowhere'),
 ];
 foreach ($requests as $request) {
-    $response = $handler->handle($request);
+    $response = $kernel->handle($request);
     echo $request->getMethod(), ' ', $request->getUri(), ': ', $response->getStatusCode(), ' ', $response->getBody(), "\n";
 }
 
 // the user store down: saving a user throws, the exception becomes a BrokenPipe, answered with a 500
-$down = new Handler(Api::pipeline(new Users(up: false)), traces: $traces);
+$down = Kernel::boot(__DIR__, [Traces::class => $traces, Users::class => new Users(up: false)]);
 $request = $form('/users', ['name' => 'linus', 'email' => 'linus@example.com', ...$password]);
 $response = $down->handle($request);
 echo $request->getMethod(), ' ', $request->getUri(), ' (store down): ', $response->getStatusCode(), ' ', $response->getBody(), "\n";

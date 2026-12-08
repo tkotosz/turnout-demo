@@ -8,7 +8,6 @@ use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Turnout\Demo\Conflict\AnswerConflict;
 use Turnout\Demo\Unreadable;
-use Turnout\Demo\Users\Log;
 use Turnout\Demo\Users\SaveUser;
 use Turnout\Demo\Users\Users;
 use Turnout\Http\Routing\Route;
@@ -17,10 +16,14 @@ use Turnout\Pipeline\NotAccepted;
 use Turnout\Pipeline\Pipeline;
 
 /** POST /users: a sign-up, every field checked at once (`validateAll`), the user saved. */
-final class CreateUser
+final readonly class CreateUser
 {
+    public function __construct(private Users $users, private AnswerConflict $answerConflict)
+    {
+    }
+
     /** @return Pipeline<ServerRequestInterface, ResponseInterface, NotAccepted|Unreadable|BrokenPipe> */
-    public static function pipeline(Users $users, Log $log): Pipeline
+    public function pipeline(): Pipeline
     {
         return Pipeline::for(ServerRequestInterface::class, 'Create a user')
             ->pipe(Route::post('/users'))
@@ -33,9 +36,9 @@ final class CreateUser
                 'terms' => Pipeline::for(SignUp::class)->pipe(new CheckTerms()),
             ]))
             ->pipe(new NewUser())
-            ->pipe(new SaveUser($users))
+            ->pipe(new SaveUser($this->users))
             ->pipe(new Created())
-            ->pipeError(AnswerConflict::pipeline($log))
+            ->pipeError($this->answerConflict->pipeline())
             ->pipeError(new ReportInvalid());
     }
 }
