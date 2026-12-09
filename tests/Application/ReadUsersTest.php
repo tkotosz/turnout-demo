@@ -11,7 +11,8 @@ use Turnout\Demo\Application\CompareUsers\Data\Pair;
 use Turnout\Demo\Application\GetUser\Data\UserName;
 use Turnout\Demo\Application\GetUser\GetUser;
 use Turnout\Demo\Application\ListUsers\Component\Audit;
-use Turnout\Demo\Application\ListUsers\Data\AllUsers;
+use Turnout\Demo\Application\ListUsers\Data\Listing;
+use Turnout\Demo\Application\ListUsers\Data\PageOfUsers;
 use Turnout\Demo\Application\ListUsers\ListUsers;
 use Turnout\Demo\Domain\User;
 use Turnout\Demo\Domain\UserNotFound;
@@ -34,10 +35,10 @@ final class ReadUsersTest extends TestCase
     {
         $container = Stubs::container();
 
-        $users = Stubs::resolve(new ListUsers()(), $container)(new AllUsers());
+        $listing = Stubs::resolve(new ListUsers()(), $container)(new PageOfUsers());
 
-        self::assertEquals([$this->ada, $this->alan], $users);
-        self::assertSame(['2 users listed'], $container->get(Audit::class)->notes);
+        self::assertEquals(new Listing([$this->ada, $this->alan], 1, 1), $listing);
+        self::assertSame(['2 users listed, page 1 of 1'], $container->get(Audit::class)->notes);
     }
 
     public function testAUserOrNotFound(): void

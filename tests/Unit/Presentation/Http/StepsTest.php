@@ -7,18 +7,19 @@ namespace Turnout\Demo\Tests\Unit\Presentation\Http;
 use PHPUnit\Framework\TestCase;
 use Turnout\Demo\Application\DeleteUser\Data\DeleteAccount;
 use Turnout\Demo\Application\DeleteUser\Error\NotYourAccount;
-use Turnout\Demo\Application\ListUsers\Data\AllUsers;
+use Turnout\Demo\Application\ListUsers\Data\PageOfUsers;
 use Turnout\Demo\Application\SignIn\Error\WrongCredentials;
 use Turnout\Demo\Domain\User;
 use Turnout\Demo\Presentation\Http\DeleteUser\ToDeleteAccount;
 use Turnout\Demo\Presentation\Http\DeleteUser\AnswerNotYours;
-use Turnout\Demo\Presentation\Http\ListUsers\ToAllUsers;
+use Turnout\Demo\Presentation\Http\ListUsers\ToPageOfUsers;
 use Turnout\Demo\Presentation\Http\ListUsers\ReadMediaType;
 use Turnout\Demo\Presentation\Http\SignIn\AnswerRefused;
 use Turnout\Demo\Tests\Requests;
 use Turnout\Http\Auth\Authenticated;
 use Turnout\Http\Auth\NotAllowed;
 use Turnout\Http\Auth\Unauthenticated;
+use Turnout\Http\Input\InvalidInput;
 use Turnout\Http\Negotiation\Negotiated;
 use Turnout\Http\Routing\Matched;
 
@@ -32,7 +33,9 @@ final class StepsTest extends TestCase
         $negotiated = new Negotiated(new Matched(Requests::get('/users'), 'GET /users', []), 'text/csv');
 
         self::assertEquals(new DeleteAccount($ada, 'alan'), new ToDeleteAccount()($request));
-        self::assertEquals(new AllUsers(), new ToAllUsers()($negotiated));
+        self::assertEquals(new PageOfUsers(), new ToPageOfUsers()($negotiated));
+        self::assertEquals(new PageOfUsers(3), new ToPageOfUsers()(new Negotiated(new Matched(Requests::get('/users')->withQueryParams(['page' => '3']), 'GET /users', []), 'text/csv')));
+        self::assertEquals(new InvalidInput(['page' => 'a page number: 1 or more']), new ToPageOfUsers()(new Negotiated(new Matched(Requests::get('/users')->withQueryParams(['page' => '0']), 'GET /users', []), 'text/csv')));
         self::assertSame('text/csv', new ReadMediaType()($negotiated));
     }
 

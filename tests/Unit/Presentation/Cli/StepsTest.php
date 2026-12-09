@@ -7,10 +7,12 @@ namespace Turnout\Demo\Tests\Unit\Presentation\Cli;
 use PHPUnit\Framework\TestCase;
 use Turnout\Console\NoInput;
 use Turnout\Console\Outcome;
+use Turnout\Console\Tone;
 use Turnout\Demo\Application\ImportUsers\Data\Import;
 use Turnout\Demo\Application\ImportUsers\Data\Row;
 use Turnout\Demo\Application\ImportUsers\Error\InvalidField;
-use Turnout\Demo\Application\ListUsers\Data\AllUsers;
+use Turnout\Demo\Application\ListUsers\Data\Listing;
+use Turnout\Demo\Application\ListUsers\Data\PageOfUsers;
 use Turnout\Demo\Application\SignUp\Data\NewUser;
 use Turnout\Demo\Application\SignUp\Error\Problem;
 use Turnout\Demo\Domain\User;
@@ -22,7 +24,7 @@ use Turnout\Demo\Presentation\Cli\ImportUsers\ReadFile;
 use Turnout\Demo\Presentation\Cli\ImportUsers\ReportInvalidRows;
 use Turnout\Demo\Presentation\Cli\ImportUsers\ReportUnreadable;
 use Turnout\Demo\Presentation\Cli\ImportUsers\UnreadableFile;
-use Turnout\Demo\Presentation\Cli\ListUsers\ToAllUsers;
+use Turnout\Demo\Presentation\Cli\ListUsers\ToPageOfUsers;
 use Turnout\Demo\Presentation\Cli\ListUsers\PrintUsers;
 use Turnout\Demo\Presentation\Cli\SignUp\ReportProblems;
 use Turnout\Demo\Presentation\Cli\SignUp\SaySignedUp;
@@ -37,7 +39,7 @@ final class StepsTest extends TestCase
     {
         self::assertEquals(new NewUser('grace', 'grace@example.com', 'correct horse', 'correct horse', 'yes'), new ToNewUser()(new SignUpInput('grace', 'grace@example.com', 'correct horse', terms: true)));
         self::assertSame('', new ToNewUser()(new SignUpInput('grace', 'grace@example.com', 'correct horse'))->terms, 'the terms not accepted');
-        self::assertEquals(new AllUsers(), new ToAllUsers()(new NoInput()));
+        self::assertEquals(new PageOfUsers(1, 100), new ToPageOfUsers()(new NoInput()));
     }
 
     public function testResultsSaid(): void
@@ -46,7 +48,8 @@ final class StepsTest extends TestCase
         $alan = new User('alan', 'alan@example.org');
 
         self::assertEquals(Outcome::success('Signed up ada <ada@example.com>.'), new SaySignedUp()($ada));
-        self::assertEquals(Outcome::text('ada <ada@example.com>', 'alan <alan@example.org>'), new PrintUsers()([$ada, $alan]));
+        self::assertEquals(Outcome::text('ada <ada@example.com>', 'alan <alan@example.org>'), new PrintUsers()(new Listing([$ada, $alan], 1, 1)));
+        self::assertEquals(Outcome::text('ada <ada@example.com>')->with(Tone::Note, 'Page 1 of 2: more users are kept.'), new PrintUsers()(new Listing([$ada], 1, 2)));
         self::assertEquals(Outcome::success('Imported 2 users: ada, alan.'), new SayImported()([$ada, $alan]));
         self::assertEquals(Outcome::success('Imported 1 user: ada.'), new SayImported()([$ada]));
         self::assertEquals(Outcome::success('Imported 0 users.'), new SayImported()([]));

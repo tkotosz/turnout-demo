@@ -19,7 +19,7 @@ final readonly class ListUsersCommand
     public function __invoke(): Pipeline
     {
         return Pipeline::for(NoInput::class, 'List users command')
-            ->pipe(ToAllUsers::class)
+            ->pipe(ToPageOfUsers::class)
             ->pipe(ListUsers::class)
             ->pipe(PrintUsers::class)
             ->pipeError(SomethingBroke::class);

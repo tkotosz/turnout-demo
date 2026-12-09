@@ -9,6 +9,7 @@ use Psr\Http\Message\ServerRequestInterface;
 use Turnout\Demo\Application\ListUsers\ListUsers;
 use Turnout\Http\Negotiation\Negotiate;
 use Turnout\Http\Negotiation\Negotiated;
+use Turnout\Http\Input\UnprocessableInput;
 use Turnout\Http\Negotiation\NotAcceptable;
 use Turnout\Http\Routing\Route;
 use Turnout\Pipeline\BrokenPipe;
@@ -29,9 +30,10 @@ final readonly class ListUsersEndpoint
             ->pipe(Negotiate::from(['application/json', 'text/csv']))
             ->pipe(Pipeline::all([
                 'type' => Pipeline::for(Negotiated::class)->pipe(ReadMediaType::class),
-                'users' => Pipeline::for(Negotiated::class)->pipe(ToAllUsers::class)->pipe(ListUsers::class),
+                'users' => Pipeline::for(Negotiated::class)->pipe(ToPageOfUsers::class)->pipe(ListUsers::class),
             ]))
             ->pipe(RespondWithUsers::class)
-            ->pipeError(NotAcceptable::class);
+            ->pipeError(NotAcceptable::class)
+            ->pipeError(UnprocessableInput::class);
     }
 }

@@ -9,6 +9,7 @@ use Psr\Http\Message\ResponseInterface;
 use Turnout\Demo\Application\CompareUsers\Data\Comparison;
 use Turnout\Demo\Application\ImportUsers\Error\InvalidField;
 use Turnout\Demo\Application\SignUp\Error\Problem;
+use Turnout\Demo\Application\ListUsers\Data\Listing;
 use Turnout\Demo\Domain\User;
 use Turnout\Demo\Domain\UserAlreadyExists;
 use Turnout\Demo\Domain\UserNotFound;
@@ -41,12 +42,20 @@ final class AnswersTest extends TestCase
 
     public function testTheListingAsJsonOrCsv(): void
     {
-        $users = [new User('ada lovelace', 'ada@example.com')];
+        $users = new Listing([new User('ada lovelace', 'ada@example.com')], 1, 1);
         $json = new RespondWithUsers()(['type' => 'application/json', 'users' => $users]);
         $csv = new RespondWithUsers()(['type' => 'text/csv', 'users' => $users]);
 
-        self::assertSame(['application/json', 'Accept', '{"users":[{"name":"ada lovelace","url":"/users/ada%20lovelace"}]}'], [$json->getHeaderLine('Content-Type'), $json->getHeaderLine('Vary'), (string) $json->getBody()]);
+        self::assertSame(['application/json', 'Accept', '', '{"users":[{"name":"ada lovelace","url":"/users/ada%20lovelace"}],"page":1,"pages":1}'], [$json->getHeaderLine('Content-Type'), $json->getHeaderLine('Vary'), $json->getHeaderLine('Link'), (string) $json->getBody()]);
         self::assertSame(['text/csv; charset=utf-8', "name,url\nada lovelace,/users/ada%20lovelace\n"], [$csv->getHeaderLine('Content-Type'), (string) $csv->getBody()]);
+    }
+
+    public function testAPageLinksToTheNextAndThePrevious(): void
+    {
+        $middle = new Listing([new User('ada', 'ada@example.com')], 2, 3);
+
+        self::assertSame('</users>; rel="prev", </users?page=3>; rel="next"', new RespondWithUsers()(['type' => 'application/json', 'users' => $middle])->getHeaderLine('Link'));
+        self::assertSame('</users?page=2>; rel="prev"', new RespondWithUsers()(['type' => 'text/csv', 'users' => new Listing([], 3, 3)])->getHeaderLine('Link'), 'in CSV too'); 
     }
 
     public function testTheErrorsTheyGive(): void

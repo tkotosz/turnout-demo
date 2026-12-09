@@ -27,7 +27,7 @@ final class ReadEndpointsTest extends TestCase
 
         self::assertInstanceOf(ResponseInterface::class, $csv);
         self::assertSame("name,url\nada,/users/ada\nalan,/users/alan\n", (string) $csv->getBody());
-        self::assertSame(['2 users listed'], $container->get(Audit::class)->notes);
+        self::assertSame(['2 users listed, page 1 of 1'], $container->get(Audit::class)->notes);
         self::assertSame(406, Responses::status($list(Requests::get('/users')->withHeader('Accept', 'image/png'))));
     }
 

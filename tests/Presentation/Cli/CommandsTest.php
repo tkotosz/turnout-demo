@@ -69,7 +69,7 @@ final class CommandsTest extends TestCase
         $outcome = Stubs::resolve(new ListUsersCommand()(), Stubs::container([Users::class => new InMemoryUsers([], up: false)]))->run(new NoInput());
 
         self::assertSame(Outcome::FAILURE, $outcome->code);
-        self::assertStringStartsWith('Something broke in FindAll: ', $outcome->messages[0]->lines[0]);
+        self::assertStringStartsWith('Something broke in FindPage: ', $outcome->messages[0]->lines[0]);
     }
 
     public function testUsersImportedFromAFile(): void
