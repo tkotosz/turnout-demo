@@ -23,7 +23,7 @@ final readonly class CompareUsersEndpoint
     /** @return Pipeline<ServerRequestInterface, ResponseInterface, NotAccepted|InvalidInput|UnreadableBody|UserNotFound|BrokenPipe> */
     public function __invoke(): Pipeline
     {
-        return Pipeline::for(ServerRequestInterface::class, 'Compare two users')
+        return Pipeline::for(ServerRequestInterface::class, 'Compare two users endpoint')
             ->pipe(Route::get('/compare/{first}/{second}'))
             ->pipe(MapRequest::to(Pair::class))
             ->pipe(CompareUsers::class)

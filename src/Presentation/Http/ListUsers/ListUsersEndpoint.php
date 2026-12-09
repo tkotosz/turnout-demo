@@ -24,7 +24,7 @@ final readonly class ListUsersEndpoint
     /** @return Pipeline<ServerRequestInterface, ResponseInterface, NotAccepted|NoAcceptableType|BrokenPipe> */
     public function __invoke(): Pipeline
     {
-        return Pipeline::for(ServerRequestInterface::class, 'List users')
+        return Pipeline::for(ServerRequestInterface::class, 'List users endpoint')
             ->pipe(Route::get('/users'))
             ->pipe(Negotiate::from(['application/json', 'text/csv']))
             ->pipe(Pipeline::all([

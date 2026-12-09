@@ -24,7 +24,7 @@ final readonly class DeleteUserEndpoint
     /** @return Pipeline<ServerRequestInterface, ResponseInterface, NotAccepted|Unauthenticated|NotAllowed|BrokenPipe> */
     public function __invoke(): Pipeline
     {
-        return Pipeline::for(ServerRequestInterface::class, 'Delete a user')
+        return Pipeline::for(ServerRequestInterface::class, 'Delete a user endpoint')
             ->pipe(Route::delete('/users/{name}'))
             ->pipe(SignedIn::class)
             ->pipe(AccountToDelete::class)

@@ -23,7 +23,7 @@ final readonly class SignInEndpoint
     /** @return Pipeline<ServerRequestInterface, ResponseInterface, NotAccepted|InvalidInput|UnreadableBody|Unauthenticated|BrokenPipe> */
     public function __invoke(): Pipeline
     {
-        return Pipeline::for(ServerRequestInterface::class, 'Sign in')
+        return Pipeline::for(ServerRequestInterface::class, 'Sign in endpoint')
             ->pipe(Route::post('/session'))
             ->pipe(MapRequest::to(NameAndPassword::class))
             ->pipe(SignIn::class)

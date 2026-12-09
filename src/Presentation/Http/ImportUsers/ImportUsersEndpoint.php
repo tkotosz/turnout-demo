@@ -28,7 +28,7 @@ final readonly class ImportUsersEndpoint
     /** @return Pipeline<ServerRequestInterface, ResponseInterface, NotAccepted|Unauthenticated|InvalidInput|UnreadableBody|UserAlreadyExists|BrokenPipe> */
     public function __invoke(): Pipeline
     {
-        return Pipeline::for(ServerRequestInterface::class, 'Import users')
+        return Pipeline::for(ServerRequestInterface::class, 'Import users endpoint')
             ->pipe(Route::post('/users/import'))
             ->pipe(SignedIn::class)
             ->pipe(MapRequest::to(Import::class))
