@@ -19,9 +19,8 @@ use Turnout\Http\Auth\Sessions;
 use Turnout\Trace\Keep;
 use Turnout\Trace\Traces;
 
-// What the container can't build from a constructor alone: the interfaces' adapters, and objects
-// made with settings. Anything else is built by giving each constructor parameter what its type
-// names.
+// What autowiring can't handle: an alias for each interface, and factories for objects made with
+// settings. Every other class is created from its constructor.
 return [
     // the application the kernel runs
     Application::class => Api::class,
