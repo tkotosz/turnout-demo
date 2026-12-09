@@ -36,7 +36,7 @@ final class StepsTest extends TestCase
     public function testACommandLineMadeACommand(): void
     {
         self::assertEquals(new NewUser('grace', 'grace@example.com', 'correct horse', 'correct horse', 'yes'), new ToNewUser()(new SignUpInput('grace', 'grace@example.com', 'correct horse', terms: true)));
-        self::assertSame('', new ToNewUser()(new SignUpInput('grace', 'grace@example.com'))->terms, 'the terms not accepted');
+        self::assertSame('', new ToNewUser()(new SignUpInput('grace', 'grace@example.com', 'correct horse'))->terms, 'the terms not accepted');
         self::assertEquals(new AllUsers(), new AskForAll()(new NoInput()));
     }
 

@@ -92,7 +92,7 @@ user, 404) and the framework's (input 400/422, authentication 401, authorization
 A console command wraps the same use case for the command line:
 
 ```php
-Pipeline::for(SignUpInput::class, 'Sign up command')   // users:sign-up <name> <email> -p … --terms
+Pipeline::for(SignUpInput::class, 'Sign up command')   // users:sign-up <name> <email> <password> --terms
     ->pipe(ToNewUser::class)                           // the command line read into the command
     ->pipe(SignUp::class)                              // the same use case
     ->pipe(SignedUp::class)                            // [OK] Signed up grace …
@@ -103,7 +103,7 @@ Pipeline::for(SignUpInput::class, 'Sign up command')   // users:sign-up <name> <
 
 | Command | Use case | What it shows |
 |---|---|---|
-| `users:sign-up <name> <email> [-p password] [--terms]` | `SignUp` | the input object read by the framework (`#[Argument]`, `#[Option]`), made the use case's `NewUser`; the same problems as the endpoint's, by field |
+| `users:sign-up <name> <email> <password> [--terms]` | `SignUp` | the input object read by the framework (`#[Argument]`, `#[Option]`; the password asked for, hidden, when not typed: `#[Ask]`), made the use case's `NewUser`; the same problems as the endpoint's, by field |
 | `users:list` | `ListUsers` | no input (`NoInput`); the users as plain lines |
 | `users:import <file>` | `ImportUsers` | a JSON file read into `Import` as the endpoint reads the body (`{"rows": [...]}`); a file it cannot read, the invalid rows |
 
@@ -161,8 +161,9 @@ in the viewer.
 ```sh
 vendor/bin/turnout list                                     # the framework's tools and the users:* commands
 vendor/bin/turnout users:list                               # ada <ada@example.com> …
-vendor/bin/turnout users:sign-up grace grace@example.com -p 'correct horse' --terms
-vendor/bin/turnout users:sign-up g nope                     # every problem, exit code 2
+vendor/bin/turnout users:sign-up grace grace@example.com --terms   # the password asked for, hidden
+vendor/bin/turnout users:sign-up g nope ''                  # every problem, exit code 2
+vendor/bin/turnout users:sign-up grace ada@example.com 'correct horse' --terms --steps   # the steps as they run
 vendor/bin/turnout users:import rows.json                   # {"rows": [{"name": …, "email": …}]}
 ```
 

@@ -17,7 +17,7 @@ final class ConsoleTest extends TestCase
     {
         $tester = self::console();
 
-        $code = $tester->run(['command' => 'users:sign-up', 'name' => 'grace', 'email' => 'grace@example.com', '-p' => 'correct horse', '--terms' => true]);
+        $code = $tester->run(['command' => 'users:sign-up', 'name' => 'grace', 'email' => 'grace@example.com', 'password' => 'correct horse', '--terms' => true]);
 
         self::assertSame(0, $code);
         self::assertStringContainsString('[OK] Signed up grace <grace@example.com>.', $tester->getDisplay());
@@ -27,7 +27,7 @@ final class ConsoleTest extends TestCase
     {
         $tester = self::console();
 
-        $code = $tester->run(['command' => 'users:sign-up', 'name' => 'g', 'email' => 'nope'], ['capture_stderr_separately' => true]);
+        $code = $tester->run(['command' => 'users:sign-up', 'name' => 'g', 'email' => 'nope', 'password' => ''], ['capture_stderr_separately' => true]);
 
         self::assertSame(2, $code);
         self::assertSame('', $tester->getDisplay());
@@ -38,7 +38,7 @@ final class ConsoleTest extends TestCase
     {
         $tester = self::console();
 
-        $code = $tester->run(['command' => 'users:sign-up', 'name' => 'grace', 'email' => 'ada@example.com', '-p' => 'correct horse', '--terms' => true], ['capture_stderr_separately' => true]);
+        $code = $tester->run(['command' => 'users:sign-up', 'name' => 'grace', 'email' => 'ada@example.com', 'password' => 'correct horse', '--terms' => true], ['capture_stderr_separately' => true]);
 
         self::assertSame(1, $code);
         self::assertStringContainsString('[ERROR] ada@example.com is taken.', $tester->getErrorOutput());
@@ -65,12 +65,35 @@ final class ConsoleTest extends TestCase
         self::assertStringContainsString('[OK] Imported 2 users: grace, linus.', $tester->getDisplay());
     }
 
+    public function testThePasswordNotTypedIsAskedFor(): void
+    {
+        $tester = self::console();
+        $tester->setInputs(['correct horse']);
+
+        $code = $tester->run(['command' => 'users:sign-up', 'name' => 'grace', 'email' => 'grace@example.com', '--terms' => true]);
+
+        self::assertSame(0, $code);
+        self::assertStringContainsString('Their password?', $tester->getDisplay());
+        self::assertStringNotContainsString('correct horse', $tester->getDisplay(), 'hidden');
+        self::assertStringContainsString('[OK] Signed up grace <grace@example.com>.', $tester->getDisplay());
+    }
+
+    public function testStepsShowsTheStepsOnTheErrorOutput(): void
+    {
+        $tester = self::console();
+
+        $tester->run(['command' => 'users:sign-up', 'name' => 'grace', 'email' => 'ada@example.com', 'password' => 'correct horse', '--terms' => true, '--steps' => true], ['capture_stderr_separately' => true]);
+
+        self::assertMatchesRegularExpression('/^  ✗ SaveAccount → UserAlreadyExists  \d+\.\d ms$/m', $tester->getErrorOutput(), 'under the use case');
+        self::assertStringContainsString('✓ EmailTaken (answers the error)', $tester->getErrorOutput());
+    }
+
     public function testAMissingArgumentIsSymfonysUsageError(): void
     {
         $tester = self::console();
 
-        self::assertSame(1, $tester->run(['command' => 'users:sign-up']));
-        self::assertStringContainsString('Not enough arguments (missing: "name, email")', $tester->getDisplay());
+        self::assertSame(1, $tester->run(['command' => 'users:sign-up'], ['interactive' => false]));
+        self::assertStringContainsString('Not enough arguments (missing: "name, email, password")', $tester->getDisplay());
     }
 
     private static function console(): ApplicationTester

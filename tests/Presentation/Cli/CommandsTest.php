@@ -34,7 +34,7 @@ final class CommandsTest extends TestCase
     {
         $signUp = Stubs::resolve(new SignUpCommand()(), Stubs::container());
 
-        $invalid = $signUp->run(new SignUpInput('g', 'nope'));
+        $invalid = $signUp->run(new SignUpInput('g', 'nope', ''));
         $taken = $signUp->run(new SignUpInput('grace', 'ada@example.com', 'correct horse', terms: true));
 
         self::assertEquals(Outcome::invalid(['name' => 'at least 2 characters', 'email' => 'an email address, with an @', 'password' => 'at least 8 characters', 'terms' => 'accepted']), $invalid);
