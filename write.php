@@ -3,15 +3,20 @@
 declare(strict_types=1);
 
 // A few requests answered by the application, each run kept as the front controller keeps it:
-// labeled with its route, values included (the demo's data is made up; an application keeps
-// values only when it may), with the pipeline's document beside the runs. Then start the viewer on
-// the folder (see the viewer's README) to see the application and replay the runs.
+// labeled with its route, values included (the demo's data is made up; secrets are masked, and an
+// application keeps values only when it may), with the pipeline's document beside the runs. Then
+// start the viewer on the folder (see the viewer's README) to see the application and replay the
+// runs.
 //   php write.php [folder]          var/traces by default
 
 use Nyholm\Psr7\Factory\Psr17Factory;
 use Psr\Http\Message\ServerRequestInterface;
-use Turnout\Demo\Users\Log;
-use Turnout\Demo\Users\Users;
+use Turnout\Demo\Domain\Log;
+use Turnout\Demo\Domain\Users;
+use Turnout\Demo\Infrastructure\InMemoryLog;
+use Turnout\Demo\Infrastructure\InMemoryUsers;
+use Turnout\Http\Auth\InMemorySessions;
+use Turnout\Http\Auth\Sessions;
 use Turnout\Kernel;
 use Turnout\Trace\Keep;
 use Turnout\Trace\Traces;
@@ -21,25 +26,38 @@ require __DIR__ . '/vendor/autoload.php';
 $folder = $argv[1] ?? __DIR__ . '/var/traces';
 $factory = new Psr17Factory();
 $traces = new Traces($folder, Keep::Every, values: true, root: __DIR__);
-$form = static fn (string $path, array $fields): ServerRequestInterface => $factory->createServerRequest('POST', $path)->withParsedBody($fields);
+
+$form = static fn (string $path, array $fields): ServerRequestInterface => $factory->createServerRequest('POST', $path)
+    ->withHeader('Content-Type', 'application/x-www-form-urlencoded')
+    ->withParsedBody($fields);
 $json = static fn (string $path, mixed $data): ServerRequestInterface => $factory->createServerRequest('POST', $path)
     ->withHeader('Content-Type', 'application/json')
     ->withBody($factory->createStream(json_encode($data, JSON_THROW_ON_ERROR)));
-$password = ['password' => 'correct horse', 'confirm' => 'correct horse', 'terms' => 'yes'];
+$token = 'Bearer demo-token-alan';
+$password = ['password' => 'correct horse', 'confirmPassword' => 'correct horse', 'terms' => 'yes'];
 
 // the project as config/services.php has it (ada and alan known), the runs kept in the folder
-// given; the log down, so a conflict is answered without it
-$kernel = Kernel::boot(__DIR__, [Traces::class => $traces, Log::class => new Log(working: false)]);
+// given, sessions in memory; the log down, so a conflict is answered without it
+$kernel = Kernel::boot(__DIR__, [Traces::class => $traces, Log::class => new InMemoryLog(working: false), Sessions::class => new InMemorySessions()]);
+
+$signIn = $kernel->handle($form('/session', ['name' => 'ada', 'password' => 'analytical engine']));
+$session = explode(';', $signIn->getHeaderLine('Set-Cookie'))[0];
+echo "POST /session: {$signIn->getStatusCode()} {$signIn->getBody()}\n";
+
 $requests = [
     $form('/users', ['name' => 'grace', 'email' => 'grace@example.com', ...$password]),
     $form('/users', ['name' => 'ada2', 'email' => 'ada@example.com', ...$password]),
     $form('/users', ['name' => 'x', 'email' => 'nope']),
-    $json('/users', ['name' => 'linus', 'email' => 'linus@example.com', 'password' => 'short', 'confirm' => 'short', 'terms' => 'yes']),
-    $json('/users/import', ['rows' => [['name' => 'linus', 'email' => 'linus@example.com'], ['name' => 'y', 'email' => 'nope']]]),
-    $json('/users/import', ['rows' => 'linus']),
+    $json('/users', ['name' => 'linus', 'email' => 'linus@example.com', 'password' => 'short', 'confirmPassword' => 'short', 'terms' => 'yes']),
+    $json('/users/import', ['rows' => [['name' => 'linus', 'email' => 'linus@example.com'], ['name' => 'y', 'email' => 'nope']]])->withHeader('Authorization', $token),
+    $json('/users/import', ['rows' => 'linus'])->withHeader('Authorization', $token),
+    $json('/users/import', ['rows' => []]),
     $factory->createServerRequest('GET', '/users'),
+    $factory->createServerRequest('GET', '/users')->withHeader('Accept', 'text/csv'),
     $factory->createServerRequest('GET', '/users/bob'),
     $factory->createServerRequest('GET', '/compare/ada/alan'),
+    $factory->createServerRequest('DELETE', '/users/alan')->withHeader('Cookie', $session),
+    $factory->createServerRequest('DELETE', '/session')->withHeader('Cookie', $session),
     $factory->createServerRequest('GET', '/nowhere'),
 ];
 foreach ($requests as $request) {
@@ -48,7 +66,7 @@ foreach ($requests as $request) {
 }
 
 // the user store down: saving a user throws, the exception becomes a BrokenPipe, answered with a 500
-$down = Kernel::boot(__DIR__, [Traces::class => $traces, Users::class => new Users(up: false)]);
+$down = Kernel::boot(__DIR__, [Traces::class => $traces, Users::class => new InMemoryUsers(up: false)]);
 $request = $form('/users', ['name' => 'linus', 'email' => 'linus@example.com', ...$password]);
 $response = $down->handle($request);
 echo $request->getMethod(), ' ', $request->getUri(), ' (store down): ', $response->getStatusCode(), ' ', $response->getBody(), "\n";
