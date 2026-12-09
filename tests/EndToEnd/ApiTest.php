@@ -76,6 +76,20 @@ final class ApiTest extends TestCase
         self::assertSame([$status, $type, $body], [$response->getStatusCode(), $response->getHeaderLine('Content-Type'), (string) $response->getBody()]);
     }
 
+    public function testMatchingUsersAreDeletedOnceTheSecondRequestConfirmsThem(): void
+    {
+        $kernel = self::kernel();
+        $ask = Requests::json('/users/delete-matching', ['prefix' => 'a'])->withHeader('Authorization', self::TOKEN);
+        $confirm = Requests::json('/users/delete-matching', ['prefix' => 'a', 'confirm' => ['ada', 'alan']])->withHeader('Authorization', self::TOKEN);
+
+        $asked = $kernel->handle($ask);
+        self::assertSame(428, $asked->getStatusCode());
+        self::assertStringEndsWith(',"confirm":["ada","alan"]}', (string) $asked->getBody());
+        $deleted = $kernel->handle($confirm);
+        self::assertSame([200, '{"deleted":["ada","alan"]}'], [$deleted->getStatusCode(), (string) $deleted->getBody()]);
+        self::assertSame(401, $kernel->handle($confirm)->getStatusCode(), 'alan, whose token it is, deleted himself too: it signs nobody in');
+    }
+
     public function testABrowserSignsInAndOutWithItsCookie(): void
     {
         $kernel = self::kernel();

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Turnout\Demo\Presentation\Cli;
 
 use Turnout\Console\Commands;
+use Turnout\Demo\Presentation\Cli\DeleteMatchingUsers\DeleteMatchingUsersCommand;
 use Turnout\Demo\Presentation\Cli\ImportUsers\ImportUsersCommand;
 use Turnout\Demo\Presentation\Cli\ListUsers\ListUsersCommand;
 use Turnout\Demo\Presentation\Cli\SignUp\SignUpCommand;
@@ -22,6 +23,7 @@ final readonly class Cli implements Commands
             SignUpCommand::class,
             ListUsersCommand::class,
             ImportUsersCommand::class,
+            DeleteMatchingUsersCommand::class,
         ];
     }
 }

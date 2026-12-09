@@ -3,8 +3,9 @@
 A small users API built with Turnout: the web framework (`turnout/turnout`) on the typed
 two-track pipelines (`turnout/pipeline`), values on one track and domain errors on the other,
 checked by PHPStan. It is a project as the skeleton (`turnout/skeleton`) starts one, grown to
-seven use cases behind eight endpoints: sign-up, import, listing, lookups, sign-in and out, and a
-protected delete. Three of the use cases are console commands too.
+eight use cases behind nine endpoints: sign-up, import, listing, lookups, sign-in and out, a
+protected delete, and a deletion of matching users that asks to confirm. Four of the use cases are
+console commands too.
 
 ## Reading it
 
@@ -106,6 +107,12 @@ Pipeline::for(SignUpInput::class, 'Sign up command')   // users:sign-up <name> <
 | `users:sign-up <name> <email> <password> [--terms]` | `SignUp` | the input object read by the framework (`#[Argument]`, `#[Option]`; the password asked for, hidden, when not typed: `#[Ask]`), made the use case's `NewUser`; the same problems as the endpoint's, by field |
 | `users:list` | `ListUsers` | no input (`NoInput`); the users as plain lines |
 | `users:import <file>` | `ImportUsers` | a JSON file read into `Import` as the endpoint reads the body (`{"rows": [...]}`); a file it cannot read, the invalid rows |
+| `users:delete-matching <prefix> [--yes]` | `DeleteMatchingUsers` | a step that asks in the middle of its work (`#[Effects]`): the users that match listed, then confirmed on the terminal (`AnswersQuestions`) or by `--yes`; its progress drawn as a bar; without a terminal and `--yes`, nothing deleted (exit code 2) |
+
+`DeleteMatchingUsers` asks its question as a value (`yield from Ask::for(new ConfirmDeletion($names))`)
+and knows nothing of who answers. Over HTTP the answer comes with the request: the first
+`POST /users/delete-matching` gets 428 with the users that match, the same request sending their
+names back (`"confirm": [...]`) deletes them (`Api::answers()` reads it).
 
 The one typing a command runs the application: no one signs in, and something broken is told
 with what broke.
@@ -144,6 +151,10 @@ curl -c jar -d name=ada -d password='analytical engine' http://127.0.0.1:8000/se
 curl -b jar -X DELETE http://127.0.0.1:8000/users/alan      # 403: ada's own account only
 curl -H 'Authorization: Bearer demo-token-alan' -H 'Content-Type: application/json' \
      -d '{"rows": [{"name": "grace", "email": "grace@example.com"}]}' http://127.0.0.1:8000/users/import
+curl -H 'Authorization: Bearer demo-token-alan' -H 'Content-Type: application/json' \
+     -d '{"prefix": "a"}' http://127.0.0.1:8000/users/delete-matching       # 428: confirm ["ada", "alan"]
+curl -H 'Authorization: Bearer demo-token-alan' -H 'Content-Type: application/json' \
+     -d '{"prefix": "a", "confirm": ["ada", "alan"]}' http://127.0.0.1:8000/users/delete-matching   # 200: deleted
 ```
 
 The users and passwords are kept in memory: every request starts again from ada (password
@@ -165,6 +176,9 @@ vendor/bin/turnout users:sign-up grace grace@example.com --terms   # the passwor
 vendor/bin/turnout users:sign-up g nope ''                  # every problem, exit code 2
 vendor/bin/turnout users:sign-up grace ada@example.com 'correct horse' --terms --steps   # the steps as they run
 vendor/bin/turnout users:import rows.json                   # {"rows": [{"name": …, "email": …}]}
+vendor/bin/turnout users:delete-matching a                  # ada and alan listed, then asked; a progress bar
+vendor/bin/turnout users:delete-matching a -n               # nobody to answer: nothing deleted, exit code 2
+vendor/bin/turnout users:delete-matching a --yes            # deleted without asking
 ```
 
 Every command starts from ada and alan too, so a user signed up is gone by the next command: the

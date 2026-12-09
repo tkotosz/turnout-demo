@@ -7,7 +7,7 @@ namespace Turnout\Demo\Tests\EndToEnd;
 use PHPUnit\Framework\TestCase;
 use Turnout\Demo\Tests\Documents;
 
-/** What `write.php` writes: the application's and a console command's pipelines and runs, each a document its schema accepts. */
+/** What `write.php` writes: the application's and two console commands' pipelines and runs, each a document its schema accepts. */
 final class WriteTest extends TestCase
 {
     public function testWritePhpWritesDocumentsTheirSchemasAccept(): void
@@ -19,10 +19,13 @@ final class WriteTest extends TestCase
             $pipelines = glob("$folder/_pipelines/*.json") ?: [];
             $traces = glob("$folder/users-api/*.json") ?: [];
             $commands = glob("$folder/sign-up-command/*.json") ?: [];
-            self::assertCount(2, $pipelines, 'Users API and Sign up command, each in one version');
+            $deletions = glob("$folder/delete-matching-users-command/*.json") ?: [];
+            self::assertCount(3, $pipelines, 'Users API, Sign up command and Delete matching users command, each in one version');
             self::assertNotSame([], $traces);
             self::assertCount(2, $commands, 'a user signed up, and every problem');
-            foreach ([...$pipelines, ...$traces, ...$commands] as $file) {
+            self::assertCount(1, $deletions, 'users deleted, confirmed by --yes');
+            self::assertStringContainsString('"event": "asked"', (string) file_get_contents($deletions[0]), 'the question and its answer kept');
+            foreach ([...$pipelines, ...$traces, ...$commands, ...$deletions] as $file) {
                 Documents::assertValidJson((string) file_get_contents($file));
             }
         } finally {
