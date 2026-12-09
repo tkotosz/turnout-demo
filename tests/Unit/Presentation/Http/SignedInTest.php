@@ -6,7 +6,7 @@ namespace Turnout\Demo\Tests\Unit\Presentation\Http;
 
 use PHPUnit\Framework\TestCase;
 use Turnout\Demo\Domain\User;
-use Turnout\Demo\Presentation\Http\SignedIn;
+use Turnout\Demo\Presentation\Http\Authenticate;
 use Turnout\Demo\Infrastructure\FixedTokens;
 use Turnout\Demo\Infrastructure\InMemoryUsers;
 use Turnout\Demo\Tests\Requests;
@@ -20,12 +20,12 @@ final class SignedInTest extends TestCase
 {
     private InMemorySessions $sessions;
 
-    private SignedIn $signedIn;
+    private Authenticate $signedIn;
 
     protected function setUp(): void
     {
         $this->sessions = new InMemorySessions();
-        $this->signedIn = new SignedIn(
+        $this->signedIn = new Authenticate(
             new InMemoryUsers([new User('ada', 'ada@example.com'), new User('alan', 'alan@example.org')]),
             new FixedTokens(['t-alan' => 'alan', 't-gone' => 'bob']),
             $this->sessions,

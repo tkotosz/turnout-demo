@@ -9,7 +9,7 @@ use Turnout\Demo\Application\DeleteMatchingUsers\Data\DeletedUsers;
 use Turnout\Http\Respond;
 
 /** The users deleted, by name (200). */
-final readonly class DeletedThem
+final readonly class RespondDeletedThem
 {
     public function __construct(private Respond $respond = new Respond())
     {

@@ -9,7 +9,7 @@ use Turnout\Console\Outcome;
 use Turnout\Demo\Application\DeleteMatchingUsers\Error\DeletionNotConfirmed;
 
 /** Not confirmed (answered no, or no terminal to ask on): nothing deleted, `--yes` named (exit code 2). */
-final readonly class NotConfirmed
+final readonly class AnswerNotConfirmed
 {
     #[NoThrow]
     public function __invoke(DeletionNotConfirmed $e): Outcome

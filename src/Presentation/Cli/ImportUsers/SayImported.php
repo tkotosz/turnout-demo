@@ -9,7 +9,7 @@ use Turnout\Console\Outcome;
 use Turnout\Demo\Domain\User;
 
 /** How many users were made, and who. */
-final readonly class Imported
+final readonly class SayImported
 {
     /** @param list<User> $users */
     #[NoThrow]

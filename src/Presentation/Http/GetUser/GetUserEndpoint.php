@@ -8,7 +8,7 @@ use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Turnout\Demo\Application\GetUser\Data\UserName;
 use Turnout\Demo\Application\GetUser\GetUser;
-use Turnout\Demo\Presentation\Http\Answer\NoSuchUser;
+use Turnout\Demo\Presentation\Http\Answer\AnswerNoSuchUser;
 use Turnout\Http\Input\BadRequest;
 use Turnout\Http\Input\MapRequest;
 use Turnout\Http\Input\UnprocessableInput;
@@ -27,8 +27,8 @@ final readonly class GetUserEndpoint
             ->pipe(Route::get('/users/{name}'))
             ->pipe(MapRequest::to(UserName::class))
             ->pipe(GetUser::class)
-            ->pipe(Found::class)
-            ->pipeError(NoSuchUser::class)
+            ->pipe(RespondWithUser::class)
+            ->pipeError(AnswerNoSuchUser::class)
             ->pipeError(UnprocessableInput::class)
             ->pipeError(BadRequest::class);
     }

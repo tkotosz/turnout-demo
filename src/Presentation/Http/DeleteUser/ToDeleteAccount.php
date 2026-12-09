@@ -14,7 +14,7 @@ use Turnout\Http\Auth\Authenticated;
  * parameter is a `string`, not a `non-empty-string`: PHPStan generalizes it through the generic
  * authenticating step.)
  */
-final readonly class AccountToDelete
+final readonly class ToDeleteAccount
 {
     /** @param Authenticated<User, array{name: string}> $request */
     #[NoThrow]

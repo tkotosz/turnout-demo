@@ -9,7 +9,7 @@ use Turnout\Demo\Application\SignIn\Error\WrongCredentials;
 use Turnout\Http\Auth\Unauthenticated;
 
 /** A wrong name or password: not authenticated, answered by the application (401, no challenge: it is a form). */
-final readonly class Refused
+final readonly class AnswerRefused
 {
     #[NoThrow]
     public function __invoke(WrongCredentials $e): Unauthenticated

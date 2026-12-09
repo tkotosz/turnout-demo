@@ -6,7 +6,7 @@ namespace Turnout\Demo\Presentation\Http\SignOut;
 
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
-use Turnout\Demo\Presentation\Http\SignedIn;
+use Turnout\Demo\Presentation\Http\Authenticate;
 use Turnout\Http\Auth\Unauthorized;
 use Turnout\Http\Routing\Route;
 use Turnout\Pipeline\BrokenPipe;
@@ -21,7 +21,7 @@ final readonly class SignOutEndpoint
     {
         return Pipeline::for(ServerRequestInterface::class, 'Sign out endpoint')
             ->pipe(Route::delete('/session'))
-            ->pipe(SignedIn::class)
+            ->pipe(Authenticate::class)
             ->pipe(EndSession::class)
             ->pipeError(Unauthorized::class);
     }

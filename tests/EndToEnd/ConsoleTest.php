@@ -85,7 +85,7 @@ final class ConsoleTest extends TestCase
         $tester->run(['command' => 'users:sign-up', 'name' => 'grace', 'email' => 'ada@example.com', 'password' => 'correct horse', '--terms' => true, '--steps' => true], ['capture_stderr_separately' => true]);
 
         self::assertMatchesRegularExpression('/^  ✗ SaveAccount → UserAlreadyExists  \d+\.\d ms$/m', $tester->getErrorOutput(), 'under the use case');
-        self::assertStringContainsString('✓ EmailTaken (answers the error)', $tester->getErrorOutput());
+        self::assertStringContainsString('✓ AnswerEmailTaken (answers the error)', $tester->getErrorOutput());
     }
 
     public function testMatchingUsersDeletedOnceConfirmedOnTheTerminal(): void

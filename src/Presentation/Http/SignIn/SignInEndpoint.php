@@ -28,7 +28,7 @@ final readonly class SignInEndpoint
             ->pipe(MapRequest::to(NameAndPassword::class))
             ->pipe(SignIn::class)
             ->pipe(StartSession::class)
-            ->pipeError(Refused::class)
+            ->pipeError(AnswerRefused::class)
             ->pipeError(UnprocessableInput::class)
             ->pipeError(BadRequest::class)
             ->pipeError(Unauthorized::class);

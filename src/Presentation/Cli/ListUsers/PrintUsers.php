@@ -9,7 +9,7 @@ use Turnout\Console\Outcome;
 use Turnout\Demo\Domain\User;
 
 /** The users, one a line: `ada <ada@example.com>`. */
-final readonly class Listed
+final readonly class PrintUsers
 {
     /** @param list<User> $users */
     #[NoThrow]

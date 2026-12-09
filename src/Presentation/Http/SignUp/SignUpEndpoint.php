@@ -8,7 +8,7 @@ use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Turnout\Demo\Application\SignUp\Data\NewUser;
 use Turnout\Demo\Application\SignUp\SignUp;
-use Turnout\Demo\Presentation\Http\Answer\Conflict;
+use Turnout\Demo\Presentation\Http\Answer\AnswerConflict;
 use Turnout\Http\Input\BadRequest;
 use Turnout\Http\Input\MapRequest;
 use Turnout\Http\Input\UnprocessableInput;
@@ -31,9 +31,9 @@ final readonly class SignUpEndpoint
             ->pipe(Route::post('/users'))
             ->pipe(MapRequest::to(NewUser::class))
             ->pipe(SignUp::class)
-            ->pipe(Created::class)
+            ->pipe(RespondCreated::class)
             ->pipeError(ReportInvalid::class)
-            ->pipeError(Conflict::class)
+            ->pipeError(AnswerConflict::class)
             ->pipeError(UnprocessableInput::class)
             ->pipeError(BadRequest::class);
     }

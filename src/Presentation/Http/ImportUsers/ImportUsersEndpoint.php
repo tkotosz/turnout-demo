@@ -8,8 +8,8 @@ use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Turnout\Demo\Application\ImportUsers\Data\Import;
 use Turnout\Demo\Application\ImportUsers\ImportUsers;
-use Turnout\Demo\Presentation\Http\Answer\Conflict;
-use Turnout\Demo\Presentation\Http\SignedIn;
+use Turnout\Demo\Presentation\Http\Answer\AnswerConflict;
+use Turnout\Demo\Presentation\Http\Authenticate;
 use Turnout\Http\Auth\Unauthorized;
 use Turnout\Http\Input\BadRequest;
 use Turnout\Http\Input\MapRequest;
@@ -30,12 +30,12 @@ final readonly class ImportUsersEndpoint
     {
         return Pipeline::for(ServerRequestInterface::class, 'Import users endpoint')
             ->pipe(Route::post('/users/import'))
-            ->pipe(SignedIn::class)
+            ->pipe(Authenticate::class)
             ->pipe(MapRequest::to(Import::class))
             ->pipe(ImportUsers::class)
-            ->pipe(Imported::class)
+            ->pipe(RespondImported::class)
             ->pipeError(ReportInvalidRows::class)
-            ->pipeError(Conflict::class)
+            ->pipeError(AnswerConflict::class)
             ->pipeError(UnprocessableInput::class)
             ->pipeError(BadRequest::class)
             ->pipeError(Unauthorized::class);

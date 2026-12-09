@@ -39,9 +39,9 @@ final readonly class DeleteMatchingUsersCommand implements AnswersQuestions
         return Pipeline::for(DeleteMatchingUsersInput::class, 'Delete matching users command')
             ->pipe(ToDeleteMatching::class)
             ->pipe(DeleteMatchingUsers::class)
-            ->pipe(DeletedThem::class)
-            ->pipeError(NothingMatches::class)
-            ->pipeError(NotConfirmed::class)
+            ->pipe(SayDeleted::class)
+            ->pipeError(SayNothingMatches::class)
+            ->pipeError(AnswerNotConfirmed::class)
             ->pipeError(SomethingBroke::class);
     }
 }

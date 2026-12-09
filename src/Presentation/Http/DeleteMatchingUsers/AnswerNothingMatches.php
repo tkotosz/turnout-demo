@@ -9,7 +9,7 @@ use Turnout\Demo\Application\DeleteMatchingUsers\Error\NoMatches;
 use Turnout\Http\Respond;
 
 /** No user matches the prefix (404). */
-final readonly class NothingMatches
+final readonly class AnswerNothingMatches
 {
     public function __construct(private Respond $respond = new Respond())
     {

@@ -7,7 +7,7 @@ namespace Turnout\Demo\Presentation\Http\DeleteUser;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Turnout\Demo\Application\DeleteUser\DeleteUser;
-use Turnout\Demo\Presentation\Http\SignedIn;
+use Turnout\Demo\Presentation\Http\Authenticate;
 use Turnout\Http\Auth\Forbidden;
 use Turnout\Http\Auth\Unauthorized;
 use Turnout\Http\Routing\Route;
@@ -26,11 +26,11 @@ final readonly class DeleteUserEndpoint
     {
         return Pipeline::for(ServerRequestInterface::class, 'Delete a user endpoint')
             ->pipe(Route::delete('/users/{name}'))
-            ->pipe(SignedIn::class)
-            ->pipe(AccountToDelete::class)
+            ->pipe(Authenticate::class)
+            ->pipe(ToDeleteAccount::class)
             ->pipe(DeleteUser::class)
-            ->pipe(Deleted::class)
-            ->pipeError(NotYours::class)
+            ->pipe(RespondDeleted::class)
+            ->pipeError(AnswerNotYours::class)
             ->pipeError(Unauthorized::class)
             ->pipeError(Forbidden::class);
     }

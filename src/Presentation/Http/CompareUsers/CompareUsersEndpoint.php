@@ -8,7 +8,7 @@ use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Turnout\Demo\Application\CompareUsers\CompareUsers;
 use Turnout\Demo\Application\CompareUsers\Data\Pair;
-use Turnout\Demo\Presentation\Http\Answer\NoSuchUser;
+use Turnout\Demo\Presentation\Http\Answer\AnswerNoSuchUser;
 use Turnout\Http\Input\BadRequest;
 use Turnout\Http\Input\MapRequest;
 use Turnout\Http\Input\UnprocessableInput;
@@ -27,8 +27,8 @@ final readonly class CompareUsersEndpoint
             ->pipe(Route::get('/compare/{first}/{second}'))
             ->pipe(MapRequest::to(Pair::class))
             ->pipe(CompareUsers::class)
-            ->pipe(Compared::class)
-            ->pipeError(NoSuchUser::class)
+            ->pipe(RespondWithComparison::class)
+            ->pipeError(AnswerNoSuchUser::class)
             ->pipeError(UnprocessableInput::class)
             ->pipeError(BadRequest::class);
     }

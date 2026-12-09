@@ -8,7 +8,7 @@ use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Turnout\Demo\Application\DeleteMatchingUsers\Data\DeleteMatching;
 use Turnout\Demo\Application\DeleteMatchingUsers\DeleteMatchingUsers;
-use Turnout\Demo\Presentation\Http\SignedIn;
+use Turnout\Demo\Presentation\Http\Authenticate;
 use Turnout\Http\Auth\Unauthorized;
 use Turnout\Http\Input\BadRequest;
 use Turnout\Http\Input\MapRequest;
@@ -31,12 +31,12 @@ final readonly class DeleteMatchingUsersEndpoint
     {
         return Pipeline::for(ServerRequestInterface::class, 'Delete matching users endpoint')
             ->pipe(Route::post('/users/delete-matching'))
-            ->pipe(SignedIn::class)
+            ->pipe(Authenticate::class)
             ->pipe(MapRequest::to(DeleteMatching::class))
             ->pipe(DeleteMatchingUsers::class)
-            ->pipe(DeletedThem::class)
+            ->pipe(RespondDeletedThem::class)
             ->pipeError(AskToConfirm::class)
-            ->pipeError(NothingMatches::class)
+            ->pipeError(AnswerNothingMatches::class)
             ->pipeError(UnprocessableInput::class)
             ->pipeError(BadRequest::class)
             ->pipeError(Unauthorized::class);

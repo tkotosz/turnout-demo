@@ -28,10 +28,10 @@ final readonly class ListUsersEndpoint
             ->pipe(Route::get('/users'))
             ->pipe(Negotiate::from(['application/json', 'text/csv']))
             ->pipe(Pipeline::all([
-                'type' => Pipeline::for(Negotiated::class)->pipe(MediaType::class),
-                'users' => Pipeline::for(Negotiated::class)->pipe(AskForAll::class)->pipe(ListUsers::class),
+                'type' => Pipeline::for(Negotiated::class)->pipe(ReadMediaType::class),
+                'users' => Pipeline::for(Negotiated::class)->pipe(ToAllUsers::class)->pipe(ListUsers::class),
             ]))
-            ->pipe(Listed::class)
+            ->pipe(RespondWithUsers::class)
             ->pipeError(NotAcceptable::class);
     }
 }

@@ -40,8 +40,8 @@ src/
   Infrastructure/   the adapters: in memory, each able to be "down" to show what a failure does
   Presentation/Http/   the way in over HTTP
     Api.php         the whole application over HTTP
-    SignedIn.php    who makes a request
-    Answer/         answers the endpoints share (404, 409)
+    Authenticate.php  who makes a request
+    Answer/         answers several endpoints use (404, 409)
     <UseCase>/      <UseCase>Endpoint.php and its own steps: the route, the request read into the
                     use case's command, the use case, its result and errors answered
   Presentation/Cli/    the way in from a console
@@ -64,9 +64,22 @@ Pipeline::for(ServerRequestInterface::class, 'Sign up endpoint')
     ->pipe(Route::post('/users'))
     ->pipe(MapRequest::to(NewUser::class))     // the request read into the command
     ->pipe(SignUp::class)                      // the use case: a pipeline of its own
-    ->pipe(Created::class)                     // 201
-    ->pipeError(ReportInvalid::class);         // 422, by field
+    ->pipe(RespondCreated::class)              // 201
+    ->pipeError(ReportInvalid::class)          // 422, by field
+    ->pipeError(AnswerConflict::class)         // 409
+    ->pipeError(UnprocessableInput::class)     // 422: input of the wrong type
+    ->pipeError(BadRequest::class);            // 400: a body it cannot read
 ```
+
+An endpoint answers every error its steps give, so its pipeline reads from the request to every
+response it can give. Only two things leave it: `NotAccepted` (the request is for another
+route, and the Api tries the next endpoint) and `BrokenPipe` (an exception, answered once with
+500). Its type says so: `Pipeline<ServerRequestInterface, ResponseInterface, NotAccepted|BrokenPipe>`,
+and PHPStan reports an endpoint that leaves anything else.
+
+Steps are named for what they do (`RespondCreated`, `AnswerConflict`, `ToNewUser`), values and
+errors for what they are (`NewUser`, `UserAlreadyExists`): a board in the viewer reads as a
+sentence.
 
 The use cases' own errors that an HTTP status means are answered by the endpoint, or turned into
 the framework's (`NotYourAccount` into `NotAllowed`, `WrongCredentials` into `Unauthenticated`);
@@ -74,17 +87,16 @@ an endpoint with nothing for the application to do (signing out: a cookie and a 
 use case.
 
 `src/Presentation/Http/Api.php` is the whole application: a cross-site request that would change something is
-refused (`SameOrigin`), then its endpoints (the first whose route takes the request answers it),
-then the errors they leave, each answered once: the application's own (email taken, 409; no such
-user, 404) and the framework's (input 400/422, authentication 401, authorization 403, negotiation
-406, no route 404, anything broken 500).
+refused (`SameOrigin`, 403), then its endpoints (`Choose the endpoint`: the first whose route
+takes the request answers it), then what is left: a request no route takes (404), and anything
+broken (500).
 
 | Endpoint | Route | Use case | What it shows |
 |---|---|---|---|
 | `SignUpEndpoint` | `POST /users` | `SignUp` | the request (a form or JSON) read into `NewUser` (`MapRequest`); every field checked at once (`validateAll`); a conflict noted by a pipeline of its own (`tee` to a log that can be down) |
-| `ImportUsersEndpoint` | `POST /users/import` | `ImportUsers` | signed in (`SignedIn`); rows read from JSON; every row checked at once (`validateEach`); each saved (`each`), the first conflict stopping it |
+| `ImportUsersEndpoint` | `POST /users/import` | `ImportUsers` | signed in (`Authenticate`); rows read from JSON; every row checked at once (`validateEach`); each saved (`each`), the first conflict stopping it |
 | `ListUsersEndpoint` | `GET /users` | `ListUsers` | JSON or CSV by `Accept` (`Negotiate`, 406 otherwise), the type and the users side by side (`all`); the listing audited on the way (`tee`) |
-| `GetUserEndpoint` | `GET /users/{name}` | `GetUser` | the route's parameter read into `UserName`; not found answered by the Api |
+| `GetUserEndpoint` | `GET /users/{name}` | `GetUser` | the route's parameter read into `UserName`; not found, 404 |
 | `CompareUsersEndpoint` | `GET /compare/{first}/{second}` | `CompareUsers` | both users found (`all`), the first not found stopping it |
 | `DeleteUserEndpoint` | `DELETE /users/{name}` | `DeleteUser` | signed in; authorization in the use case: one's own account only (`NotYourAccount`, 403) |
 | `SignInEndpoint` | `POST /session` | `SignIn` | a name and password checked by the use case; a session started, its id in a cookie |
@@ -96,9 +108,9 @@ A console command wraps the same use case for the command line:
 Pipeline::for(SignUpInput::class, 'Sign up command')   // users:sign-up <name> <email> <password> --terms
     ->pipe(ToNewUser::class)                           // the command line read into the command
     ->pipe(SignUp::class)                              // the same use case
-    ->pipe(SignedUp::class)                            // [OK] Signed up grace …
+    ->pipe(SaySignedUp::class)                         // [OK] Signed up grace …
     ->pipeError(ReportProblems::class)                 // by field, exit code 2
-    ->pipeError(EmailTaken::class)                     // exit code 1
+    ->pipeError(AnswerEmailTaken::class)               // exit code 1
     ->pipeError(SomethingBroke::class);                // exit code 1, saying where and what
 ```
 
@@ -117,7 +129,7 @@ names back (`"confirm": [...]`) deletes them (`Api::answers()` reads it).
 The one typing a command runs the application: no one signs in, and something broken is told
 with what broke.
 
-`SignedIn` takes an API token (`Authorization: Bearer …`) or a session's cookie, and gives on
+`Authenticate` takes an API token (`Authorization: Bearer …`) or a session's cookie, and gives on
 `Authenticated<User, …>`: the request, its route parameters and the user.
 
 Every step is a small class taking one value and giving the next, or a domain error. A step

@@ -9,7 +9,7 @@ use Turnout\Demo\Domain\UserAlreadyExists;
 use Turnout\Http\Respond;
 
 /** 409: the email address is taken. */
-final readonly class Conflict
+final readonly class AnswerConflict
 {
     public function __construct(private Respond $respond = new Respond())
     {

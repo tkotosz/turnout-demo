@@ -15,17 +15,17 @@ use Turnout\Demo\Application\SignUp\Data\NewUser;
 use Turnout\Demo\Application\SignUp\Error\Problem;
 use Turnout\Demo\Domain\User;
 use Turnout\Demo\Domain\UserAlreadyExists;
-use Turnout\Demo\Presentation\Cli\Answer\EmailTaken;
-use Turnout\Demo\Presentation\Cli\ImportUsers\Imported;
+use Turnout\Demo\Presentation\Cli\Answer\AnswerEmailTaken;
+use Turnout\Demo\Presentation\Cli\ImportUsers\SayImported;
 use Turnout\Demo\Presentation\Cli\ImportUsers\ImportUsersInput;
 use Turnout\Demo\Presentation\Cli\ImportUsers\ReadFile;
 use Turnout\Demo\Presentation\Cli\ImportUsers\ReportInvalidRows;
 use Turnout\Demo\Presentation\Cli\ImportUsers\ReportUnreadable;
 use Turnout\Demo\Presentation\Cli\ImportUsers\UnreadableFile;
-use Turnout\Demo\Presentation\Cli\ListUsers\AskForAll;
-use Turnout\Demo\Presentation\Cli\ListUsers\Listed;
+use Turnout\Demo\Presentation\Cli\ListUsers\ToAllUsers;
+use Turnout\Demo\Presentation\Cli\ListUsers\PrintUsers;
 use Turnout\Demo\Presentation\Cli\SignUp\ReportProblems;
-use Turnout\Demo\Presentation\Cli\SignUp\SignedUp;
+use Turnout\Demo\Presentation\Cli\SignUp\SaySignedUp;
 use Turnout\Demo\Presentation\Cli\SignUp\SignUpInput;
 use Turnout\Demo\Presentation\Cli\SignUp\ToNewUser;
 use Turnout\Pipeline\Invalid;
@@ -37,7 +37,7 @@ final class StepsTest extends TestCase
     {
         self::assertEquals(new NewUser('grace', 'grace@example.com', 'correct horse', 'correct horse', 'yes'), new ToNewUser()(new SignUpInput('grace', 'grace@example.com', 'correct horse', terms: true)));
         self::assertSame('', new ToNewUser()(new SignUpInput('grace', 'grace@example.com', 'correct horse'))->terms, 'the terms not accepted');
-        self::assertEquals(new AllUsers(), new AskForAll()(new NoInput()));
+        self::assertEquals(new AllUsers(), new ToAllUsers()(new NoInput()));
     }
 
     public function testResultsSaid(): void
@@ -45,11 +45,11 @@ final class StepsTest extends TestCase
         $ada = new User('ada', 'ada@example.com');
         $alan = new User('alan', 'alan@example.org');
 
-        self::assertEquals(Outcome::success('Signed up ada <ada@example.com>.'), new SignedUp()($ada));
-        self::assertEquals(Outcome::text('ada <ada@example.com>', 'alan <alan@example.org>'), new Listed()([$ada, $alan]));
-        self::assertEquals(Outcome::success('Imported 2 users: ada, alan.'), new Imported()([$ada, $alan]));
-        self::assertEquals(Outcome::success('Imported 1 user: ada.'), new Imported()([$ada]));
-        self::assertEquals(Outcome::success('Imported 0 users.'), new Imported()([]));
+        self::assertEquals(Outcome::success('Signed up ada <ada@example.com>.'), new SaySignedUp()($ada));
+        self::assertEquals(Outcome::text('ada <ada@example.com>', 'alan <alan@example.org>'), new PrintUsers()([$ada, $alan]));
+        self::assertEquals(Outcome::success('Imported 2 users: ada, alan.'), new SayImported()([$ada, $alan]));
+        self::assertEquals(Outcome::success('Imported 1 user: ada.'), new SayImported()([$ada]));
+        self::assertEquals(Outcome::success('Imported 0 users.'), new SayImported()([]));
     }
 
     public function testErrorsAnswered(): void
@@ -57,7 +57,7 @@ final class StepsTest extends TestCase
         self::assertEquals(Outcome::invalid(['name' => 'at least 2 characters']), new ReportProblems()(new Invalid(['name' => new Problem('at least 2 characters')])));
         self::assertEquals(Outcome::invalid(['row 2 email' => 'an email address, with an @']), new ReportInvalidRows()(new Invalid([1 => new InvalidField('email', 'an email address, with an @')])));
         self::assertSame([Outcome::INVALID, ['no file x.json']], [new ReportUnreadable()(new UnreadableFile(['no file x.json']))->code, new ReportUnreadable()(new UnreadableFile(['no file x.json']))->messages[0]->lines]);
-        self::assertEquals(Outcome::failure('ada@example.com is taken.'), new EmailTaken()(new UserAlreadyExists('ada@example.com')));
+        self::assertEquals(Outcome::failure('ada@example.com is taken.'), new AnswerEmailTaken()(new UserAlreadyExists('ada@example.com')));
     }
 
     public function testAFileReadIntoAnImport(): void

@@ -9,7 +9,7 @@ use Turnout\Console\Outcome;
 use Turnout\Demo\Domain\UserAlreadyExists;
 
 /** The email address is taken: the command fails (exit code 1). */
-final readonly class EmailTaken
+final readonly class AnswerEmailTaken
 {
     #[NoThrow]
     public function __invoke(UserAlreadyExists $e): Outcome

@@ -10,11 +10,11 @@ use Turnout\Demo\Application\DeleteUser\Error\NotYourAccount;
 use Turnout\Demo\Application\ListUsers\Data\AllUsers;
 use Turnout\Demo\Application\SignIn\Error\WrongCredentials;
 use Turnout\Demo\Domain\User;
-use Turnout\Demo\Presentation\Http\DeleteUser\AccountToDelete;
-use Turnout\Demo\Presentation\Http\DeleteUser\NotYours;
-use Turnout\Demo\Presentation\Http\ListUsers\AskForAll;
-use Turnout\Demo\Presentation\Http\ListUsers\MediaType;
-use Turnout\Demo\Presentation\Http\SignIn\Refused;
+use Turnout\Demo\Presentation\Http\DeleteUser\ToDeleteAccount;
+use Turnout\Demo\Presentation\Http\DeleteUser\AnswerNotYours;
+use Turnout\Demo\Presentation\Http\ListUsers\ToAllUsers;
+use Turnout\Demo\Presentation\Http\ListUsers\ReadMediaType;
+use Turnout\Demo\Presentation\Http\SignIn\AnswerRefused;
 use Turnout\Demo\Tests\Requests;
 use Turnout\Http\Auth\Authenticated;
 use Turnout\Http\Auth\NotAllowed;
@@ -31,14 +31,14 @@ final class StepsTest extends TestCase
         $request = Authenticated::as($ada, new Matched(Requests::to('DELETE', '/users/alan'), 'DELETE /users/{name}', ['name' => 'alan']));
         $negotiated = new Negotiated(new Matched(Requests::get('/users'), 'GET /users', []), 'text/csv');
 
-        self::assertEquals(new DeleteAccount($ada, 'alan'), new AccountToDelete()($request));
-        self::assertEquals(new AllUsers(), new AskForAll()($negotiated));
-        self::assertSame('text/csv', new MediaType()($negotiated));
+        self::assertEquals(new DeleteAccount($ada, 'alan'), new ToDeleteAccount()($request));
+        self::assertEquals(new AllUsers(), new ToAllUsers()($negotiated));
+        self::assertSame('text/csv', new ReadMediaType()($negotiated));
     }
 
     public function testTheApplicationsErrorsAsTheFrameworksOwn(): void
     {
-        self::assertEquals(new NotAllowed('You can delete your own account only.'), new NotYours()(new NotYourAccount('alan')));
-        self::assertEquals(new Unauthenticated('The name or the password is wrong.', challenge: ''), new Refused()(new WrongCredentials()));
+        self::assertEquals(new NotAllowed('You can delete your own account only.'), new AnswerNotYours()(new NotYourAccount('alan')));
+        self::assertEquals(new Unauthenticated('The name or the password is wrong.', challenge: ''), new AnswerRefused()(new WrongCredentials()));
     }
 }

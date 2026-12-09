@@ -9,7 +9,7 @@ use Turnout\Console\Outcome;
 use Turnout\Demo\Application\DeleteMatchingUsers\Data\DeletedUsers;
 
 /** The users deleted, said. */
-final readonly class DeletedThem
+final readonly class SayDeleted
 {
     #[NoThrow]
     public function __invoke(DeletedUsers $deleted): Outcome
