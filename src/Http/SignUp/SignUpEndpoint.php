@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Turnout\Demo\Http\SignUp;
+
+use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\ServerRequestInterface;
+use Turnout\Demo\Application\SignUp\Data\NewUser;
+use Turnout\Demo\Application\SignUp\SignUp;
+use Turnout\Demo\Domain\UserAlreadyExists;
+use Turnout\Http\Input\InvalidInput;
+use Turnout\Http\Input\MapRequest;
+use Turnout\Http\Input\UnreadableBody;
+use Turnout\Http\Routing\Route;
+use Turnout\Pipeline\BrokenPipe;
+use Turnout\Pipeline\NotAccepted;
+use Turnout\Pipeline\Pipeline;
+
+/**
+ * POST /users: the sign-up read from the request (a form, or JSON), the use case run, the user
+ * made answered with 201; its problems by field with 422. An email address taken goes on, answered
+ * by the application (409).
+ */
+final readonly class SignUpEndpoint
+{
+    /** @return Pipeline<ServerRequestInterface, ResponseInterface, NotAccepted|InvalidInput|UnreadableBody|UserAlreadyExists|BrokenPipe> */
+    public function __invoke(): Pipeline
+    {
+        return Pipeline::for(ServerRequestInterface::class, 'Sign up')
+            ->pipe(Route::post('/users'))
+            ->pipe(MapRequest::to(NewUser::class))
+            ->pipe(SignUp::class)
+            ->pipe(Created::class)
+            ->pipeError(ReportInvalid::class);
+    }
+}

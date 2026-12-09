@@ -7,15 +7,16 @@ namespace Turnout\Demo\Http;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Turnout\Application;
+use Turnout\Demo\Http\Answer\Conflict;
 use Turnout\Demo\Http\Answer\NoSuchUser;
-use Turnout\Demo\UseCase\CompareUsers\CompareUsers;
-use Turnout\Demo\UseCase\DeleteUser\DeleteUser;
-use Turnout\Demo\UseCase\GetUser\GetUser;
-use Turnout\Demo\UseCase\ImportUsers\ImportUsers;
-use Turnout\Demo\UseCase\ListUsers\ListUsers;
-use Turnout\Demo\UseCase\SignIn\SignIn;
-use Turnout\Demo\UseCase\SignOut\SignOut;
-use Turnout\Demo\UseCase\SignUp\SignUp;
+use Turnout\Demo\Http\CompareUsers\CompareUsersEndpoint;
+use Turnout\Demo\Http\DeleteUser\DeleteUserEndpoint;
+use Turnout\Demo\Http\GetUser\GetUserEndpoint;
+use Turnout\Demo\Http\ImportUsers\ImportUsersEndpoint;
+use Turnout\Demo\Http\ListUsers\ListUsersEndpoint;
+use Turnout\Demo\Http\SignIn\SignInEndpoint;
+use Turnout\Demo\Http\SignOut\SignOutEndpoint;
+use Turnout\Demo\Http\SignUp\SignUpEndpoint;
 use Turnout\Http\Auth\Forbidden;
 use Turnout\Http\Auth\SameOrigin;
 use Turnout\Http\Auth\Unauthorized;
@@ -27,9 +28,9 @@ use Turnout\Http\ServerError;
 use Turnout\Pipeline\Pipeline;
 
 /**
- * The whole application: a cross-site request that changes something refused (browsers sign in
- * with a cookie), then its use cases (the first whose route takes the request answers it; each
- * makes its pipeline), then the errors they can give, each answered once.
+ * The whole application over HTTP: a cross-site request that changes something refused (browsers
+ * sign in with a cookie), then its endpoints (the first whose route takes the request answers it;
+ * each makes its pipeline, which runs a use case), then the errors they leave, each answered once.
  */
 final readonly class Api implements Application
 {
@@ -39,15 +40,16 @@ final readonly class Api implements Application
         return Pipeline::for(ServerRequestInterface::class, 'Users API')
             ->pipe(SameOrigin::class)
             ->pipe(Pipeline::choose(
-                SignUp::class,
-                ImportUsers::class,
-                ListUsers::class,
-                GetUser::class,
-                CompareUsers::class,
-                DeleteUser::class,
-                SignIn::class,
-                SignOut::class,
+                SignUpEndpoint::class,
+                ImportUsersEndpoint::class,
+                ListUsersEndpoint::class,
+                GetUserEndpoint::class,
+                CompareUsersEndpoint::class,
+                DeleteUserEndpoint::class,
+                SignInEndpoint::class,
+                SignOutEndpoint::class,
             ))
+            ->pipeError(Conflict::class)
             ->pipeError(NoSuchUser::class)
             ->pipeError(UnprocessableInput::class)
             ->pipeError(BadRequest::class)
