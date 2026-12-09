@@ -14,9 +14,8 @@ use Turnout\Demo\Presentation\Http\DeleteUser\DeleteUserEndpoint;
 use Turnout\Demo\Presentation\Http\SignIn\SignInEndpoint;
 use Turnout\Demo\Presentation\Http\SignOut\SignOutEndpoint;
 use Turnout\Demo\Tests\Requests;
+use Turnout\Demo\Tests\Responses;
 use Turnout\Demo\Tests\Stubs;
-use Turnout\Http\Auth\NotAllowed;
-use Turnout\Http\Auth\Unauthenticated;
 use Turnout\Pipeline\Answer;
 use Turnout\Pipeline\AnswersBy;
 
@@ -36,12 +35,12 @@ final class AccountEndpointsTest extends TestCase
         self::assertSame([200, '{"name":"ada"}'], [$signedIn->getStatusCode(), (string) $signedIn->getBody()]);
         self::assertInstanceOf(ResponseInterface::class, $signedOut);
         self::assertSame(204, $signedOut->getStatusCode());
-        self::assertInstanceOf(Unauthenticated::class, $signOut(Requests::to('DELETE', '/session')->withHeader('Cookie', $cookie)), 'the session has ended');
+        self::assertSame(401, Responses::status($signOut(Requests::to('DELETE', '/session')->withHeader('Cookie', $cookie))), 'the session has ended');
     }
 
-    public function testAWrongPasswordIsLeftToTheApplication(): void
+    public function testAWrongPasswordIsAnswered401(): void
     {
-        self::assertInstanceOf(Unauthenticated::class, Stubs::resolve(new SignInEndpoint()(), Stubs::container())(Requests::form('/session', ['name' => 'ada', 'password' => 'nope'])));
+        self::assertSame(401, Responses::status(Stubs::resolve(new SignInEndpoint()(), Stubs::container())(Requests::form('/session', ['name' => 'ada', 'password' => 'nope']))));
     }
 
     public function testMatchingUsersDeletedOnceTheRequestConfirmsExactlyThem(): void
@@ -72,7 +71,7 @@ final class AccountEndpointsTest extends TestCase
         $other = $delete(Requests::to('DELETE', '/users/alan')->withHeader('Authorization', 'Bearer t-ada'));
         $own = $delete(Requests::to('DELETE', '/users/ada')->withHeader('Authorization', 'Bearer t-ada'));
 
-        self::assertInstanceOf(NotAllowed::class, $other);
+        self::assertSame(403, Responses::status($other));
         self::assertInstanceOf(ResponseInterface::class, $own);
         self::assertSame(204, $own->getStatusCode());
         self::assertSame(['alan'], array_column($container->get(Users::class)->all(), 'name'));

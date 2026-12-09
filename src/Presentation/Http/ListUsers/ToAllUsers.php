@@ -9,7 +9,7 @@ use Turnout\Demo\Application\ListUsers\Data\AllUsers;
 use Turnout\Http\Negotiation\Negotiated;
 
 /** `GET /users` asks for every user: nothing to read from it. */
-final readonly class AskForAll
+final readonly class ToAllUsers
 {
     /** @param Negotiated<mixed> $request */
     #[NoThrow]

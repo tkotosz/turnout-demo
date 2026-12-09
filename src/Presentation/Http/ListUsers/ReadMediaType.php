@@ -8,7 +8,7 @@ use Tkotosz\NoThrow\NoThrow;
 use Turnout\Http\Negotiation\Negotiated;
 
 /** The media type the request accepts, of those the listing comes in. */
-final readonly class MediaType
+final readonly class ReadMediaType
 {
     /** @param Negotiated<mixed> $request */
     #[NoThrow]

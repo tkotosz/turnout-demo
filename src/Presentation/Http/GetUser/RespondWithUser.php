@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Turnout\Demo\Presentation\Http\DeleteUser;
+namespace Turnout\Demo\Presentation\Http\GetUser;
 
 use Psr\Http\Message\ResponseInterface;
 use Turnout\Demo\Domain\User;
 use Turnout\Http\Respond;
 
-/** 204: the user is gone. */
-final readonly class Deleted
+/** 200: the user. */
+final readonly class RespondWithUser
 {
     public function __construct(private Respond $respond = new Respond())
     {
@@ -17,6 +17,6 @@ final readonly class Deleted
 
     public function __invoke(User $user): ResponseInterface
     {
-        return $this->respond->empty(204);
+        return $this->respond->json(200, ['name' => $user->name, 'email' => $user->email]);
     }
 }

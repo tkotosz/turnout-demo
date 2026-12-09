@@ -9,7 +9,7 @@ use Turnout\Demo\Domain\User;
 use Turnout\Http\Respond;
 
 /** 201: how many users the import made. */
-final readonly class Imported
+final readonly class RespondImported
 {
     public function __construct(private Respond $respond = new Respond())
     {

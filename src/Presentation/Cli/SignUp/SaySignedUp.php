@@ -9,7 +9,7 @@ use Turnout\Console\Outcome;
 use Turnout\Demo\Domain\User;
 
 /** The user made, said. */
-final readonly class SignedUp
+final readonly class SaySignedUp
 {
     #[NoThrow]
     public function __invoke(User $user): Outcome

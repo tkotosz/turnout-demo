@@ -8,7 +8,7 @@ use Turnout\Console\Command;
 use Turnout\Console\Outcome;
 use Turnout\Console\SomethingBroke;
 use Turnout\Demo\Application\SignUp\SignUp;
-use Turnout\Demo\Presentation\Cli\Answer\EmailTaken;
+use Turnout\Demo\Presentation\Cli\Answer\AnswerEmailTaken;
 use Turnout\Pipeline\Pipeline;
 
 /**
@@ -24,9 +24,9 @@ final readonly class SignUpCommand
         return Pipeline::for(SignUpInput::class, 'Sign up command')
             ->pipe(ToNewUser::class)
             ->pipe(SignUp::class)
-            ->pipe(SignedUp::class)
+            ->pipe(SaySignedUp::class)
             ->pipeError(ReportProblems::class)
-            ->pipeError(EmailTaken::class)
+            ->pipeError(AnswerEmailTaken::class)
             ->pipeError(SomethingBroke::class);
     }
 }

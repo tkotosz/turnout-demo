@@ -4,18 +4,17 @@ declare(strict_types=1);
 
 namespace Turnout\Demo\Tests\Presentation\Http;
 
-use Turnout\Demo\Tests\Stubs;
-
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ResponseInterface;
-use Turnout\Demo\Domain\UserAlreadyExists;
 use Turnout\Demo\Domain\Passwords;
-use Turnout\Demo\Tests\Requests;
 use Turnout\Demo\Presentation\Http\SignUp\SignUpEndpoint;
-use Turnout\Http\Input\InvalidInput;
+use Turnout\Demo\Tests\Requests;
+use Turnout\Demo\Tests\Responses;
+use Turnout\Demo\Tests\Stubs;
 use Turnout\Pipeline\NotAccepted;
 
-/** The sign-up's endpoint, resolved with stubs, run on requests: what it answers itself, and what it leaves to the application. */
+
+/** The sign-up's endpoint, resolved with stubs, run on requests: every error answered by the endpoint itself; only a request for another route is left to the application. */
 final class SignUpEndpointTest extends TestCase
 {
     private const array FIELDS = ['name' => 'grace', 'email' => 'grace@example.com', 'password' => 'correct horse', 'confirmPassword' => 'correct horse', 'terms' => 'yes'];
@@ -40,18 +39,18 @@ final class SignUpEndpointTest extends TestCase
         self::assertSame(['name', 'email', 'password', 'terms'], array_keys(self::errors($response)), 'the confirmation matches the (empty) password');
     }
 
-    public function testAConflictIsLeftToTheApplication(): void
+    public function testAConflictIsAnswered409(): void
     {
         $response = Stubs::resolve(new SignUpEndpoint()(), Stubs::container())(Requests::form('/users', [...self::FIELDS, 'email' => 'ada@example.com']));
 
-        self::assertEquals(new UserAlreadyExists('ada@example.com'), $response);
+        self::assertSame(409, Responses::status($response));
     }
 
-    public function testInputOfTheWrongTypeAndOtherRoutesAreLeftToTheApplicationToo(): void
+    public function testInputOfTheWrongTypeIsAnswered422AndOtherRoutesLeftToTheApplication(): void
     {
         $signUp = Stubs::resolve(new SignUpEndpoint()(), Stubs::container());
 
-        self::assertInstanceOf(InvalidInput::class, $signUp(Requests::json('/users', ['name' => ['grace']])));
+        self::assertSame(422, Responses::status($signUp(Requests::json('/users', ['name' => ['grace']]))));
         self::assertInstanceOf(NotAccepted::class, $signUp(Requests::get('/users')));
     }
 

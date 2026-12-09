@@ -9,7 +9,7 @@ use Psr\Http\Message\ServerRequestInterface;
 use Turnout\Demo\Application\ListUsers\ListUsers;
 use Turnout\Http\Negotiation\Negotiate;
 use Turnout\Http\Negotiation\Negotiated;
-use Turnout\Http\Negotiation\NoAcceptableType;
+use Turnout\Http\Negotiation\NotAcceptable;
 use Turnout\Http\Routing\Route;
 use Turnout\Pipeline\BrokenPipe;
 use Turnout\Pipeline\NotAccepted;
@@ -21,16 +21,17 @@ use Turnout\Pipeline\Pipeline;
  */
 final readonly class ListUsersEndpoint
 {
-    /** @return Pipeline<ServerRequestInterface, ResponseInterface, NotAccepted|NoAcceptableType|BrokenPipe> */
+    /** @return Pipeline<ServerRequestInterface, ResponseInterface, NotAccepted|BrokenPipe> every error it gives answered here: only "not this route" and exceptions leave it */
     public function __invoke(): Pipeline
     {
         return Pipeline::for(ServerRequestInterface::class, 'List users endpoint')
             ->pipe(Route::get('/users'))
             ->pipe(Negotiate::from(['application/json', 'text/csv']))
             ->pipe(Pipeline::all([
-                'type' => Pipeline::for(Negotiated::class)->pipe(MediaType::class),
-                'users' => Pipeline::for(Negotiated::class)->pipe(AskForAll::class)->pipe(ListUsers::class),
+                'type' => Pipeline::for(Negotiated::class)->pipe(ReadMediaType::class),
+                'users' => Pipeline::for(Negotiated::class)->pipe(ToAllUsers::class)->pipe(ListUsers::class),
             ]))
-            ->pipe(Listed::class);
+            ->pipe(RespondWithUsers::class)
+            ->pipeError(NotAcceptable::class);
     }
 }

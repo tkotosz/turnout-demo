@@ -9,7 +9,7 @@ use Turnout\Demo\Application\DeleteUser\Error\NotYourAccount;
 use Turnout\Http\Auth\NotAllowed;
 
 /** Someone else's account: a request not allowed, answered by the application (403). */
-final readonly class NotYours
+final readonly class AnswerNotYours
 {
     #[NoThrow]
     public function __invoke(NotYourAccount $e): NotAllowed

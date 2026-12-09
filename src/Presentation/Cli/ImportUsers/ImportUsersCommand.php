@@ -8,7 +8,7 @@ use Turnout\Console\Command;
 use Turnout\Console\Outcome;
 use Turnout\Console\SomethingBroke;
 use Turnout\Demo\Application\ImportUsers\ImportUsers;
-use Turnout\Demo\Presentation\Cli\Answer\EmailTaken;
+use Turnout\Demo\Presentation\Cli\Answer\AnswerEmailTaken;
 use Turnout\Pipeline\Pipeline;
 
 /**
@@ -24,10 +24,10 @@ final readonly class ImportUsersCommand
         return Pipeline::for(ImportUsersInput::class, 'Import users command')
             ->pipe(ReadFile::class)
             ->pipe(ImportUsers::class)
-            ->pipe(Imported::class)
+            ->pipe(SayImported::class)
             ->pipeError(ReportUnreadable::class)
             ->pipeError(ReportInvalidRows::class)
-            ->pipeError(EmailTaken::class)
+            ->pipeError(AnswerEmailTaken::class)
             ->pipeError(SomethingBroke::class);
     }
 }

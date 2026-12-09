@@ -20,7 +20,7 @@ use Turnout\Http\Routing\Matched;
  * parameters go on as their types (PHPStan keeps them as it infers a template: `non-empty-string`
  * becomes `string`).
  */
-final readonly class SignedIn
+final readonly class Authenticate
 {
     public function __construct(private Users $users, private Tokens $tokens, private Sessions $sessions, private SessionCookie $cookie)
     {
