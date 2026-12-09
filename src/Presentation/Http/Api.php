@@ -8,8 +8,6 @@ use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Turnout\Application;
 use Turnout\Demo\Application\DeleteMatchingUsers\Data\ConfirmDeletion;
-use Turnout\Demo\Presentation\Http\Answer\Conflict;
-use Turnout\Demo\Presentation\Http\Answer\NoSuchUser;
 use Turnout\Demo\Presentation\Http\CompareUsers\CompareUsersEndpoint;
 use Turnout\Demo\Presentation\Http\DeleteMatchingUsers\Confirmation;
 use Turnout\Demo\Presentation\Http\DeleteMatchingUsers\DeleteMatchingUsersEndpoint;
@@ -23,10 +21,6 @@ use Turnout\Demo\Presentation\Http\SignUp\SignUpEndpoint;
 use Turnout\Http\AnswersQuestions;
 use Turnout\Http\Auth\Forbidden;
 use Turnout\Http\Auth\SameOrigin;
-use Turnout\Http\Auth\Unauthorized;
-use Turnout\Http\Input\BadRequest;
-use Turnout\Http\Input\UnprocessableInput;
-use Turnout\Http\Negotiation\NotAcceptable;
 use Turnout\Http\NoSuchRoute;
 use Turnout\Http\ServerError;
 use Turnout\Pipeline\Answer;
@@ -35,7 +29,8 @@ use Turnout\Pipeline\Pipeline;
 /**
  * The whole application over HTTP: a cross-site request that changes something refused (browsers
  * sign in with a cookie), then its endpoints (the first whose route takes the request answers it;
- * each makes its pipeline, which runs a use case), then the errors they leave, each answered once.
+ * each makes its pipeline, which runs a use case and answers every error its steps give), then
+ * what is left: a request no route takes (404), and an exception (500).
  */
 final readonly class Api implements Application, AnswersQuestions
 {
@@ -67,14 +62,8 @@ final readonly class Api implements Application, AnswersQuestions
                 DeleteMatchingUsersEndpoint::class,
                 SignInEndpoint::class,
                 SignOutEndpoint::class,
-            ))
-            ->pipeError(Conflict::class)
-            ->pipeError(NoSuchUser::class)
-            ->pipeError(UnprocessableInput::class)
-            ->pipeError(BadRequest::class)
-            ->pipeError(Unauthorized::class)
+            ), 'Choose the endpoint')
             ->pipeError(Forbidden::class)
-            ->pipeError(NotAcceptable::class)
             ->pipeError(NoSuchRoute::class)
             ->pipeError(ServerError::class);
     }

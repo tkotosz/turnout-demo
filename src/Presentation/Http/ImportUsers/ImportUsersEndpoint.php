@@ -8,12 +8,12 @@ use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Turnout\Demo\Application\ImportUsers\Data\Import;
 use Turnout\Demo\Application\ImportUsers\ImportUsers;
-use Turnout\Demo\Domain\UserAlreadyExists;
+use Turnout\Demo\Presentation\Http\Answer\Conflict;
 use Turnout\Demo\Presentation\Http\SignedIn;
-use Turnout\Http\Auth\Unauthenticated;
-use Turnout\Http\Input\InvalidInput;
+use Turnout\Http\Auth\Unauthorized;
+use Turnout\Http\Input\BadRequest;
 use Turnout\Http\Input\MapRequest;
-use Turnout\Http\Input\UnreadableBody;
+use Turnout\Http\Input\UnprocessableInput;
 use Turnout\Http\Routing\Route;
 use Turnout\Pipeline\BrokenPipe;
 use Turnout\Pipeline\NotAccepted;
@@ -25,7 +25,7 @@ use Turnout\Pipeline\Pipeline;
  */
 final readonly class ImportUsersEndpoint
 {
-    /** @return Pipeline<ServerRequestInterface, ResponseInterface, NotAccepted|Unauthenticated|InvalidInput|UnreadableBody|UserAlreadyExists|BrokenPipe> */
+    /** @return Pipeline<ServerRequestInterface, ResponseInterface, NotAccepted|BrokenPipe> every error it gives answered here: only "not this route" and exceptions leave it */
     public function __invoke(): Pipeline
     {
         return Pipeline::for(ServerRequestInterface::class, 'Import users endpoint')
@@ -34,6 +34,10 @@ final readonly class ImportUsersEndpoint
             ->pipe(MapRequest::to(Import::class))
             ->pipe(ImportUsers::class)
             ->pipe(Imported::class)
-            ->pipeError(ReportInvalidRows::class);
+            ->pipeError(ReportInvalidRows::class)
+            ->pipeError(Conflict::class)
+            ->pipeError(UnprocessableInput::class)
+            ->pipeError(BadRequest::class)
+            ->pipeError(Unauthorized::class);
     }
 }

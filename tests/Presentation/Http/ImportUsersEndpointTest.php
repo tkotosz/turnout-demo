@@ -4,15 +4,14 @@ declare(strict_types=1);
 
 namespace Turnout\Demo\Tests\Presentation\Http;
 
-use Turnout\Demo\Tests\Stubs;
-
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ResponseInterface;
 use Turnout\Demo\Domain\Users;
-use Turnout\Demo\Tests\Requests;
 use Turnout\Demo\Presentation\Http\ImportUsers\ImportUsersEndpoint;
-use Turnout\Http\Auth\Unauthenticated;
-use Turnout\Http\Input\InvalidInput;
+use Turnout\Demo\Tests\Requests;
+use Turnout\Demo\Tests\Responses;
+use Turnout\Demo\Tests\Stubs;
+
 
 /** The import's endpoint, resolved with stubs: signed in by a token, the rows read, imported, answered. */
 final class ImportUsersEndpointTest extends TestCase
@@ -36,12 +35,12 @@ final class ImportUsersEndpointTest extends TestCase
         self::assertSame('{"title":"Invalid rows","status":422,"errors":[{"row":1,"field":"name","problem":"at least 2 characters"},{"row":3,"field":"email","problem":"an email address, with an @"}]}', (string) $response->getBody());
     }
 
-    public function testNoTokenOrRowsThatAreNotAListAreLeftToTheApplication(): void
+    public function testNoTokenOrRowsThatAreNotAListAnsweredHere(): void
     {
         $import = Stubs::resolve(new ImportUsersEndpoint()(), Stubs::container());
 
-        self::assertInstanceOf(Unauthenticated::class, $import(Requests::json('/users/import', ['rows' => []])));
-        self::assertInstanceOf(InvalidInput::class, $import(Requests::json('/users/import', ['rows' => 'grace'])->withHeader('Authorization', 'Bearer t-ada')));
+        self::assertSame(401, Responses::status($import(Requests::json('/users/import', ['rows' => []]))));
+        self::assertSame(422, Responses::status($import(Requests::json('/users/import', ['rows' => 'grace'])->withHeader('Authorization', 'Bearer t-ada'))));
     }
 
     /** @param list<array<string, string>> $rows */

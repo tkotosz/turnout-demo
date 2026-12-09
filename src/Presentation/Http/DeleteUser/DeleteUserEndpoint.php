@@ -8,8 +8,8 @@ use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Turnout\Demo\Application\DeleteUser\DeleteUser;
 use Turnout\Demo\Presentation\Http\SignedIn;
-use Turnout\Http\Auth\NotAllowed;
-use Turnout\Http\Auth\Unauthenticated;
+use Turnout\Http\Auth\Forbidden;
+use Turnout\Http\Auth\Unauthorized;
 use Turnout\Http\Routing\Route;
 use Turnout\Pipeline\BrokenPipe;
 use Turnout\Pipeline\NotAccepted;
@@ -21,7 +21,7 @@ use Turnout\Pipeline\Pipeline;
  */
 final readonly class DeleteUserEndpoint
 {
-    /** @return Pipeline<ServerRequestInterface, ResponseInterface, NotAccepted|Unauthenticated|NotAllowed|BrokenPipe> */
+    /** @return Pipeline<ServerRequestInterface, ResponseInterface, NotAccepted|BrokenPipe> every error it gives answered here: only "not this route" and exceptions leave it */
     public function __invoke(): Pipeline
     {
         return Pipeline::for(ServerRequestInterface::class, 'Delete a user endpoint')
@@ -30,6 +30,8 @@ final readonly class DeleteUserEndpoint
             ->pipe(AccountToDelete::class)
             ->pipe(DeleteUser::class)
             ->pipe(Deleted::class)
-            ->pipeError(NotYours::class);
+            ->pipeError(NotYours::class)
+            ->pipeError(Unauthorized::class)
+            ->pipeError(Forbidden::class);
     }
 }

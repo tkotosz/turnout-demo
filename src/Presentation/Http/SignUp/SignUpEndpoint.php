@@ -8,10 +8,10 @@ use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Turnout\Demo\Application\SignUp\Data\NewUser;
 use Turnout\Demo\Application\SignUp\SignUp;
-use Turnout\Demo\Domain\UserAlreadyExists;
-use Turnout\Http\Input\InvalidInput;
+use Turnout\Demo\Presentation\Http\Answer\Conflict;
+use Turnout\Http\Input\BadRequest;
 use Turnout\Http\Input\MapRequest;
-use Turnout\Http\Input\UnreadableBody;
+use Turnout\Http\Input\UnprocessableInput;
 use Turnout\Http\Routing\Route;
 use Turnout\Pipeline\BrokenPipe;
 use Turnout\Pipeline\NotAccepted;
@@ -24,7 +24,7 @@ use Turnout\Pipeline\Pipeline;
  */
 final readonly class SignUpEndpoint
 {
-    /** @return Pipeline<ServerRequestInterface, ResponseInterface, NotAccepted|InvalidInput|UnreadableBody|UserAlreadyExists|BrokenPipe> */
+    /** @return Pipeline<ServerRequestInterface, ResponseInterface, NotAccepted|BrokenPipe> every error it gives answered here: only "not this route" and exceptions leave it */
     public function __invoke(): Pipeline
     {
         return Pipeline::for(ServerRequestInterface::class, 'Sign up endpoint')
@@ -32,6 +32,9 @@ final readonly class SignUpEndpoint
             ->pipe(MapRequest::to(NewUser::class))
             ->pipe(SignUp::class)
             ->pipe(Created::class)
-            ->pipeError(ReportInvalid::class);
+            ->pipeError(ReportInvalid::class)
+            ->pipeError(Conflict::class)
+            ->pipeError(UnprocessableInput::class)
+            ->pipeError(BadRequest::class);
     }
 }
