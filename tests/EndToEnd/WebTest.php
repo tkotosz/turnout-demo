@@ -4,6 +4,12 @@ declare(strict_types=1);
 
 namespace Turnout\Demo\Tests\EndToEnd;
 
+use Turnout\Console\NoInput;
+use Turnout\Demo\Infrastructure\Sqlite\Database;
+use Turnout\Demo\Infrastructure\Sqlite\Migrations;
+use Turnout\Demo\Infrastructure\Sqlite\SqlitePasswords;
+use Turnout\Demo\Infrastructure\Sqlite\SqliteUsers;
+use Turnout\Demo\Presentation\Cli\Database\AddSampleUsers;
 use PHPUnit\Framework\TestCase;
 use Turnout\Demo\Tests\Documents;
 use Turnout\Trace\Traces;
@@ -20,6 +26,7 @@ final class WebTest extends TestCase
             array_map(unlink(...), glob("$this->folder/*/*.json") ?: []);
             array_map(rmdir(...), glob("$this->folder/*/*", GLOB_ONLYDIR) ?: []);
             array_map(rmdir(...), glob("$this->folder/*", GLOB_ONLYDIR) ?: []);
+            array_map(unlink(...), glob("$this->folder/*.sqlite*") ?: []);
             rmdir($this->folder);
         }
     }
@@ -31,7 +38,12 @@ final class WebTest extends TestCase
         $address = (string) stream_socket_get_name($socket, false);
         fclose($socket);
         $this->folder = sys_get_temp_dir() . '/turnout-demo-web-' . bin2hex(random_bytes(4));
-        $env = ['TURNOUT_TRACES' => "$this->folder/traces", 'TURNOUT_SESSIONS' => "$this->folder/sessions"] + getenv();
+        // a database of its own: made, the sample users added, never the demo's var/demo.sqlite
+        mkdir($this->folder);
+        $pdo = Database::open("$this->folder/demo.sqlite");
+        new Migrations($pdo, dirname(__DIR__, 2) . '/migrations')->run();
+        new AddSampleUsers(new SqliteUsers($pdo), new SqlitePasswords($pdo))(new NoInput());
+        $env = ['TURNOUT_TRACES' => "$this->folder/traces", 'TURNOUT_SESSIONS' => "$this->folder/sessions", 'DATABASE_PATH' => "$this->folder/demo.sqlite"] + getenv();
         $server = proc_open([PHP_BINARY, '-S', $address, '-t', dirname(__DIR__, 2) . '/public'], [['pipe', 'r'], ['file', '/dev/null', 'w'], ['file', '/dev/null', 'w']], $pipes, null, $env);
         self::assertIsResource($server);
         try {

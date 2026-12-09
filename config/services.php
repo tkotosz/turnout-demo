@@ -2,19 +2,22 @@
 
 declare(strict_types=1);
 
+use Tkotosz\Container\Container;
 use Turnout\Application;
 use Turnout\Console\Commands;
 use Turnout\Demo\Domain\Log;
 use Turnout\Demo\Domain\Passwords;
 use Turnout\Demo\Domain\Tokens;
-use Turnout\Demo\Domain\User;
 use Turnout\Demo\Domain\Users;
 use Turnout\Demo\Presentation\Cli\Cli;
 use Turnout\Demo\Presentation\Http\Api;
 use Turnout\Demo\Infrastructure\FixedTokens;
 use Turnout\Demo\Infrastructure\InMemoryLog;
-use Turnout\Demo\Infrastructure\InMemoryPasswords;
-use Turnout\Demo\Infrastructure\InMemoryUsers;
+use Turnout\Demo\Infrastructure\Sqlite\Database;
+use Turnout\Demo\Infrastructure\Sqlite\Migrations;
+use Turnout\Demo\Infrastructure\Sqlite\SqlitePasswords;
+use Turnout\Demo\Infrastructure\Sqlite\SqliteUsers;
+use Turnout\Environment;
 use Turnout\Http\Auth\FileSessions;
 use Turnout\Http\Auth\SessionCookie;
 use Turnout\Http\Auth\Sessions;
@@ -28,10 +31,17 @@ return [
     Application::class => Api::class,
     Commands::class => Cli::class,
 
-    // the users and their passwords, kept in memory: every request (and every command) starts
-    // again from ada and alan
-    Users::class => static fn (): Users => new InMemoryUsers([new User('ada', 'ada@example.com'), new User('alan', 'alan@example.org')]),
-    Passwords::class => static fn (): Passwords => new InMemoryPasswords(['ada' => 'analytical engine', 'alan' => 'universal machine']),
+    // the database: SQLite, in the file DATABASE_PATH names (.env: var/demo.sqlite), its tables
+    // made by vendor/bin/turnout db:migrate, the sample users added by db:seed
+    PDO::class => static function (Container $c): PDO {
+        $path = $c->get(Environment::class)->variable('DATABASE_PATH') ?? 'var/demo.sqlite';
+
+        return Database::open($path === ':memory:' || str_starts_with($path, '/') ? $path : dirname(__DIR__) . "/$path");
+    },
+    Migrations::class => static fn (Container $c): Migrations => new Migrations($c->get(PDO::class), dirname(__DIR__) . '/migrations'),
+    Users::class => SqliteUsers::class,
+    Passwords::class => SqlitePasswords::class,
+
     // an API token for scripts (made up: a real one comes from the environment, and is kept hashed)
     Tokens::class => static fn (): Tokens => new FixedTokens(['demo-token-alan' => 'alan']),
     Log::class => InMemoryLog::class,

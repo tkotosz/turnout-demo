@@ -11,15 +11,26 @@ use Turnout\Demo\Domain\Log;
 use Turnout\Demo\Domain\Users;
 use Turnout\Demo\Infrastructure\InMemoryLog;
 use Turnout\Demo\Infrastructure\InMemoryUsers;
-use Turnout\Demo\Tests\Requests;
+use Turnout\Demo\Tests\TestDatabase;
 use Turnout\Http\Auth\InMemorySessions;
 use Turnout\Http\Auth\Sessions;
 use Turnout\Kernel;
+use Turnout\Testing\Requests;
 use Turnout\Trace\Traces;
 
 /** Every request the application takes answered as it should be: the project booted, as its front controller boots it, and handed the request. */
 final class ApiTest extends TestCase
 {
+    protected function setUp(): void
+    {
+        TestDatabase::begin();
+    }
+
+    protected function tearDown(): void
+    {
+        TestDatabase::rollBack();
+    }
+
     private const string JSON = 'application/json';
     private const string PROBLEM = 'application/problem+json';
 
@@ -149,6 +160,6 @@ final class ApiTest extends TestCase
      */
     private static function kernel(array $services = []): Kernel
     {
-        return Kernel::boot(dirname(__DIR__, 2), [Traces::class => null, Sessions::class => new InMemorySessions(), ...$services]);
+        return Kernel::boot(dirname(__DIR__, 2), [Traces::class => null, Sessions::class => new InMemorySessions(), \PDO::class => TestDatabase::pdo(), ...$services]);
     }
 }

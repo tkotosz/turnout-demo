@@ -6,14 +6,14 @@ namespace Turnout\Demo\Tests\Unit\Presentation\Http;
 
 use PHPUnit\Framework\TestCase;
 use Turnout\Demo\Domain\User;
-use Turnout\Demo\Presentation\Http\Authenticate;
 use Turnout\Demo\Infrastructure\FixedTokens;
 use Turnout\Demo\Infrastructure\InMemoryUsers;
-use Turnout\Demo\Tests\Requests;
+use Turnout\Demo\Presentation\Http\Authenticate;
 use Turnout\Http\Auth\Authenticated;
 use Turnout\Http\Auth\InMemorySessions;
 use Turnout\Http\Auth\SessionCookie;
 use Turnout\Http\Auth\Unauthenticated;
+use Turnout\Testing\Requests;
 
 /** The user making a request: by a token, or a session's cookie; or why not. */
 final class SignedInTest extends TestCase

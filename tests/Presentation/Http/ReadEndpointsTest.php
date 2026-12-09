@@ -10,9 +10,9 @@ use Turnout\Demo\Application\ListUsers\Component\Audit;
 use Turnout\Demo\Presentation\Http\CompareUsers\CompareUsersEndpoint;
 use Turnout\Demo\Presentation\Http\GetUser\GetUserEndpoint;
 use Turnout\Demo\Presentation\Http\ListUsers\ListUsersEndpoint;
-use Turnout\Demo\Tests\Requests;
-use Turnout\Demo\Tests\Responses;
 use Turnout\Demo\Tests\Stubs;
+use Turnout\Testing\Requests;
+use Turnout\Testing\Responses;
 
 
 /** The reading endpoints, resolved with stubs: listing, getting, comparing. */

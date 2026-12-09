@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Turnout\Demo\Tests\EndToEnd;
 
+use Turnout\Demo\Tests\TestDatabase;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Application;
 use Symfony\Component\Console\Tester\ApplicationTester;
@@ -13,6 +14,16 @@ use Turnout\Trace\Traces;
 /** The console commands as `vendor/bin/turnout` runs them: the project booted, the command line given. */
 final class ConsoleTest extends TestCase
 {
+    protected function setUp(): void
+    {
+        TestDatabase::begin();
+    }
+
+    protected function tearDown(): void
+    {
+        TestDatabase::rollBack();
+    }
+
     public function testSigningUpOnTheCommandLine(): void
     {
         $tester = self::console();
@@ -122,11 +133,22 @@ final class ConsoleTest extends TestCase
         self::assertStringContainsString('Not enough arguments (missing: "name, email, password")', $tester->getDisplay());
     }
 
+    public function testTheDatabaseIsMadeAndTheSampleUsersAdded(): void
+    {
+        $migrate = self::console();
+        $seed = self::console();
+
+        self::assertSame(0, $migrate->run(['command' => 'db:migrate']));
+        self::assertStringContainsString('Nothing to migrate: the database is up to date.', $migrate->getDisplay(), 'the test database is made already');
+        self::assertSame(0, $seed->run(['command' => 'db:seed']));
+        self::assertStringContainsString('Sample users added: ada, alan.', $seed->getDisplay());
+    }
+
     private static function console(): ApplicationTester
     {
         $console = new Application();
         $console->setAutoExit(false);
-        $console->addCommands(Kernel::boot(dirname(__DIR__, 2), [Traces::class => null])->commands());
+        $console->addCommands(Kernel::boot(dirname(__DIR__, 2), [Traces::class => null, \PDO::class => TestDatabase::pdo()])->commands());
 
         return new ApplicationTester($console);
     }

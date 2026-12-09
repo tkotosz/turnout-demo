@@ -8,9 +8,9 @@ use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ResponseInterface;
 use Turnout\Demo\Domain\Users;
 use Turnout\Demo\Presentation\Http\ImportUsers\ImportUsersEndpoint;
-use Turnout\Demo\Tests\Requests;
-use Turnout\Demo\Tests\Responses;
 use Turnout\Demo\Tests\Stubs;
+use Turnout\Testing\Requests;
+use Turnout\Testing\Responses;
 
 
 /** The import's endpoint, resolved with stubs: signed in by a token, the rows read, imported, answered. */

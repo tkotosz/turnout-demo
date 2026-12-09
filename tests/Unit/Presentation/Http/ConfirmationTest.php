@@ -6,7 +6,7 @@ namespace Turnout\Demo\Tests\Unit\Presentation\Http;
 
 use PHPUnit\Framework\TestCase;
 use Turnout\Demo\Presentation\Http\DeleteMatchingUsers\Confirmation;
-use Turnout\Demo\Tests\Requests;
+use Turnout\Testing\Requests;
 
 /** The names a request confirms the deletion of: its body's `confirm` list, or none. */
 final class ConfirmationTest extends TestCase
