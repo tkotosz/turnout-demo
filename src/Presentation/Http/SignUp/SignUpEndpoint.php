@@ -27,7 +27,7 @@ final readonly class SignUpEndpoint
     /** @return Pipeline<ServerRequestInterface, ResponseInterface, NotAccepted|InvalidInput|UnreadableBody|UserAlreadyExists|BrokenPipe> */
     public function __invoke(): Pipeline
     {
-        return Pipeline::for(ServerRequestInterface::class, 'Sign up')
+        return Pipeline::for(ServerRequestInterface::class, 'Sign up endpoint')
             ->pipe(Route::post('/users'))
             ->pipe(MapRequest::to(NewUser::class))
             ->pipe(SignUp::class)

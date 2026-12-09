@@ -19,7 +19,7 @@ final readonly class SignOutEndpoint
     /** @return Pipeline<ServerRequestInterface, ResponseInterface, NotAccepted|Unauthenticated|BrokenPipe> */
     public function __invoke(): Pipeline
     {
-        return Pipeline::for(ServerRequestInterface::class, 'Sign out')
+        return Pipeline::for(ServerRequestInterface::class, 'Sign out endpoint')
             ->pipe(Route::delete('/session'))
             ->pipe(SignedIn::class)
             ->pipe(EndSession::class);

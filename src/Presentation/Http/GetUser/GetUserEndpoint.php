@@ -23,7 +23,7 @@ final readonly class GetUserEndpoint
     /** @return Pipeline<ServerRequestInterface, ResponseInterface, NotAccepted|InvalidInput|UnreadableBody|UserNotFound|BrokenPipe> */
     public function __invoke(): Pipeline
     {
-        return Pipeline::for(ServerRequestInterface::class, 'Get a user')
+        return Pipeline::for(ServerRequestInterface::class, 'Get a user endpoint')
             ->pipe(Route::get('/users/{name}'))
             ->pipe(MapRequest::to(UserName::class))
             ->pipe(GetUser::class)
