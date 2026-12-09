@@ -1,0 +1,29 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Turnout\Demo\Application\CompareUsers\Component;
+
+use Turnout\Demo\Domain\User;
+use Turnout\Demo\Domain\UserNotFound;
+use Turnout\Demo\Domain\Users;
+use Turnout\Demo\Application\CompareUsers\Data\Pair;
+
+/** One of the two users a pair names. The store can be down: that throws. */
+final readonly class FindCompared
+{
+    /** @param 'first'|'second' $which */
+    public function __construct(private Users $users, private string $which)
+    {
+    }
+
+    public function __invoke(Pair $pair): User|UserNotFound
+    {
+        return $this->users->find($this->which === 'first' ? $pair->first : $pair->second);
+    }
+
+    public function __toString(): string
+    {
+        return "Find the $this->which user";
+    }
+}

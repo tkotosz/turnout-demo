@@ -3,7 +3,8 @@
 A small users API built with Turnout: the web framework (`turnout/turnout`) on the typed
 two-track pipelines (`turnout/pipeline`), values on one track and domain errors on the other,
 checked by PHPStan. It is a project as the skeleton (`turnout/skeleton`) starts one, grown to
-eight use cases: sign-up, import, listing, lookups, sign-in and out, and a protected delete.
+seven use cases behind eight endpoints: sign-up, import, listing, lookups, sign-in and out, and a
+protected delete.
 
 ## Reading it
 
@@ -20,54 +21,80 @@ constructor alone:
 - sessions (kept as files, so they last from one request to the next) and their cookie;
 - where the runs are kept (`Traces`).
 
-The container builds everything else: the application, and every use case, step and handler its
-pipeline names by class.
+The container builds everything else: the application, and every endpoint, use case, step and
+handler its pipeline names by class.
 
 ### The layout
 
 ```
 src/
-  Domain/           User, the ports (Users, Passwords, Tokens, Log) and the errors they give; no HTTP
-  Infrastructure/   the adapters: in memory, each able to be "down" to show what a failure does
-  Http/             Api (the whole application), SignedIn (who makes a request), shared answers
-  UseCase/<UseCase>/
-    <UseCase>.php   makes its pipeline: the route, then its steps, top to bottom
+  Domain/           User, the ports (Users, Passwords, Tokens, Log) and the errors they give
+  Application/<UseCase>/
+    <UseCase>.php   makes its pipeline: a command in, a domain result or domain errors out
     Component/      its steps and handlers, each a small class
-    Data/           its values: what a request is read into, what goes between steps
+    Data/           its values: the command it takes, what goes between steps
     Error/          its domain errors
-  UseCase/Shared/   what two use cases share (saving a user, answering a conflict)
+  Application/Shared/  what two use cases share (saving a user, noting a conflict)
+  Infrastructure/   the adapters: in memory, each able to be "down" to show what a failure does
+  Http/
+    Api.php         the whole application over HTTP
+    SignedIn.php    who makes a request
+    Answer/         answers the endpoints share (404, 409)
+    <UseCase>/      <UseCase>Endpoint.php and its own steps: the route, the request read into the
+                    use case's command, the use case, its result and errors answered
 ```
 
-`src/Http/Api.php` is the whole application: a cross-site request that would change something is
-refused (`SameOrigin`), then its use cases (the first whose route takes the request answers it),
-then the errors they can give, each answered once: the application's own (no such user, 404) and
-the framework's (input 400/422, authentication 401, authorization 403, negotiation 406, no route
-404, anything broken 500).
+The application knows no HTTP: nothing in `Domain/` or `Application/` takes a request or gives a
+response, so a use case runs (and is tested) on a plain command, and could run from a console
+command or a queue worker. An endpoint wraps a use case for HTTP:
 
-| Use case | Route | What it shows |
-|---|---|---|
-| `SignUp` | `POST /users` | the request (a form or JSON) read into `SignUpForm` (`MapRequest`); every field checked at once (`validateAll`); a conflict answered by a pipeline of its own (`tee` to a log that can be down, then a 409) |
-| `ImportUsers` | `POST /users/import` | signed in (`SignedIn`); rows read from JSON; every row checked at once (`validateEach`); each saved (`each`), the first conflict stopping it |
-| `ListUsers` | `GET /users` | JSON or CSV by `Accept` (`Negotiate`, 406 otherwise); the listing audited on the way (`tee`) |
-| `GetUser` | `GET /users/{name}` | a typed route parameter; not found answered after the routes |
-| `CompareUsers` | `GET /compare/{first}/{second}` | both users found (`all`), the first not found stopping it |
-| `DeleteUser` | `DELETE /users/{name}` | signed in, then authorization: one's own account only (`NotAllowed`, 403) |
-| `SignIn` | `POST /session` | a name and password checked; a session started, its id in a cookie |
-| `SignOut` | `DELETE /session` | signed in; the session ended, its cookie cleared |
+```php
+Pipeline::for(ServerRequestInterface::class, 'Sign up')
+    ->pipe(Route::post('/users'))
+    ->pipe(MapRequest::to(NewUser::class))     // the request read into the command
+    ->pipe(SignUp::class)                      // the use case: a pipeline of its own
+    ->pipe(Created::class)                     // 201
+    ->pipeError(ReportInvalid::class);         // 422, by field
+```
+
+The use cases' own errors that an HTTP status means are answered by the endpoint, or turned into
+the framework's (`NotYourAccount` into `NotAllowed`, `WrongCredentials` into `Unauthenticated`);
+an endpoint with nothing for the application to do (signing out: a cookie and a session) has no
+use case.
+
+`src/Http/Api.php` is the whole application: a cross-site request that would change something is
+refused (`SameOrigin`), then its endpoints (the first whose route takes the request answers it),
+then the errors they leave, each answered once: the application's own (email taken, 409; no such
+user, 404) and the framework's (input 400/422, authentication 401, authorization 403, negotiation
+406, no route 404, anything broken 500).
+
+| Endpoint | Route | Use case | What it shows |
+|---|---|---|---|
+| `SignUpEndpoint` | `POST /users` | `SignUp` | the request (a form or JSON) read into `NewUser` (`MapRequest`); every field checked at once (`validateAll`); a conflict noted by a pipeline of its own (`tee` to a log that can be down) |
+| `ImportUsersEndpoint` | `POST /users/import` | `ImportUsers` | signed in (`SignedIn`); rows read from JSON; every row checked at once (`validateEach`); each saved (`each`), the first conflict stopping it |
+| `ListUsersEndpoint` | `GET /users` | `ListUsers` | JSON or CSV by `Accept` (`Negotiate`, 406 otherwise), the type and the users side by side (`all`); the listing audited on the way (`tee`) |
+| `GetUserEndpoint` | `GET /users/{name}` | `GetUser` | the route's parameter read into `UserName`; not found answered by the Api |
+| `CompareUsersEndpoint` | `GET /compare/{first}/{second}` | `CompareUsers` | both users found (`all`), the first not found stopping it |
+| `DeleteUserEndpoint` | `DELETE /users/{name}` | `DeleteUser` | signed in; authorization in the use case: one's own account only (`NotYourAccount`, 403) |
+| `SignInEndpoint` | `POST /session` | `SignIn` | a name and password checked by the use case; a session started, its id in a cookie |
+| `SignOutEndpoint` | `DELETE /session` | none | signed in; the session ended, its cookie cleared |
 
 `SignedIn` takes an API token (`Authorization: Bearer …`) or a session's cookie, and gives on
 `Authenticated<User, …>`: the request, its route parameters and the user.
 
 Every step is a small class taking one value and giving the next, or a domain error. A step
-needing a store takes it in its own constructor, and the container makes it, so no use case
+needing a store takes it in its own constructor, and the container makes it, so no pipeline
 passes anything along.
 
 ## Tests
 
-Three levels, each with the in-memory adapters standing in for real ones:
-- `tests/Unit/`: each component on its own, made with `new` and called: no pipeline, no kernel.
-- `tests/UseCase/`: each use case's pipeline resolved with a small container of stubs
-  (`Stubs`) and run on requests: what it answers itself, and what it leaves to the application.
+Four levels, each with the in-memory adapters standing in for real ones:
+- `tests/Unit/`: each component on its own, the application's and the Http layer's, made with
+  `new` and called: no pipeline, no kernel.
+- `tests/Application/`: each use case's pipeline resolved with a small container of stubs
+  (`Stubs`) and run on commands: what it gives, and its domain errors. No request, no response.
+- `tests/Http/`: each endpoint resolved with stubs and run on requests: how it reads them and
+  answers, and what it leaves to the Api.
 - `tests/EndToEnd/`: the project booted as its front controller boots it, on requests; the front
   controller on PHP's web server, a session lasting from one request to the next; `write.php`'s
   documents.
@@ -102,7 +129,7 @@ repositories): `pipeline`, `turnout`, `types`, `phpstan-extension`, `phpstan-uti
 
 ```sh
 composer install
-vendor/bin/phpunit                         # components, use cases, end to end (on a real server too)
+vendor/bin/phpunit                         # components, use cases, endpoints, end to end (on a real server too)
 vendor/bin/phpstan analyse                 # level max, with Turnout's PHPStan extension
 
 php write.php                              # a few requests' runs, kept in var/traces, for the viewer
