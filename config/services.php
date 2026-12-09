@@ -8,7 +8,7 @@ use Turnout\Demo\Domain\Passwords;
 use Turnout\Demo\Domain\Tokens;
 use Turnout\Demo\Domain\User;
 use Turnout\Demo\Domain\Users;
-use Turnout\Demo\Http\Api;
+use Turnout\Demo\Presentation\Http\Api;
 use Turnout\Demo\Infrastructure\FixedTokens;
 use Turnout\Demo\Infrastructure\InMemoryLog;
 use Turnout\Demo\Infrastructure\InMemoryPasswords;
