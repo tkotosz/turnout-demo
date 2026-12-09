@@ -78,6 +78,16 @@ final class ApiTest extends TestCase
         self::assertSame([$status, $type, $body], [$response->getStatusCode(), $response->getHeaderLine('Content-Type'), (string) $response->getBody()]);
     }
 
+    public function testAUserTheClientHasAlreadyIs304(): void
+    {
+        $kernel = self::kernel();
+        $first = $kernel->handle(Requests::get('/users/ada'));
+        $again = $kernel->handle(Requests::get('/users/ada')->withHeader('If-None-Match', $first->getHeaderLine('ETag')));
+
+        self::assertSame([200, 'private, no-cache'], [$first->getStatusCode(), $first->getHeaderLine('Cache-Control')]);
+        self::assertSame([304, ''], [$again->getStatusCode(), (string) $again->getBody()]);
+    }
+
     public function testMatchingUsersAreDeletedOnceTheSecondRequestConfirmsThem(): void
     {
         $kernel = self::kernel();

@@ -17,6 +17,8 @@ final readonly class RespondWithUser
 
     public function __invoke(User $user): ResponseInterface
     {
-        return $this->respond->json(200, ['name' => $user->name, 'email' => $user->email]);
+        // kept by the one client only (an email address), asked about again each time: a client
+        // sending its ETag back gets 304 when the user has not changed
+        return $this->respond->cached($this->respond->json(200, ['name' => $user->name, 'email' => $user->email]));
     }
 }
