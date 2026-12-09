@@ -4,13 +4,17 @@ declare(strict_types=1);
 
 // A few requests answered by the application, each run kept as the front controller keeps it:
 // labeled with its route, values included (the demo's data is made up; secrets are masked, and an
-// application keeps values only when it may), with the pipeline's document beside the runs. Then
-// start the viewer on the folder (see the viewer's README) to see the application and replay the
+// application keeps values only when it may), with the pipeline's document beside the runs; and
+// a few console commands, kept the same way, labeled with the command. Then start the viewer on
+// the folder (see the viewer's README) to see the application and the commands, and replay the
 // runs.
 //   php write.php [folder]          var/traces by default
 
 use Nyholm\Psr7\Factory\Psr17Factory;
 use Psr\Http\Message\ServerRequestInterface;
+use Symfony\Component\Console\Application;
+use Symfony\Component\Console\Input\StringInput;
+use Symfony\Component\Console\Output\BufferedOutput;
 use Turnout\Demo\Domain\Log;
 use Turnout\Demo\Domain\Users;
 use Turnout\Demo\Infrastructure\InMemoryLog;
@@ -70,3 +74,12 @@ $down = Kernel::boot(__DIR__, [Traces::class => $traces, Users::class => new InM
 $request = $form('/users', ['name' => 'linus', 'email' => 'linus@example.com', ...$password]);
 $response = $down->handle($request);
 echo $request->getMethod(), ' ', $request->getUri(), ' (store down): ', $response->getStatusCode(), ' ', $response->getBody(), "\n";
+
+// console commands, on the project as its services have it: a user signed up, and every problem
+$console = new Application();
+$console->setAutoExit(false);
+$console->addCommands(Kernel::boot(__DIR__, [Traces::class => $traces])->commands());
+foreach (["users:sign-up grace grace@example.com -p 'correct horse' --terms", 'users:sign-up x nope'] as $typed) {
+    $code = $console->run(new StringInput($typed), $output = new BufferedOutput());
+    echo "$typed: exit $code ", trim((string) preg_replace('/\s+/', ' ', $output->fetch())), "\n";
+}
