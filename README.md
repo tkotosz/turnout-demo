@@ -36,13 +36,18 @@ src/
     Error/          its domain errors
   Application/Shared/  what two use cases share (saving a user, noting a conflict)
   Infrastructure/   the adapters: in memory, each able to be "down" to show what a failure does
-  Http/
+  Presentation/Http/   the way in over HTTP
     Api.php         the whole application over HTTP
     SignedIn.php    who makes a request
     Answer/         answers the endpoints share (404, 409)
     <UseCase>/      <UseCase>Endpoint.php and its own steps: the route, the request read into the
                     use case's command, the use case, its result and errors answered
 ```
+
+The four layers of a layered (domain-driven) design: the domain, the application's use cases, the
+infrastructure the domain's ports are implemented with, and the presentation, the ways in. HTTP
+is the one way in here; a console command would be `Presentation/Cli/`, calling the same use
+cases.
 
 The application knows no HTTP: nothing in `Domain/` or `Application/` takes a request or gives a
 response, so a use case runs (and is tested) on a plain command, and could run from a console
@@ -62,7 +67,7 @@ the framework's (`NotYourAccount` into `NotAllowed`, `WrongCredentials` into `Un
 an endpoint with nothing for the application to do (signing out: a cookie and a session) has no
 use case.
 
-`src/Http/Api.php` is the whole application: a cross-site request that would change something is
+`src/Presentation/Http/Api.php` is the whole application: a cross-site request that would change something is
 refused (`SameOrigin`), then its endpoints (the first whose route takes the request answers it),
 then the errors they leave, each answered once: the application's own (email taken, 409; no such
 user, 404) and the framework's (input 400/422, authentication 401, authorization 403, negotiation
@@ -89,11 +94,11 @@ passes anything along.
 ## Tests
 
 Four levels, each with the in-memory adapters standing in for real ones:
-- `tests/Unit/`: each component on its own, the application's and the Http layer's, made with
+- `tests/Unit/`: each component on its own, the application's and the presentation's, made with
   `new` and called: no pipeline, no kernel.
 - `tests/Application/`: each use case's pipeline resolved with a small container of stubs
   (`Stubs`) and run on commands: what it gives, and its domain errors. No request, no response.
-- `tests/Http/`: each endpoint resolved with stubs and run on requests: how it reads them and
+- `tests/Presentation/Http/`: each endpoint resolved with stubs and run on requests: how it reads them and
   answers, and what it leaves to the Api.
 - `tests/EndToEnd/`: the project booted as its front controller boots it, on requests; the front
   controller on PHP's web server, a session lasting from one request to the next; `write.php`'s

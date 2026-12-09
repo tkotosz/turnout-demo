@@ -19,7 +19,7 @@ final class LayersTest extends TestCase
                     continue;
                 }
                 $code = (string) file_get_contents($file->getPathname());
-                if (preg_match_all('/^use (Psr\\\\Http\\\\|Turnout\\\\Http\\\\|Turnout\\\\Demo\\\\Http\\\\)[^;]+;/m', $code, $uses) > 0) {
+                if (preg_match_all('/^use (Psr\\\\Http\\\\|Turnout\\\\Http\\\\|Turnout\\\\Demo\\\\Presentation\\\\)[^;]+;/m', $code, $uses) > 0) {
                     $found[] = "$layer/" . $file->getFilename() . ': ' . implode(', ', $uses[0]);
                 }
             }
