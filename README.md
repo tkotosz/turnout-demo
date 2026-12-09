@@ -54,7 +54,7 @@ response, so a use case runs (and is tested) on a plain command, and could run f
 command or a queue worker. An endpoint wraps a use case for HTTP:
 
 ```php
-Pipeline::for(ServerRequestInterface::class, 'Sign up')
+Pipeline::for(ServerRequestInterface::class, 'Sign up endpoint')
     ->pipe(Route::post('/users'))
     ->pipe(MapRequest::to(NewUser::class))     // the request read into the command
     ->pipe(SignUp::class)                      // the use case: a pipeline of its own
