@@ -79,7 +79,7 @@ echo $request->getMethod(), ' ', $request->getUri(), ' (store down): ', $respons
 $console = new Application();
 $console->setAutoExit(false);
 $console->addCommands(Kernel::boot(__DIR__, [Traces::class => $traces])->commands());
-foreach (["users:sign-up grace grace@example.com -p 'correct horse' --terms", 'users:sign-up x nope'] as $typed) {
+foreach (["users:sign-up grace grace@example.com 'correct horse' --terms", "users:sign-up x nope ''"] as $typed) {
     $code = $console->run(new StringInput($typed), $output = new BufferedOutput());
     echo "$typed: exit $code ", trim((string) preg_replace('/\s+/', ' ', $output->fetch())), "\n";
 }
