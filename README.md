@@ -4,7 +4,7 @@ A small users API built with Turnout: the web framework (`turnout/turnout`) on t
 two-track pipelines (`turnout/pipeline`), values on one track and domain errors on the other,
 checked by PHPStan. It is a project as the skeleton (`turnout/skeleton`) starts one, grown to
 seven use cases behind eight endpoints: sign-up, import, listing, lookups, sign-in and out, and a
-protected delete.
+protected delete. Three of the use cases are console commands too.
 
 ## Reading it
 
@@ -16,13 +16,14 @@ Kernel::boot(dirname(__DIR__))->serve();
 
 The kernel reads `config/services.php`. It tells the container what it can't build from a
 constructor alone:
-- the application's class (`Application::class => Api::class`);
+- the application's class (`Application::class => Api::class`), and the console commands'
+  (`Commands::class => Cli::class`);
 - the domain's interfaces and their adapters (users, passwords, API tokens, the log);
 - sessions (kept as files, so they last from one request to the next) and their cookie;
 - where the runs are kept (`Traces`).
 
-The container builds everything else: the application, and every endpoint, use case, step and
-handler its pipeline names by class.
+The container builds everything else: the application and the commands, and every endpoint, use
+case, step and handler their pipelines name by class.
 
 ### The layout
 
@@ -42,16 +43,20 @@ src/
     Answer/         answers the endpoints share (404, 409)
     <UseCase>/      <UseCase>Endpoint.php and its own steps: the route, the request read into the
                     use case's command, the use case, its result and errors answered
+  Presentation/Cli/    the way in from a console
+    Cli.php         the console commands, listed
+    Answer/         answers the commands share (an email address taken)
+    <UseCase>/      <UseCase>Command.php, its input class and its own steps: the command line read
+                    into the use case's command, the use case, its result and errors answered
 ```
 
 The four layers of a layered (domain-driven) design: the domain, the application's use cases, the
-infrastructure the domain's ports are implemented with, and the presentation, the ways in. HTTP
-is the one way in here; a console command would be `Presentation/Cli/`, calling the same use
-cases.
+infrastructure the domain's ports are implemented with, and the presentation, the ways in: HTTP,
+and a console, calling the same use cases.
 
 The application knows no HTTP: nothing in `Domain/` or `Application/` takes a request or gives a
-response, so a use case runs (and is tested) on a plain command, and could run from a console
-command or a queue worker. An endpoint wraps a use case for HTTP:
+response, so a use case runs (and is tested) on a plain command, and runs from a console command
+as it does from an endpoint (a queue worker could be next). An endpoint wraps a use case for HTTP:
 
 ```php
 Pipeline::for(ServerRequestInterface::class, 'Sign up endpoint')
@@ -84,6 +89,27 @@ user, 404) and the framework's (input 400/422, authentication 401, authorization
 | `SignInEndpoint` | `POST /session` | `SignIn` | a name and password checked by the use case; a session started, its id in a cookie |
 | `SignOutEndpoint` | `DELETE /session` | none | signed in; the session ended, its cookie cleared |
 
+A console command wraps the same use case for the command line:
+
+```php
+Pipeline::for(SignUpInput::class, 'Sign up command')   // users:sign-up <name> <email> -p … --terms
+    ->pipe(ToNewUser::class)                           // the command line read into the command
+    ->pipe(SignUp::class)                              // the same use case
+    ->pipe(SignedUp::class)                            // [OK] Signed up grace …
+    ->pipeError(ReportProblems::class)                 // by field, exit code 2
+    ->pipeError(EmailTaken::class)                     // exit code 1
+    ->pipeError(SomethingBroke::class);                // exit code 1, saying where and what
+```
+
+| Command | Use case | What it shows |
+|---|---|---|
+| `users:sign-up <name> <email> [-p password] [--terms]` | `SignUp` | the input object read by the framework (`#[Argument]`, `#[Option]`), made the use case's `NewUser`; the same problems as the endpoint's, by field |
+| `users:list` | `ListUsers` | no input (`NoInput`); the users as plain lines |
+| `users:import <file>` | `ImportUsers` | a JSON file read into `Import` as the endpoint reads the body (`{"rows": [...]}`); a file it cannot read, the invalid rows |
+
+The one typing a command runs the application: no one signs in, and something broken is told
+with what broke.
+
 `SignedIn` takes an API token (`Authorization: Bearer …`) or a session's cookie, and gives on
 `Authenticated<User, …>`: the request, its route parameters and the user.
 
@@ -99,10 +125,14 @@ Four levels, each with the in-memory adapters standing in for real ones:
 - `tests/Application/`: each use case's pipeline resolved with a small container of stubs
   (`Stubs`) and run on commands: what it gives, and its domain errors. No request, no response.
 - `tests/Presentation/Http/`: each endpoint resolved with stubs and run on requests: how it reads them and
-  answers, and what it leaves to the Api.
+  answers, and what it leaves to the Api. `tests/Presentation/Cli/`: each console command
+  resolved with stubs and run on input objects: the `Outcome` it ends with.
 - `tests/EndToEnd/`: the project booted as its front controller boots it, on requests; the front
-  controller on PHP's web server, a session lasting from one request to the next; `write.php`'s
-  documents.
+  controller on PHP's web server, a session lasting from one request to the next; the console
+  commands on command lines (Symfony's `ApplicationTester`); `write.php`'s documents.
+
+`tests/Unit/LayersTest` keeps the layers apart: the domain and the application use no HTTP and no
+console, and neither way in uses the other.
 
 ## On the web
 
@@ -126,6 +156,20 @@ its route, with the pipeline's document beside them; passwords, tokens and cooki
 The viewer's own project, started on the folder, does the same: `npm start -- ../demo/var/traces`
 in the viewer.
 
+## On the command line
+
+```sh
+vendor/bin/turnout list                                     # the framework's tools and the users:* commands
+vendor/bin/turnout users:list                               # ada <ada@example.com> …
+vendor/bin/turnout users:sign-up grace grace@example.com -p 'correct horse' --terms
+vendor/bin/turnout users:sign-up g nope                     # every problem, exit code 2
+vendor/bin/turnout users:import rows.json                   # {"rows": [{"name": …, "email": …}]}
+```
+
+Every command starts from ada and alan too, so a user signed up is gone by the next command: the
+commands show the way in, not a tool to keep users with. Their runs are kept beside the
+requests', and `vendor/bin/turnout view` draws each command's pipeline beside the application.
+
 ## Running it
 
 Until the packages are published, it takes them from the folders beside it (composer path
@@ -134,7 +178,7 @@ repositories): `pipeline`, `turnout`, `types`, `phpstan-extension`, `phpstan-uti
 
 ```sh
 composer install
-vendor/bin/phpunit                         # components, use cases, endpoints, end to end (on a real server too)
+vendor/bin/phpunit                         # components, use cases, endpoints and commands, end to end (on a real server too)
 vendor/bin/phpstan analyse                 # level max, with Turnout's PHPStan extension
 
 php write.php                              # a few requests' runs, kept in var/traces, for the viewer
