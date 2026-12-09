@@ -1,6 +1,6 @@
 {
     "name": "turnout/demo",
-    "description": "A small users API built with Turnout: routes, a sign-up, an import, a comparison, a log that can fail",
+    "description": "A small users API built with Turnout: use cases as pipelines, request input, sign-in with sessions and tokens, content negotiation, a log that can fail",
     "type": "project",
     "license": "MIT",
     "repositories": [
@@ -53,6 +53,7 @@
         "opis/json-schema": "^2.6",
         "phpstan/phpstan": "^2.4",
         "phpunit/phpunit": "^13.5",
+        "tkotosz/container": "dev-main",
         "turnout/phpstan-extension": "dev-main",
         "turnout/schemas": "dev-main"
     },
