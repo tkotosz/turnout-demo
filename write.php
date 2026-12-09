@@ -56,6 +56,9 @@ $requests = [
     $json('/users/import', ['rows' => [['name' => 'linus', 'email' => 'linus@example.com'], ['name' => 'y', 'email' => 'nope']]])->withHeader('Authorization', $token),
     $json('/users/import', ['rows' => 'linus'])->withHeader('Authorization', $token),
     $json('/users/import', ['rows' => []]),
+    // a deletion asked about (428, the users that match), then confirmed by sending them back (200)
+    $json('/users/delete-matching', ['prefix' => 'gr'])->withHeader('Authorization', $token),
+    $json('/users/delete-matching', ['prefix' => 'gr', 'confirm' => ['grace']])->withHeader('Authorization', $token),
     $factory->createServerRequest('GET', '/users'),
     $factory->createServerRequest('GET', '/users')->withHeader('Accept', 'text/csv'),
     $factory->createServerRequest('GET', '/users/bob'),
@@ -79,7 +82,8 @@ echo $request->getMethod(), ' ', $request->getUri(), ' (store down): ', $respons
 $console = new Application();
 $console->setAutoExit(false);
 $console->addCommands(Kernel::boot(__DIR__, [Traces::class => $traces])->commands());
-foreach (["users:sign-up grace grace@example.com 'correct horse' --terms", "users:sign-up x nope ''"] as $typed) {
+// and users deleted, confirmed by --yes: the question and its answer kept, and the progress
+foreach (["users:sign-up grace grace@example.com 'correct horse' --terms", "users:sign-up x nope ''", 'users:delete-matching a --yes --no-interaction'] as $typed) {
     $code = $console->run(new StringInput($typed), $output = new BufferedOutput());
     echo "$typed: exit $code ", trim((string) preg_replace('/\s+/', ' ', $output->fetch())), "\n";
 }

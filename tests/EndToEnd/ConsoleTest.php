@@ -88,6 +88,32 @@ final class ConsoleTest extends TestCase
         self::assertStringContainsString('✓ EmailTaken (answers the error)', $tester->getErrorOutput());
     }
 
+    public function testMatchingUsersDeletedOnceConfirmedOnTheTerminal(): void
+    {
+        $tester = self::console();
+        $tester->setInputs(['yes']);
+
+        self::assertSame(0, $tester->run(['command' => 'users:delete-matching', 'prefix' => 'a'], ['capture_stderr_separately' => true]));
+        self::assertStringContainsString('Delete these 2 users?', $tester->getDisplay());
+        self::assertStringContainsString('[OK] Deleted 2 users: ada, alan', $tester->getDisplay());
+        self::assertStringContainsString('Deleting users 2/2 [============================] 100%', $tester->getErrorOutput());
+    }
+
+    public function testADeletionNotConfirmedDeletesNothingAndNamesYes(): void
+    {
+        $tester = self::console();
+        $tester->setInputs(['no']);
+        self::assertSame(2, $tester->run(['command' => 'users:delete-matching', 'prefix' => 'a']));
+
+        $tester = self::console();
+        self::assertSame(2, $tester->run(['command' => 'users:delete-matching', 'prefix' => 'a'], ['interactive' => false]));
+        self::assertStringContainsString('2 users match, none deleted: answer yes, or pass --yes', $tester->getDisplay());
+
+        $tester = self::console();
+        self::assertSame(0, $tester->run(['command' => 'users:delete-matching', 'prefix' => 'a', '--yes' => true], ['interactive' => false]));
+        self::assertStringContainsString('[OK] Deleted 2 users', $tester->getDisplay());
+    }
+
     public function testAMissingArgumentIsSymfonysUsageError(): void
     {
         $tester = self::console();
