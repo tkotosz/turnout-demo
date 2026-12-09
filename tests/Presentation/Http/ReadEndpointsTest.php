@@ -10,9 +10,9 @@ use Turnout\Demo\Application\ListUsers\Component\Audit;
 use Turnout\Demo\Presentation\Http\CompareUsers\CompareUsersEndpoint;
 use Turnout\Demo\Presentation\Http\GetUser\GetUserEndpoint;
 use Turnout\Demo\Presentation\Http\ListUsers\ListUsersEndpoint;
-use Turnout\Demo\Tests\Requests;
-use Turnout\Demo\Tests\Responses;
 use Turnout\Demo\Tests\Stubs;
+use Turnout\Testing\Requests;
+use Turnout\Testing\Responses;
 
 
 /** The reading endpoints, resolved with stubs: listing, getting, comparing. */
@@ -27,7 +27,7 @@ final class ReadEndpointsTest extends TestCase
 
         self::assertInstanceOf(ResponseInterface::class, $csv);
         self::assertSame("name,url\nada,/users/ada\nalan,/users/alan\n", (string) $csv->getBody());
-        self::assertSame(['2 users listed'], $container->get(Audit::class)->notes);
+        self::assertSame(['2 users listed, page 1 of 1'], $container->get(Audit::class)->notes);
         self::assertSame(406, Responses::status($list(Requests::get('/users')->withHeader('Accept', 'image/png'))));
     }
 

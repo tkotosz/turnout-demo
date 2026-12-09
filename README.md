@@ -19,7 +19,10 @@ The kernel reads `config/services.php`. It tells the container what it can't bui
 constructor alone:
 - the application's class (`Application::class => Api::class`), and the console commands'
   (`Commands::class => Cli::class`);
-- the domain's interfaces and their adapters (users, passwords, API tokens, the log);
+- the database (SQLite, in the file `DATABASE_PATH` names: `.env` says `var/demo.sqlite`) and its
+  migrations;
+- the domain's interfaces and their adapters (users and passwords in the database, API tokens,
+  the log);
 - sessions (kept as files, so they last from one request to the next) and their cookie;
 - where the runs are kept (`Traces`).
 
@@ -37,7 +40,9 @@ src/
     Data/           its values: the command it takes, what goes between steps
     Error/          its domain errors
   Application/Shared/  what two use cases share (saving a user, noting a conflict)
-  Infrastructure/   the adapters: in memory, each able to be "down" to show what a failure does
+  Infrastructure/   the adapters: in memory, each able to be "down" to show what a failure does;
+                    Sqlite/ the database's (users, passwords), its connection and its migrations
+migrations/         the database's tables, one SQL file each, run in order (db:migrate)
   Presentation/Http/   the way in over HTTP
     Api.php         the whole application over HTTP
     Authenticate.php  who makes a request
@@ -95,8 +100,8 @@ broken (500).
 |---|---|---|---|
 | `SignUpEndpoint` | `POST /users` | `SignUp` | the request (a form or JSON) read into `NewUser` (`MapRequest`); every field checked at once (`validateAll`); a conflict noted by a pipeline of its own (`tee` to a log that can be down) |
 | `ImportUsersEndpoint` | `POST /users/import` | `ImportUsers` | signed in (`Authenticate`); rows read from JSON; every row checked at once (`validateEach`); each saved (`each`), the first conflict stopping it |
-| `ListUsersEndpoint` | `GET /users` | `ListUsers` | JSON or CSV by `Accept` (`Negotiate`, 406 otherwise), the type and the users side by side (`all`); the listing audited on the way (`tee`) |
-| `GetUserEndpoint` | `GET /users/{name}` | `GetUser` | the route's parameter read into `UserName`; not found, 404 |
+| `ListUsersEndpoint` | `GET /users?page=2` | `ListUsers` | JSON or CSV by `Accept` (`Negotiate`, 406 otherwise), the type and a page of users side by side (`all`), `Link` to the next and the previous page; the listing audited on the way (`tee`) |
+| `GetUserEndpoint` | `GET /users/{name}` | `GetUser` | the route's parameter read into `UserName`; not found, 404; the answer cached (`ETag`: a client that has it gets 304) |
 | `CompareUsersEndpoint` | `GET /compare/{first}/{second}` | `CompareUsers` | both users found (`all`), the first not found stopping it |
 | `DeleteUserEndpoint` | `DELETE /users/{name}` | `DeleteUser` | signed in; authorization in the use case: one's own account only (`NotYourAccount`, 403) |
 | `SignInEndpoint` | `POST /session` | `SignIn` | a name and password checked by the use case; a session started, its id in a cookie |
@@ -138,7 +143,7 @@ passes anything along.
 
 ## Tests
 
-Four levels, each with the in-memory adapters standing in for real ones:
+Four levels; all but the last with the in-memory adapters standing in for the database's:
 - `tests/Unit/`: each component on its own, the application's and the presentation's, made with
   `new` and called: no pipeline, no kernel.
 - `tests/Application/`: each use case's pipeline resolved with a small container of stubs
@@ -148,7 +153,14 @@ Four levels, each with the in-memory adapters standing in for real ones:
   resolved with stubs and run on input objects: the `Outcome` it ends with.
 - `tests/EndToEnd/`: the project booted as its front controller boots it, on requests; the front
   controller on PHP's web server, a session lasting from one request to the next; the console
-  commands on command lines (Symfony's `ApplicationTester`); `write.php`'s documents.
+  commands on command lines (Symfony's `ApplicationTester`); `write.php`'s documents. These run on
+  SQLite in memory (`TestDatabase`): its tables made and the sample users added once, each test
+  in a transaction rolled back after it. The web server's test makes a database file of its own.
+- `tests/Unit/Infrastructure/`: the adapters, the in-memory ones and the database's (on SQLite
+  in memory, made by the migrations).
+
+Requests are built and responses read with the framework's `Turnout\Testing\Requests` and
+`Responses`.
 
 `tests/Unit/LayersTest` keeps the layers apart: the domain and the application use no HTTP and no
 console, and neither way in uses the other.
@@ -169,9 +181,11 @@ curl -H 'Authorization: Bearer demo-token-alan' -H 'Content-Type: application/js
      -d '{"prefix": "a", "confirm": ["ada", "alan"]}' http://127.0.0.1:8000/users/delete-matching   # 200: deleted
 ```
 
-The users and passwords are kept in memory: every request starts again from ada (password
+The users and passwords are kept in the database: `db:seed` adds ada (password
 `analytical engine`) and alan (`universal machine`, token `demo-token-alan`). Sessions are kept in
-`var/sessions` (or the folder `TURNOUT_SESSIONS` names).
+`var/sessions` (or the folder `TURNOUT_SESSIONS` names). A listing comes a page at a time
+(`GET /users?page=2`, 20 to a page, `Link` to the others), and a user answered twice is 304 the
+second time when the client sends its `ETag` back (`If-None-Match`).
 
 Every request's run is kept in `var/traces` (or the folder `TURNOUT_TRACES` names), labeled with
 its route, with the pipeline's document beside them; passwords, tokens and cookies are masked.
@@ -183,6 +197,8 @@ in the viewer.
 
 ```sh
 vendor/bin/turnout list                                     # the framework's tools and the users:* commands
+vendor/bin/turnout db:migrate                               # the database's tables
+vendor/bin/turnout db:seed                                  # ada and alan
 vendor/bin/turnout users:list                               # ada <ada@example.com> …
 vendor/bin/turnout users:sign-up grace grace@example.com --terms   # the password asked for, hidden
 vendor/bin/turnout users:sign-up g nope ''                  # every problem, exit code 2
@@ -193,8 +209,8 @@ vendor/bin/turnout users:delete-matching a -n               # nobody to answer: 
 vendor/bin/turnout users:delete-matching a --yes            # deleted without asking
 ```
 
-Every command starts from ada and alan too, so a user signed up is gone by the next command: the
-commands show the way in, not a tool to keep users with. Their runs are kept beside the
+The commands work on the same database as the requests: a user signed up on the command line is
+there for the next request. Their runs are kept beside the
 requests', and `vendor/bin/turnout view` draws each command's pipeline beside the application.
 
 ## Running it
@@ -203,12 +219,18 @@ Until the packages are published, it takes them from the folders beside it (comp
 repositories): `pipeline`, `turnout`, `types`, `phpstan-extension`, `phpstan-utility-types`,
 `phpstan-no-throw`, `schemas`, `no-throw`, `container`.
 
+It needs PHP's SQLite driver (`pdo_sqlite`: the `php-sqlite` package on Arch and Manjaro,
+`php-sqlite3` on Debian and Ubuntu, then `extension=pdo_sqlite` in `php.ini` where the
+distribution leaves it commented).
+
 ```sh
 composer install
+vendor/bin/turnout db:migrate              # the database's tables, in var/demo.sqlite (DATABASE_PATH)
+vendor/bin/turnout db:seed                 # the sample users: ada and alan
 vendor/bin/phpunit                         # components, use cases, endpoints and commands, end to end (on a real server too)
 vendor/bin/phpstan analyse                 # level max, with Turnout's PHPStan extension
 
-php write.php                              # a few requests' runs, kept in var/traces, for the viewer
+php write.php                              # a few requests' runs, kept in var/traces, for the viewer (on a database in memory)
 ```
 
 ## License

@@ -6,15 +6,18 @@ namespace Turnout\Demo\Presentation\Cli\ListUsers;
 
 use Tkotosz\NoThrow\NoThrow;
 use Turnout\Console\Outcome;
+use Turnout\Console\Tone;
+use Turnout\Demo\Application\ListUsers\Data\Listing;
 use Turnout\Demo\Domain\User;
 
-/** The users, one a line: `ada <ada@example.com>`. */
+/** The users, one a line: `ada <ada@example.com>`; more than a page's, said after them. */
 final readonly class PrintUsers
 {
-    /** @param list<User> $users */
     #[NoThrow]
-    public function __invoke(array $users): Outcome
+    public function __invoke(Listing $listing): Outcome
     {
-        return Outcome::text(...array_map(static fn (User $user): string => "$user->name <$user->email>", $users));
+        $lines = Outcome::text(...array_map(static fn (User $user): string => "$user->name <$user->email>", $listing->users));
+
+        return $listing->hasNext() ? $lines->with(Tone::Note, "Page $listing->page of $listing->pages: more users are kept.") : $lines;
     }
 }

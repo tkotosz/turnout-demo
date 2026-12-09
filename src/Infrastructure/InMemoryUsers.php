@@ -43,6 +43,22 @@ final class InMemoryUsers implements Users
         return array_values($this->byName);
     }
 
+    public function page(int $offset, int $limit): array
+    {
+        $this->check();
+        $byName = $this->byName;
+        ksort($byName, SORT_STRING);
+
+        return array_values(array_slice($byName, $offset, $limit));
+    }
+
+    public function count(): int
+    {
+        $this->check();
+
+        return count($this->byName);
+    }
+
     public function find(string $name): User|UserNotFound
     {
         $this->check();

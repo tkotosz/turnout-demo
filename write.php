@@ -10,6 +10,12 @@ declare(strict_types=1);
 // runs.
 //   php write.php [folder]          var/traces by default
 
+use Turnout\Console\NoInput;
+use Turnout\Demo\Infrastructure\Sqlite\Database;
+use Turnout\Demo\Infrastructure\Sqlite\Migrations;
+use Turnout\Demo\Infrastructure\Sqlite\SqlitePasswords;
+use Turnout\Demo\Infrastructure\Sqlite\SqliteUsers;
+use Turnout\Demo\Presentation\Cli\Database\AddSampleUsers;
 use Nyholm\Psr7\Factory\Psr17Factory;
 use Psr\Http\Message\ServerRequestInterface;
 use Symfony\Component\Console\Application;
@@ -38,11 +44,17 @@ $json = static fn (string $path, mixed $data): ServerRequestInterface => $factor
     ->withHeader('Content-Type', 'application/json')
     ->withBody($factory->createStream(json_encode($data, JSON_THROW_ON_ERROR)));
 $token = 'Bearer demo-token-alan';
+
+// a database in memory, its tables made and the sample users added (ada and alan): the demo's
+// own var/demo.sqlite is never touched
+$pdo = Database::open(':memory:');
+new Migrations($pdo, __DIR__ . '/migrations')->run();
+new AddSampleUsers(new SqliteUsers($pdo), new SqlitePasswords($pdo))(new NoInput());
 $password = ['password' => 'correct horse', 'confirmPassword' => 'correct horse', 'terms' => 'yes'];
 
-// the project as config/services.php has it (ada and alan known), the runs kept in the folder
+// the project as config/services.php has it, on that database, the runs kept in the folder
 // given, sessions in memory; the log down, so a conflict is answered without it
-$kernel = Kernel::boot(__DIR__, [Traces::class => $traces, Log::class => new InMemoryLog(working: false), Sessions::class => new InMemorySessions()]);
+$kernel = Kernel::boot(__DIR__, [Traces::class => $traces, PDO::class => $pdo, Log::class => new InMemoryLog(working: false), Sessions::class => new InMemorySessions()]);
 
 $signIn = $kernel->handle($form('/session', ['name' => 'ada', 'password' => 'analytical engine']));
 $session = explode(';', $signIn->getHeaderLine('Set-Cookie'))[0];
@@ -73,7 +85,7 @@ foreach ($requests as $request) {
 }
 
 // the user store down: saving a user throws, the exception becomes a BrokenPipe, answered with a 500
-$down = Kernel::boot(__DIR__, [Traces::class => $traces, Users::class => new InMemoryUsers(up: false)]);
+$down = Kernel::boot(__DIR__, [Traces::class => $traces, PDO::class => $pdo, Users::class => new InMemoryUsers(up: false)]);
 $request = $form('/users', ['name' => 'linus', 'email' => 'linus@example.com', ...$password]);
 $response = $down->handle($request);
 echo $request->getMethod(), ' ', $request->getUri(), ' (store down): ', $response->getStatusCode(), ' ', $response->getBody(), "\n";
@@ -81,7 +93,7 @@ echo $request->getMethod(), ' ', $request->getUri(), ' (store down): ', $respons
 // console commands, on the project as its services have it: a user signed up, and every problem
 $console = new Application();
 $console->setAutoExit(false);
-$console->addCommands(Kernel::boot(__DIR__, [Traces::class => $traces])->commands());
+$console->addCommands(Kernel::boot(__DIR__, [Traces::class => $traces, PDO::class => $pdo])->commands());
 // and users deleted, confirmed by --yes: the question and its answer kept, and the progress
 foreach (["users:sign-up grace grace@example.com 'correct horse' --terms", "users:sign-up x nope ''", 'users:delete-matching a --yes --no-interaction'] as $typed) {
     $code = $console->run(new StringInput($typed), $output = new BufferedOutput());

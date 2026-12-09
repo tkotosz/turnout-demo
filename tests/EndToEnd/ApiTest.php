@@ -11,15 +11,26 @@ use Turnout\Demo\Domain\Log;
 use Turnout\Demo\Domain\Users;
 use Turnout\Demo\Infrastructure\InMemoryLog;
 use Turnout\Demo\Infrastructure\InMemoryUsers;
-use Turnout\Demo\Tests\Requests;
+use Turnout\Demo\Tests\TestDatabase;
 use Turnout\Http\Auth\InMemorySessions;
 use Turnout\Http\Auth\Sessions;
 use Turnout\Kernel;
+use Turnout\Testing\Requests;
 use Turnout\Trace\Traces;
 
 /** Every request the application takes answered as it should be: the project booted, as its front controller boots it, and handed the request. */
 final class ApiTest extends TestCase
 {
+    protected function setUp(): void
+    {
+        TestDatabase::begin();
+    }
+
+    protected function tearDown(): void
+    {
+        TestDatabase::rollBack();
+    }
+
     private const string JSON = 'application/json';
     private const string PROBLEM = 'application/problem+json';
 
@@ -49,7 +60,8 @@ final class ApiTest extends TestCase
         yield 'an import with no token' => [Requests::json('/users/import', ['rows' => []]), 401, self::PROBLEM, '{"title":"Unauthorized","status":401,"detail":"Sign in, or send a bearer token."}'];
         yield 'an import with a wrong token' => [Requests::json('/users/import', ['rows' => []])->withHeader('Authorization', 'Bearer nope'), 401, self::PROBLEM, '{"title":"Unauthorized","status":401,"detail":"The token is not valid."}'];
 
-        yield 'every user listed' => [Requests::get('/users'), 200, self::JSON, '{"users":[{"name":"ada","url":"/users/ada"},{"name":"alan","url":"/users/alan"}]}'];
+        yield 'every user listed' => [Requests::get('/users'), 200, self::JSON, '{"users":[{"name":"ada","url":"/users/ada"},{"name":"alan","url":"/users/alan"}],"page":1,"pages":1}'];
+        yield 'a page that is no number' => [Requests::get('/users?page=first')->withQueryParams(['page' => 'first']), 422, self::PROBLEM, '{"title":"Unprocessable Content","status":422,"detail":"The request is not what it should be: see errors, by field.","errors":{"page":"a page number: 1 or more"}}'];
         yield 'every user listed as CSV' => [Requests::get('/users')->withHeader('Accept', 'text/csv'), 200, 'text/csv; charset=utf-8', "name,url\nada,/users/ada\nalan,/users/alan\n"];
         yield 'a listing in a type there is not' => [Requests::get('/users')->withHeader('Accept', 'application/xml'), 406, self::PROBLEM, '{"title":"Not Acceptable","status":406,"detail":"This can be answered in: application/json, text/csv.","available":["application/json","text/csv"]}'];
         yield 'a user found' => [Requests::get('/users/ada'), 200, self::JSON, '{"name":"ada","email":"ada@example.com"}'];
@@ -65,7 +77,8 @@ final class ApiTest extends TestCase
         yield 'a request from another site' => [Requests::form('/session', ['name' => 'ada', 'password' => 'analytical engine'])->withHeader('Sec-Fetch-Site', 'cross-site'), 403, self::PROBLEM, '{"title":"Forbidden","status":403,"detail":"A cross-site request may not change anything here."}'];
 
         yield 'a path no route takes' => [Requests::get('/nowhere'), 404, self::PROBLEM, '{"title":"Not Found","status":404}'];
-        yield 'a route with another method' => [Requests::to('PUT', '/users/ada'), 404, self::PROBLEM, '{"title":"Not Found","status":404}'];
+        yield 'a route with another method' => [Requests::to('PUT', '/users/ada'), 405, self::PROBLEM, '{"title":"Method Not Allowed","status":405}'];
+        yield 'no route at all' => [Requests::get('/nowhere'), 404, self::PROBLEM, '{"title":"Not Found","status":404}'];
     }
 
     #[DataProvider('requests')]
@@ -74,6 +87,16 @@ final class ApiTest extends TestCase
         $response = self::kernel()->handle($request);
 
         self::assertSame([$status, $type, $body], [$response->getStatusCode(), $response->getHeaderLine('Content-Type'), (string) $response->getBody()]);
+    }
+
+    public function testAUserTheClientHasAlreadyIs304(): void
+    {
+        $kernel = self::kernel();
+        $first = $kernel->handle(Requests::get('/users/ada'));
+        $again = $kernel->handle(Requests::get('/users/ada')->withHeader('If-None-Match', $first->getHeaderLine('ETag')));
+
+        self::assertSame([200, 'private, no-cache'], [$first->getStatusCode(), $first->getHeaderLine('Cache-Control')]);
+        self::assertSame([304, ''], [$again->getStatusCode(), (string) $again->getBody()]);
     }
 
     public function testMatchingUsersAreDeletedOnceTheSecondRequestConfirmsThem(): void
@@ -137,6 +160,6 @@ final class ApiTest extends TestCase
      */
     private static function kernel(array $services = []): Kernel
     {
-        return Kernel::boot(dirname(__DIR__, 2), [Traces::class => null, Sessions::class => new InMemorySessions(), ...$services]);
+        return Kernel::boot(dirname(__DIR__, 2), [Traces::class => null, Sessions::class => new InMemorySessions(), \PDO::class => TestDatabase::pdo(), ...$services]);
     }
 }

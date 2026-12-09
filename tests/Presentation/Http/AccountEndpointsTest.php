@@ -13,11 +13,11 @@ use Turnout\Demo\Presentation\Http\DeleteMatchingUsers\DeleteMatchingUsersEndpoi
 use Turnout\Demo\Presentation\Http\DeleteUser\DeleteUserEndpoint;
 use Turnout\Demo\Presentation\Http\SignIn\SignInEndpoint;
 use Turnout\Demo\Presentation\Http\SignOut\SignOutEndpoint;
-use Turnout\Demo\Tests\Requests;
-use Turnout\Demo\Tests\Responses;
 use Turnout\Demo\Tests\Stubs;
 use Turnout\Pipeline\Answer;
 use Turnout\Pipeline\AnswersBy;
+use Turnout\Testing\Requests;
+use Turnout\Testing\Responses;
 
 /** Signing in, out, and deleting one's account: the endpoints resolved with stubs, the session's cookie carried along. */
 final class AccountEndpointsTest extends TestCase

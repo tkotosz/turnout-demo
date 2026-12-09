@@ -8,10 +8,10 @@ use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ResponseInterface;
 use Turnout\Demo\Domain\Passwords;
 use Turnout\Demo\Presentation\Http\SignUp\SignUpEndpoint;
-use Turnout\Demo\Tests\Requests;
-use Turnout\Demo\Tests\Responses;
 use Turnout\Demo\Tests\Stubs;
 use Turnout\Pipeline\NotAccepted;
+use Turnout\Testing\Requests;
+use Turnout\Testing\Responses;
 
 
 /** The sign-up's endpoint, resolved with stubs, run on requests: every error answered by the endpoint itself; only a request for another route is left to the application. */

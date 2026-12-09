@@ -8,11 +8,11 @@ use PHPUnit\Framework\TestCase;
 use Turnout\Demo\Domain\User;
 use Turnout\Demo\Presentation\Http\SignIn\StartSession;
 use Turnout\Demo\Presentation\Http\SignOut\EndSession;
-use Turnout\Demo\Tests\Requests;
 use Turnout\Http\Auth\Authenticated;
 use Turnout\Http\Auth\InMemorySessions;
 use Turnout\Http\Auth\SessionCookie;
 use Turnout\Http\Routing\Matched;
+use Turnout\Testing\Requests;
 
 /** A browser's session: started at sign-in, its id in a cookie; ended at sign-out. */
 final class SessionsTest extends TestCase

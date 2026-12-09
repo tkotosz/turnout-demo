@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Turnout\Demo\Presentation\Cli;
 
 use Turnout\Console\Commands;
+use Turnout\Demo\Presentation\Cli\Database\MigrateCommand;
+use Turnout\Demo\Presentation\Cli\Database\SeedCommand;
 use Turnout\Demo\Presentation\Cli\DeleteMatchingUsers\DeleteMatchingUsersCommand;
 use Turnout\Demo\Presentation\Cli\ImportUsers\ImportUsersCommand;
 use Turnout\Demo\Presentation\Cli\ListUsers\ListUsersCommand;
@@ -24,6 +26,8 @@ final readonly class Cli implements Commands
             ListUsersCommand::class,
             ImportUsersCommand::class,
             DeleteMatchingUsersCommand::class,
+            MigrateCommand::class,
+            SeedCommand::class,
         ];
     }
 }
