@@ -27,16 +27,12 @@
         {
             "type": "path",
             "url": "../schemas"
-        },
-        {
-            "type": "path",
-            "url": "../no-throw"
         }
     ],
     "require": {
         "php": ">=8.4",
         "nyholm/psr7": "^1.8",
-        "tkotosz/no-throw": "dev-main",
+        "tkotosz/no-throw": "^1.0",
         "tkotosz/types": "^1.0",
         "turnout/pipeline": "dev-main",
         "turnout/turnout": "dev-main"

@@ -67,11 +67,6 @@ jobs:
           repository: tkotosz/phpstan-no-throw   # a package of its own (tkotosz/), not Turnout's
           path: phpstan-no-throw
 
-      - uses: actions/checkout@v7
-        with:
-          repository: tkotosz/no-throw   # a package of its own (tkotosz/), not Turnout's
-          path: no-throw
-
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
