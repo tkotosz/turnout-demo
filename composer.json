@@ -1,5 +1,5 @@
 {
-    "name": "turnout/demo",
+    "name": "tkotosz/turnout-demo",
     "description": "A small users API built with Turnout: use cases as pipelines, request input, sign-in with sessions and tokens, content negotiation, a log that can fail",
     "type": "project",
     "license": "MIT",
@@ -26,16 +26,16 @@
         "nyholm/psr7": "^1.8",
         "tkotosz/no-throw": "^1.0",
         "tkotosz/types": "^1.0",
-        "turnout/pipeline": "dev-main",
-        "turnout/turnout": "dev-main"
+        "tkotosz/turnout-pipeline": "dev-main",
+        "tkotosz/turnout": "dev-main"
     },
     "require-dev": {
         "opis/json-schema": "^2.6",
         "phpstan/phpstan": "^2.4",
         "phpunit/phpunit": "^13.5",
         "tkotosz/container": "^1.0",
-        "turnout/phpstan-extension": "dev-main",
-        "turnout/schemas": "dev-main"
+        "tkotosz/turnout-phpstan": "dev-main",
+        "tkotosz/turnout-schemas": "dev-main"
     },
     "minimum-stability": "dev",
     "prefer-stable": true,

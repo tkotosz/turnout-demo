@@ -1,8 +1,8 @@
 # Turnout demo
 
-A small users API built with Turnout: the web framework (`turnout/turnout`) on the typed
-two-track pipelines (`turnout/pipeline`), values on one track and domain errors on the other,
-checked by PHPStan. It is a project as the skeleton (`turnout/skeleton`) starts one, grown to
+A small users API built with Turnout: the web framework (`tkotosz/turnout`) on the typed
+two-track pipelines (`tkotosz/turnout-pipeline`), values on one track and domain errors on the other,
+checked by PHPStan. It is a project as the skeleton (`tkotosz/turnout-skeleton`) starts one, grown to
 eight use cases behind nine endpoints: sign-up, import, listing, lookups, sign-in and out, a
 protected delete, and a deletion of matching users that asks to confirm. Four of the use cases are
 console commands too.
