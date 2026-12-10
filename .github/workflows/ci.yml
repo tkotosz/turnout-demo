@@ -77,11 +77,6 @@ jobs:
           repository: tkotosz/no-throw   # a package of its own (tkotosz/), not Turnout's
           path: no-throw
 
-      - uses: actions/checkout@v7
-        with:
-          repository: tkotosz/container   # a package of its own (tkotosz/), not Turnout's
-          path: container
-
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
