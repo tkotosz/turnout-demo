@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "543be562d4eb119261c69e031123bfb4",
+    "content-hash": "104cb094a9f9d673a08eb8a79f753776",
     "packages": [
         {
             "name": "cuyz/valinor",
@@ -1429,11 +1429,17 @@
         },
         {
             "name": "tkotosz/container",
-            "version": "dev-main",
+            "version": "0.1.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/tkotosz/container.git",
+                "reference": "39ab2d4af952c1f7946c24ea059276cab24d99b9"
+            },
             "dist": {
-                "type": "path",
-                "url": "../container",
-                "reference": "cecce98877249f525895890d9c2ff2064d781203"
+                "type": "zip",
+                "url": "https://api.github.com/repos/tkotosz/container/zipball/39ab2d4af952c1f7946c24ea059276cab24d99b9",
+                "reference": "39ab2d4af952c1f7946c24ea059276cab24d99b9",
+                "shasum": ""
             },
             "require": {
                 "php": ">=8.4",
@@ -1452,25 +1458,24 @@
                     "Tkotosz\\Container\\": "src/"
                 }
             },
-            "autoload-dev": {
-                "psr-4": {
-                    "Tkotosz\\Container\\Tests\\": "tests/"
-                }
-            },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
-            "description": "A small PSR-11 container: autowiring by constructor, a few definitions, each entry built once, get() typed for PHPStan, errors naming the chain",
+            "description": "A small PSR-11 dependency injection container for PHP: autowiring, a get() PHPStan understands, errors naming the whole chain",
             "keywords": [
-                "autowiring",
+                "Autowiring",
+                "PSR-11",
                 "container",
                 "dependency injection",
-                "di",
-                "psr-11"
+                "di"
             ],
-            "transport-options": {
-                "relative": true
-            }
+            "support": {
+                "issues": "https://github.com/tkotosz/container/issues",
+                "source": "https://github.com/tkotosz/container/tree/0.1.0"
+            },
+            "time": "2026-12-10T15:23:45+00:00",
+            "published-time": "2026-12-10T15:24:03+00:00"
         },
         {
             "name": "tkotosz/no-throw",
@@ -1561,7 +1566,7 @@
             "dist": {
                 "type": "path",
                 "url": "../pipeline",
-                "reference": "f3318ae7a3c66f34d4ea5944f725230bec61b119"
+                "reference": "a478176e8c4b851a710095a669e1455b8c652a06"
             },
             "require": {
                 "php": ">=8.4",
@@ -1600,7 +1605,7 @@
             "dist": {
                 "type": "path",
                 "url": "../turnout",
-                "reference": "957a6bf0f82a0bf86c368b388c8291f366eb7dc5"
+                "reference": "769ef4613c2d0799f261d3b12a70feabb543c9a1"
             },
             "require": {
                 "cuyz/valinor": "^2.8",
@@ -1616,7 +1621,7 @@
                 "psr/log": "^3.0",
                 "symfony/console": "^8.2",
                 "symfony/dotenv": "^8.0",
-                "tkotosz/container": "dev-main",
+                "tkotosz/container": "^0.1",
                 "tkotosz/no-throw": "dev-main",
                 "tkotosz/types": "dev-main",
                 "turnout/pipeline": "dev-main"
@@ -4076,7 +4081,6 @@
     "aliases": [],
     "minimum-stability": "dev",
     "stability-flags": {
-        "tkotosz/container": 20,
         "tkotosz/no-throw": 20,
         "tkotosz/types": 20,
         "turnout/phpstan-extension": 20,
