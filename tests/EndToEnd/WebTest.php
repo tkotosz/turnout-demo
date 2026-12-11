@@ -48,6 +48,9 @@ final class WebTest extends TestCase
         self::assertIsResource($server);
         try {
             $found = self::fetch("http://$address/users/ada");
+            // JSON, as a script sends it: the server's parsed body is PHP's empty $_POST, the JSON is read
+            $json = self::fetch("http://$address/session", 'POST', ['Content-Type: application/json'], '{"name": "ada", "password": "analytical engine"}');
+            $jsonOut = self::fetch("http://$address/session", 'DELETE', ['Cookie: ' . explode(';', self::header($json[2], 'Set-Cookie'))[0], "Origin: http://$address"]);
             $signedIn = self::fetch("http://$address/session", 'POST', ['Content-Type: application/x-www-form-urlencoded'], 'name=ada&password=analytical+engine');
             $cookie = 'Cookie: ' . explode(';', self::header($signedIn[2], 'Set-Cookie'))[0];
             $signedOut = self::fetch("http://$address/session", 'DELETE', [$cookie, "Origin: http://$address"]);
@@ -58,6 +61,7 @@ final class WebTest extends TestCase
         }
 
         self::assertSame([200, '{"name":"ada","email":"ada@example.com"}'], [$found[0], $found[1]]);
+        self::assertSame([[200, '{"name":"ada"}'], 204], [[$json[0], $json[1]], $jsonOut[0]], 'signed in with JSON');
         self::assertSame([200, '{"name":"ada"}'], [$signedIn[0], $signedIn[1]]);
         self::assertSame(204, $signedOut[0], 'the session lasted from one request to the next, in a file');
         self::assertSame(401, $after[0]);
@@ -67,7 +71,7 @@ final class WebTest extends TestCase
         foreach (glob("$this->folder/traces/*/*.json") ?: [] as $file) {
             Documents::assertValidJson((string) file_get_contents($file));
         }
-        self::assertSame(['DELETE /session', 'DELETE /session', 'POST /session', 'GET /users/{name}'], array_column($runs, 'label'));
+        self::assertSame(['DELETE /session', 'DELETE /session', 'POST /session', 'DELETE /session', 'POST /session', 'GET /users/{name}'], array_column($runs, 'label'));
         self::assertCount(1, glob("$this->folder/traces/_pipelines/*.json") ?: []);
     }
 
