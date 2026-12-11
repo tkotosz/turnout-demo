@@ -166,11 +166,14 @@ application", explain):
   What crosses contexts is in small objects Behat gives every context of a scenario alike:
   `LastResult` (what the last use case gave) and `SignedIn` (who is signed in). `behat.php` lists
   every context.
-- **The port tests** run each endpoint on requests, the application over HTTP as a whole (`Api`:
-  every request it takes, the cross-site check, a path no route takes, a store that is down),
-  and each console command on input objects, all on the same container with the sample users
-  (`Stubs`). Requests are built and responses read with the framework's
-  `Turnout\Testing\Requests` and `Responses`.
+- **The port tests** run each endpoint on requests and each console command on input objects,
+  with a stand-in in place of its use case (`Turnout\Testing\StandIn`, through
+  `Pipelines::with()`): the command the input became (`$standIn->received()`), and each answer,
+  reached by what the stand-in gives. No sample users and no rules run again; an endpoint behind
+  `Authenticate` gets ada and her token (`AdaToken`). The application as a whole (`ApiTest`,
+  through the kernel) has what no endpoint answers alone: the cross-site check, a path or a method
+  no route takes, and a store that is down. Requests are built and responses read with the
+  framework's `Turnout\Testing\Requests` and `Responses`.
 - **The contract tests** give the same cases to the in-memory and the SQLite `Users` and
   `Passwords`: the application and port tests run on the in-memory ones, so they must behave
   alike (they found the in-memory users listed in another order).

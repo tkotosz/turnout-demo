@@ -31,6 +31,17 @@ final class TestContainer
     /** @param array<string, object|null> $services over the in-memory ones */
     public static function create(array $services = []): Container
     {
+        return self::kernel($services)->container();
+    }
+
+    /**
+     * The kernel booted on it: for a test of the application as a whole, answering requests as the
+     * front controller does (the questions a use case asks answered from the request too).
+     *
+     * @param array<string, object|null> $services over the in-memory ones
+     */
+    public static function kernel(array $services = []): Kernel
+    {
         return Kernel::boot(dirname(__DIR__), [
             Users::class => new InMemoryUsers(),
             Passwords::class => new InMemoryPasswords(),
@@ -38,6 +49,6 @@ final class TestContainer
             Sessions::class => new InMemorySessions(),
             Traces::class => null,
             ...$services,
-        ])->container();
+        ]);
     }
 }

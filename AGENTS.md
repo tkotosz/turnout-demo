@@ -37,8 +37,10 @@ See `README.md` for what it is and how to run and test it.
     services as typed parameters, check with `webmozart/assert`. A rule a feature covers is
     not tested again elsewhere; the edges of the component behind it are its unit test's;
   - each component on its own (`tests/Unit/`);
-  - each endpoint, `Api` as a whole, and each console command (`tests/Ports/Http/`,
-    `tests/Ports/Cli/`): the translation only, on `Stubs` (the sample users);
+  - each endpoint and each console command (`tests/Ports/Http/`, `tests/Ports/Cli/`): the
+    translation only, the use case a stand-in (`StandIn::giving(...)`,
+    `Pipelines::with([UseCase::class => ...])`); `ApiTest` for what only the application as a
+    whole answers, through the kernel (`TestContainer::kernel()`);
   - the in-memory `Users` and `Passwords` against the SQLite ones (`tests/Contract/`): the same
     cases;
   - end to end through the booted project (`tests/EndToEnd/`): a few, for what needs it.
