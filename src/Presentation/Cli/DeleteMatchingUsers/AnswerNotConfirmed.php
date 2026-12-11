@@ -14,6 +14,11 @@ final readonly class AnswerNotConfirmed
     #[NoThrow]
     public function __invoke(DeletionNotConfirmed $e): Outcome
     {
-        return Outcome::invalid(['confirm' => sprintf('%s, none deleted: answer yes, or pass --yes', count($e->names) === 1 ? '1 user matches' : count($e->names) . ' users match')]);
+        return Outcome::invalid([
+            'confirm' => sprintf(
+                '%s, none deleted: answer yes, or pass --yes',
+                count($e->names) === 1 ? '1 user matches' : count($e->names) . ' users match',
+            ),
+        ]);
     }
 }

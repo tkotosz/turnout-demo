@@ -24,7 +24,8 @@ final class SessionsTest extends TestCase
         $response = new StartSession($sessions, SessionCookie::named('session'))(new User('ada', 'ada@example.com'));
 
         self::assertSame([200, '{"name":"ada"}'], [$response->getStatusCode(), (string) $response->getBody()]);
-        if (preg_match('/^session=([0-9a-f]{64}); Expires=[^;]+; Path=\/; HttpOnly; Secure; SameSite=Lax$/', $response->getHeaderLine('Set-Cookie'), $id) !== 1) {
+        $cookie = '/^session=([0-9a-f]{64}); Expires=[^;]+; Path=\/; HttpOnly; Secure; SameSite=Lax$/';
+        if (preg_match($cookie, $response->getHeaderLine('Set-Cookie'), $id) !== 1) {
             self::fail('the cookie set: ' . $response->getHeaderLine('Set-Cookie'));
         }
         self::assertSame('ada', $sessions->find($id[1])?->user);
@@ -36,9 +37,14 @@ final class SessionsTest extends TestCase
         $session = $sessions->start('ada');
         $request = Requests::to('DELETE', '/session')->withHeader('Cookie', "session=$session->id");
 
-        $response = new EndSession($sessions, SessionCookie::named('session'))(Authenticated::as(new User('ada', 'a@b'), new Matched($request, 'DELETE /session', [])));
+        $response = new EndSession($sessions, SessionCookie::named('session'))(
+            Authenticated::as(new User('ada', 'a@b'), new Matched($request, 'DELETE /session', [])),
+        );
 
-        self::assertSame([204, 'session=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax'], [$response->getStatusCode(), $response->getHeaderLine('Set-Cookie')]);
+        self::assertSame(
+            [204, 'session=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax'],
+            [$response->getStatusCode(), $response->getHeaderLine('Set-Cookie')],
+        );
         self::assertNull($sessions->find($session->id));
     }
 }

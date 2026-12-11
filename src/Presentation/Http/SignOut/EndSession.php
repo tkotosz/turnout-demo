@@ -14,8 +14,11 @@ use Turnout\Http\Respond;
 /** 204: the session the request carries ended, its cookie cleared (signed in by a token: nothing to end). */
 final readonly class EndSession
 {
-    public function __construct(private Sessions $sessions, private SessionCookie $cookie, private Respond $respond = new Respond())
-    {
+    public function __construct(
+        private Sessions $sessions,
+        private SessionCookie $cookie,
+        private Respond $respond = new Respond(),
+    ) {
     }
 
     /** @param Authenticated<User, array{}> $request */

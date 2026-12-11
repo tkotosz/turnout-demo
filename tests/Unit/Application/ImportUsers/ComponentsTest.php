@@ -17,9 +17,15 @@ final class ComponentsTest extends TestCase
 {
     public function testARowIsAUserOrItsFirstProblem(): void
     {
-        self::assertEquals(new User('grace', 'grace@example.com'), new CheckRow()(new Row('grace', 'grace@example.com')));
+        self::assertEquals(
+            new User('grace', 'grace@example.com'),
+            new CheckRow()(new Row('grace', 'grace@example.com')),
+        );
         self::assertEquals(new InvalidField('name', 'at least 2 characters'), new CheckRow()(new Row('g', 'nope')));
-        self::assertEquals(new InvalidField('email', 'an email address, with an @'), new CheckRow()(new Row('grace', 'nope')));
+        self::assertEquals(
+            new InvalidField('email', 'an email address, with an @'),
+            new CheckRow()(new Row('grace', 'nope')),
+        );
     }
 
     public function testAnImportGivesItsRows(): void

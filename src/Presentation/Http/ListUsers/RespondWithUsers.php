@@ -25,7 +25,10 @@ final readonly class RespondWithUsers
     public function __invoke(array $listing): ResponseInterface
     {
         $page = $listing['users'];
-        $rows = array_map(static fn (User $user): array => ['name' => $user->name, 'url' => '/users/' . rawurlencode($user->name)], $page->users);
+        $rows = array_map(
+            static fn (User $user): array => ['name' => $user->name, 'url' => '/users/' . rawurlencode($user->name)],
+            $page->users,
+        );
         if ($listing['type'] === 'text/csv') {
             $lines = array_map(static fn (array $row): string => "{$row['name']},{$row['url']}", $rows);
             $response = $this->respond->text(200, implode("\n", ['name,url', ...$lines]) . "\n")
@@ -38,7 +41,8 @@ final readonly class RespondWithUsers
             ...($page->hasNext() ? ['<' . self::at($page->page + 1) . '>; rel="next"'] : []),
         ];
 
-        return ($links === [] ? $response : $response->withHeader('Link', implode(', ', $links)))->withHeader('Vary', 'Accept');
+        return ($links === [] ? $response : $response->withHeader('Link', implode(', ', $links)))
+            ->withHeader('Vary', 'Accept');
     }
 
     private static function at(int $page): string

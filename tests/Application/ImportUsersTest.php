@@ -22,7 +22,10 @@ final class ImportUsersTest extends TestCase
     {
         $container = Stubs::container();
 
-        $imported = Stubs::resolve(new ImportUsers()(), $container)(new Import([new Row('grace', 'grace@example.com'), new Row('linus', 'linus@example.com')]));
+        $imported = Stubs::resolve(new ImportUsers()(), $container)(new Import([
+            new Row('grace', 'grace@example.com'),
+            new Row('linus', 'linus@example.com'),
+        ]));
 
         self::assertEquals([new User('grace', 'grace@example.com'), new User('linus', 'linus@example.com')], $imported);
         self::assertCount(4, $container->get(Users::class)->all());
@@ -32,9 +35,16 @@ final class ImportUsersTest extends TestCase
     {
         $container = Stubs::container();
 
-        $invalid = Stubs::resolve(new ImportUsers()(), $container)(new Import([new Row('x'), new Row('grace', 'grace@example.com'), new Row('linus', 'nope')]));
+        $invalid = Stubs::resolve(new ImportUsers()(), $container)(new Import([
+            new Row('x'),
+            new Row('grace', 'grace@example.com'),
+            new Row('linus', 'nope'),
+        ]));
 
-        self::assertEquals(new Invalid([0 => new InvalidField('name', 'at least 2 characters'), 2 => new InvalidField('email', 'an email address, with an @')]), $invalid);
+        self::assertEquals(new Invalid([
+            0 => new InvalidField('name', 'at least 2 characters'),
+            2 => new InvalidField('email', 'an email address, with an @'),
+        ]), $invalid);
         self::assertCount(2, $container->get(Users::class)->all(), 'none kept');
     }
 
@@ -42,9 +52,17 @@ final class ImportUsersTest extends TestCase
     {
         $container = Stubs::container();
 
-        $taken = Stubs::resolve(new ImportUsers()(), $container)(new Import([new Row('grace', 'grace@example.com'), new Row('ada2', 'ada@example.com'), new Row('linus', 'linus@example.com')]));
+        $taken = Stubs::resolve(new ImportUsers()(), $container)(new Import([
+            new Row('grace', 'grace@example.com'),
+            new Row('ada2', 'ada@example.com'),
+            new Row('linus', 'linus@example.com'),
+        ]));
 
         self::assertEquals(new UserAlreadyExists('ada@example.com'), $taken);
-        self::assertSame(['ada', 'alan', 'grace'], array_column($container->get(Users::class)->all(), 'name'), 'the rows before it kept');
+        self::assertSame(
+            ['ada', 'alan', 'grace'],
+            array_column($container->get(Users::class)->all(), 'name'),
+            'the rows before it kept',
+        );
     }
 }

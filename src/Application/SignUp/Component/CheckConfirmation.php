@@ -14,6 +14,8 @@ final readonly class CheckConfirmation
     #[NoThrow]
     public function __invoke(NewUser $form): string|Problem
     {
-        return $form->confirmPassword === $form->password ? $form->confirmPassword : new Problem('the same password, typed again');
+        return $form->confirmPassword === $form->password
+            ? $form->confirmPassword
+            : new Problem('the same password, typed again');
     }
 }

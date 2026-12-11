@@ -16,8 +16,12 @@ final readonly class PrintUsers
     #[NoThrow]
     public function __invoke(Listing $listing): Outcome
     {
-        $lines = Outcome::text(...array_map(static fn (User $user): string => "$user->name <$user->email>", $listing->users));
+        $lines = Outcome::text(
+            ...array_map(static fn (User $user): string => "$user->name <$user->email>", $listing->users),
+        );
 
-        return $listing->hasNext() ? $lines->with(Tone::Note, "Page $listing->page of $listing->pages: more users are kept.") : $lines;
+        return $listing->hasNext()
+            ? $lines->with(Tone::Note, "Page $listing->page of $listing->pages: more users are kept.")
+            : $lines;
     }
 }

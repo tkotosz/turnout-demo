@@ -15,8 +15,11 @@ final readonly class SqlitePasswords implements Passwords
 
     public function keep(string $user, string $password): void
     {
-        $this->pdo->prepare('INSERT INTO passwords (user, hash) VALUES (?, ?) ON CONFLICT (user) DO UPDATE SET hash = excluded.hash')
-            ->execute([$user, password_hash($password, PASSWORD_DEFAULT)]);
+        $sql = <<<'SQL'
+            INSERT INTO passwords (user, hash) VALUES (?, ?)
+            ON CONFLICT (user) DO UPDATE SET hash = excluded.hash
+            SQL;
+        $this->pdo->prepare($sql)->execute([$user, password_hash($password, PASSWORD_DEFAULT)]);
     }
 
     public function matches(string $user, string $password): bool

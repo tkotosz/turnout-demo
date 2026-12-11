@@ -13,14 +13,25 @@ final class ConfirmationTest extends TestCase
 {
     public function testTheNamesSentBack(): void
     {
-        self::assertSame(['ada', 'alan'], Confirmation::in(Requests::json('/users/delete-matching', ['prefix' => 'a', 'confirm' => ['ada', 'alan']])));
-        self::assertSame(['ada'], Confirmation::in(Requests::to('POST', '/users/delete-matching')->withParsedBody(['prefix' => 'a', 'confirm' => ['ada']])), 'from a form too (confirm[]=ada)');
+        self::assertSame(
+            ['ada', 'alan'],
+            Confirmation::in(Requests::json('/users/delete-matching', ['prefix' => 'a', 'confirm' => ['ada', 'alan']])),
+        );
+        $form = Requests::to('POST', '/users/delete-matching')
+            ->withParsedBody(['prefix' => 'a', 'confirm' => ['ada']]);
+        self::assertSame(['ada'], Confirmation::in($form), 'from a form too (confirm[]=ada)');
     }
 
     public function testNoneWhenItConfirmsNothing(): void
     {
         self::assertNull(Confirmation::in(Requests::json('/users/delete-matching', ['prefix' => 'a'])));
-        self::assertNull(Confirmation::in(Requests::json('/users/delete-matching', ['prefix' => 'a', 'confirm' => 'ada'])), 'not a list');
-        self::assertNull(Confirmation::in(Requests::json('/users/delete-matching', ['prefix' => 'a', 'confirm' => ['ada', 3]])), 'not names');
+        self::assertNull(
+            Confirmation::in(Requests::json('/users/delete-matching', ['prefix' => 'a', 'confirm' => 'ada'])),
+            'not a list',
+        );
+        self::assertNull(
+            Confirmation::in(Requests::json('/users/delete-matching', ['prefix' => 'a', 'confirm' => ['ada', 3]])),
+            'not names',
+        );
     }
 }

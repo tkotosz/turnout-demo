@@ -19,6 +19,10 @@ final readonly class FindPage
     {
         $pages = max(1, (int) ceil($this->users->count() / $query->perPage));
 
-        return new Listing($this->users->page(($query->page - 1) * $query->perPage, $query->perPage), $query->page, $pages);
+        return new Listing(
+            $this->users->page(($query->page - 1) * $query->perPage, $query->perPage),
+            $query->page,
+            $pages,
+        );
     }
 }

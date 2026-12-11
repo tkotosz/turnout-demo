@@ -22,8 +22,12 @@ use Turnout\Http\Routing\Matched;
  */
 final readonly class Authenticate
 {
-    public function __construct(private Users $users, private Tokens $tokens, private Sessions $sessions, private SessionCookie $cookie)
-    {
+    public function __construct(
+        private Users $users,
+        private Tokens $tokens,
+        private Sessions $sessions,
+        private SessionCookie $cookie,
+    ) {
     }
 
     /**

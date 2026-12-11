@@ -14,7 +14,6 @@ use Turnout\Demo\Tests\Stubs;
 use Turnout\Testing\Requests;
 use Turnout\Testing\Responses;
 
-
 /** The reading endpoints, resolved with stubs: listing, getting, comparing. */
 final class ReadEndpointsTest extends TestCase
 {

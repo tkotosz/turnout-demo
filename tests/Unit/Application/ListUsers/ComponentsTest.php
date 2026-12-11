@@ -19,9 +19,16 @@ final class ComponentsTest extends TestCase
     {
         $users = new InMemoryUsers([new User('grace', 'g@x'), new User('ada', 'a@x'), new User('alan', 'l@x')]);
 
-        self::assertEquals(new Listing([new User('ada', 'a@x'), new User('alan', 'l@x')], 1, 2), new FindPage($users)(new PageOfUsers(1, 2)));
+        self::assertEquals(
+            new Listing([new User('ada', 'a@x'), new User('alan', 'l@x')], 1, 2),
+            new FindPage($users)(new PageOfUsers(1, 2)),
+        );
         self::assertEquals(new Listing([new User('grace', 'g@x')], 2, 2), new FindPage($users)(new PageOfUsers(2, 2)));
-        self::assertEquals(new Listing([], 1, 1), new FindPage(new InMemoryUsers())(new PageOfUsers()), 'nobody kept: one empty page');
+        self::assertEquals(
+            new Listing([], 1, 1),
+            new FindPage(new InMemoryUsers())(new PageOfUsers()),
+            'nobody kept: one empty page',
+        );
     }
 
     public function testAListingIsAudited(): void

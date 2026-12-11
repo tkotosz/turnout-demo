@@ -37,8 +37,15 @@ final class StepsTest extends TestCase
 {
     public function testACommandLineMadeACommand(): void
     {
-        self::assertEquals(new NewUser('grace', 'grace@example.com', 'correct horse', 'correct horse', 'yes'), new ToNewUser()(new SignUpInput('grace', 'grace@example.com', 'correct horse', terms: true)));
-        self::assertSame('', new ToNewUser()(new SignUpInput('grace', 'grace@example.com', 'correct horse'))->terms, 'the terms not accepted');
+        self::assertEquals(
+            new NewUser('grace', 'grace@example.com', 'correct horse', 'correct horse', 'yes'),
+            new ToNewUser()(new SignUpInput('grace', 'grace@example.com', 'correct horse', terms: true)),
+        );
+        self::assertSame(
+            '',
+            new ToNewUser()(new SignUpInput('grace', 'grace@example.com', 'correct horse'))->terms,
+            'the terms not accepted',
+        );
         self::assertEquals(new PageOfUsers(1, 100), new ToPageOfUsers()(new NoInput()));
     }
 
@@ -48,8 +55,14 @@ final class StepsTest extends TestCase
         $alan = new User('alan', 'alan@example.org');
 
         self::assertEquals(Outcome::success('Signed up ada <ada@example.com>.'), new SaySignedUp()($ada));
-        self::assertEquals(Outcome::text('ada <ada@example.com>', 'alan <alan@example.org>'), new PrintUsers()(new Listing([$ada, $alan], 1, 1)));
-        self::assertEquals(Outcome::text('ada <ada@example.com>')->with(Tone::Note, 'Page 1 of 2: more users are kept.'), new PrintUsers()(new Listing([$ada], 1, 2)));
+        self::assertEquals(
+            Outcome::text('ada <ada@example.com>', 'alan <alan@example.org>'),
+            new PrintUsers()(new Listing([$ada, $alan], 1, 1)),
+        );
+        self::assertEquals(
+            Outcome::text('ada <ada@example.com>')->with(Tone::Note, 'Page 1 of 2: more users are kept.'),
+            new PrintUsers()(new Listing([$ada], 1, 2)),
+        );
         self::assertEquals(Outcome::success('Imported 2 users: ada, alan.'), new SayImported()([$ada, $alan]));
         self::assertEquals(Outcome::success('Imported 1 user: ada.'), new SayImported()([$ada]));
         self::assertEquals(Outcome::success('Imported 0 users.'), new SayImported()([]));
@@ -57,17 +70,30 @@ final class StepsTest extends TestCase
 
     public function testErrorsAnswered(): void
     {
-        self::assertEquals(Outcome::invalid(['name' => 'at least 2 characters']), new ReportProblems()(new Invalid(['name' => new Problem('at least 2 characters')])));
-        self::assertEquals(Outcome::invalid(['row 2 email' => 'an email address, with an @']), new ReportInvalidRows()(new Invalid([1 => new InvalidField('email', 'an email address, with an @')])));
-        self::assertSame([Outcome::INVALID, ['no file x.json']], [new ReportUnreadable()(new UnreadableFile(['no file x.json']))->code, new ReportUnreadable()(new UnreadableFile(['no file x.json']))->messages[0]->lines]);
-        self::assertEquals(Outcome::failure('ada@example.com is taken.'), new AnswerEmailTaken()(new UserAlreadyExists('ada@example.com')));
+        self::assertEquals(
+            Outcome::invalid(['name' => 'at least 2 characters']),
+            new ReportProblems()(new Invalid(['name' => new Problem('at least 2 characters')])),
+        );
+        self::assertEquals(
+            Outcome::invalid(['row 2 email' => 'an email address, with an @']),
+            new ReportInvalidRows()(new Invalid([1 => new InvalidField('email', 'an email address, with an @')])),
+        );
+        $unreadable = new ReportUnreadable()(new UnreadableFile(['no file x.json']));
+        self::assertSame([Outcome::INVALID, ['no file x.json']], [$unreadable->code, $unreadable->messages[0]->lines]);
+        self::assertEquals(
+            Outcome::failure('ada@example.com is taken.'),
+            new AnswerEmailTaken()(new UserAlreadyExists('ada@example.com')),
+        );
     }
 
     public function testAFileReadIntoAnImport(): void
     {
         $file = self::file('{"rows": [{"name": "grace", "email": "grace@example.com"}, {"name": "linus"}]}');
 
-        self::assertEquals(new Import([new Row('grace', 'grace@example.com'), new Row('linus')]), new ReadFile()(new ImportUsersInput($file)));
+        self::assertEquals(
+            new Import([new Row('grace', 'grace@example.com'), new Row('linus')]),
+            new ReadFile()(new ImportUsersInput($file)),
+        );
     }
 
     public function testAFileAnImportCannotRead(): void

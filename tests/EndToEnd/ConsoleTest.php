@@ -28,7 +28,13 @@ final class ConsoleTest extends TestCase
     {
         $tester = self::console();
 
-        $code = $tester->run(['command' => 'users:sign-up', 'name' => 'grace', 'email' => 'grace@example.com', 'password' => 'correct horse', '--terms' => true]);
+        $code = $tester->run([
+            'command' => 'users:sign-up',
+            'name' => 'grace',
+            'email' => 'grace@example.com',
+            'password' => 'correct horse',
+            '--terms' => true,
+        ]);
 
         self::assertSame(0, $code);
         self::assertStringContainsString('[OK] Signed up grace <grace@example.com>.', $tester->getDisplay());
@@ -38,18 +44,31 @@ final class ConsoleTest extends TestCase
     {
         $tester = self::console();
 
-        $code = $tester->run(['command' => 'users:sign-up', 'name' => 'g', 'email' => 'nope', 'password' => ''], ['capture_stderr_separately' => true]);
+        $code = $tester->run(
+            ['command' => 'users:sign-up', 'name' => 'g', 'email' => 'nope', 'password' => ''],
+            ['capture_stderr_separately' => true],
+        );
 
         self::assertSame(2, $code);
         self::assertSame('', $tester->getDisplay());
-        self::assertMatchesRegularExpression('/\[ERROR\] name: at least 2 characters\s+email: an email address, with an @\s+password: at least 8 characters\s+terms: accepted/', $tester->getErrorOutput());
+        self::assertMatchesRegularExpression(
+            '/\[ERROR\] name: at least 2 characters\s+email: an email address, with an @\s+'
+            . 'password: at least 8 characters\s+terms: accepted/',
+            $tester->getErrorOutput(),
+        );
     }
 
     public function testAnEmailAddressTakenFailsTheCommand(): void
     {
         $tester = self::console();
 
-        $code = $tester->run(['command' => 'users:sign-up', 'name' => 'grace', 'email' => 'ada@example.com', 'password' => 'correct horse', '--terms' => true], ['capture_stderr_separately' => true]);
+        $code = $tester->run([
+            'command' => 'users:sign-up',
+            'name' => 'grace',
+            'email' => 'ada@example.com',
+            'password' => 'correct horse',
+            '--terms' => true,
+        ], ['capture_stderr_separately' => true]);
 
         self::assertSame(1, $code);
         self::assertStringContainsString('[ERROR] ada@example.com is taken.', $tester->getErrorOutput());
@@ -66,7 +85,11 @@ final class ConsoleTest extends TestCase
     public function testUsersImportedFromAFile(): void
     {
         $file = (string) tempnam(sys_get_temp_dir(), 'rows');
-        file_put_contents($file, '{"rows": [{"name": "grace", "email": "grace@example.com"}, {"name": "linus", "email": "linus@example.org"}]}');
+        file_put_contents(
+            $file,
+            '{"rows": [{"name": "grace", "email": "grace@example.com"},'
+            . ' {"name": "linus", "email": "linus@example.org"}]}',
+        );
         $tester = self::console();
 
         $code = $tester->run(['command' => 'users:import', 'file' => $file]);
@@ -81,7 +104,12 @@ final class ConsoleTest extends TestCase
         $tester = self::console();
         $tester->setInputs(['correct horse']);
 
-        $code = $tester->run(['command' => 'users:sign-up', 'name' => 'grace', 'email' => 'grace@example.com', '--terms' => true]);
+        $code = $tester->run([
+            'command' => 'users:sign-up',
+            'name' => 'grace',
+            'email' => 'grace@example.com',
+            '--terms' => true,
+        ]);
 
         self::assertSame(0, $code);
         self::assertStringContainsString('Their password?', $tester->getDisplay());
@@ -93,9 +121,20 @@ final class ConsoleTest extends TestCase
     {
         $tester = self::console();
 
-        $tester->run(['command' => 'users:sign-up', 'name' => 'grace', 'email' => 'ada@example.com', 'password' => 'correct horse', '--terms' => true, '--steps' => true], ['capture_stderr_separately' => true]);
+        $tester->run([
+            'command' => 'users:sign-up',
+            'name' => 'grace',
+            'email' => 'ada@example.com',
+            'password' => 'correct horse',
+            '--terms' => true,
+            '--steps' => true,
+        ], ['capture_stderr_separately' => true]);
 
-        self::assertMatchesRegularExpression('/^  ✗ SaveAccount → UserAlreadyExists  \d+\.\d ms$/m', $tester->getErrorOutput(), 'under the use case');
+        self::assertMatchesRegularExpression(
+            '/^  ✗ SaveAccount → UserAlreadyExists  \d+\.\d ms$/m',
+            $tester->getErrorOutput(),
+            'under the use case',
+        );
         self::assertStringContainsString('✓ AnswerEmailTaken (answers the error)', $tester->getErrorOutput());
     }
 
@@ -104,10 +143,16 @@ final class ConsoleTest extends TestCase
         $tester = self::console();
         $tester->setInputs(['yes']);
 
-        self::assertSame(0, $tester->run(['command' => 'users:delete-matching', 'prefix' => 'a'], ['capture_stderr_separately' => true]));
+        self::assertSame(0, $tester->run(
+            ['command' => 'users:delete-matching', 'prefix' => 'a'],
+            ['capture_stderr_separately' => true],
+        ));
         self::assertStringContainsString('Delete these 2 users?', $tester->getDisplay());
         self::assertStringContainsString('[OK] Deleted 2 users: ada, alan', $tester->getDisplay());
-        self::assertStringContainsString('Deleting users 2/2 [============================] 100%', $tester->getErrorOutput());
+        self::assertStringContainsString(
+            'Deleting users 2/2 [============================] 100%',
+            $tester->getErrorOutput(),
+        );
     }
 
     public function testADeletionNotConfirmedDeletesNothingAndNamesYes(): void
@@ -117,11 +162,20 @@ final class ConsoleTest extends TestCase
         self::assertSame(2, $tester->run(['command' => 'users:delete-matching', 'prefix' => 'a']));
 
         $tester = self::console();
-        self::assertSame(2, $tester->run(['command' => 'users:delete-matching', 'prefix' => 'a'], ['interactive' => false]));
-        self::assertStringContainsString('2 users match, none deleted: answer yes, or pass --yes', $tester->getDisplay());
+        self::assertSame(2, $tester->run(
+            ['command' => 'users:delete-matching', 'prefix' => 'a'],
+            ['interactive' => false],
+        ));
+        self::assertStringContainsString(
+            '2 users match, none deleted: answer yes, or pass --yes',
+            $tester->getDisplay(),
+        );
 
         $tester = self::console();
-        self::assertSame(0, $tester->run(['command' => 'users:delete-matching', 'prefix' => 'a', '--yes' => true], ['interactive' => false]));
+        self::assertSame(0, $tester->run(
+            ['command' => 'users:delete-matching', 'prefix' => 'a', '--yes' => true],
+            ['interactive' => false],
+        ));
         self::assertStringContainsString('[OK] Deleted 2 users', $tester->getDisplay());
     }
 
@@ -130,7 +184,10 @@ final class ConsoleTest extends TestCase
         $tester = self::console();
 
         self::assertSame(1, $tester->run(['command' => 'users:sign-up'], ['interactive' => false]));
-        self::assertStringContainsString('Not enough arguments (missing: "name, email, password")', $tester->getDisplay());
+        self::assertStringContainsString(
+            'Not enough arguments (missing: "name, email, password")',
+            $tester->getDisplay(),
+        );
     }
 
     public function testTheDatabaseIsMadeAndTheSampleUsersAdded(): void
@@ -139,7 +196,11 @@ final class ConsoleTest extends TestCase
         $seed = self::console();
 
         self::assertSame(0, $migrate->run(['command' => 'db:migrate']));
-        self::assertStringContainsString('Nothing to migrate: the database is up to date.', $migrate->getDisplay(), 'the test database is made already');
+        self::assertStringContainsString(
+            'Nothing to migrate: the database is up to date.',
+            $migrate->getDisplay(),
+            'the test database is made already',
+        );
         self::assertSame(0, $seed->run(['command' => 'db:seed']));
         self::assertStringContainsString('Sample users added: ada, alan.', $seed->getDisplay());
     }
@@ -148,7 +209,9 @@ final class ConsoleTest extends TestCase
     {
         $console = new Application();
         $console->setAutoExit(false);
-        $console->addCommands(Kernel::boot(dirname(__DIR__, 2), [Traces::class => null, \PDO::class => TestDatabase::pdo()])->commands());
+        $console->addCommands(
+            Kernel::boot(dirname(__DIR__, 2), [Traces::class => null, \PDO::class => TestDatabase::pdo()])->commands(),
+        );
 
         return new ApplicationTester($console);
     }

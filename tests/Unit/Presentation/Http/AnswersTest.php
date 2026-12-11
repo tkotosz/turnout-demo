@@ -33,10 +33,16 @@ final class AnswersTest extends TestCase
         $ada = new User('ada', 'ada@example.com');
         $grace = new User('grace', 'grace@example.com');
 
-        self::assertSame([201, '{"name":"grace","email":"grace@example.com"}'], self::read(new RespondCreated()($grace)));
+        self::assertSame(
+            [201, '{"name":"grace","email":"grace@example.com"}'],
+            self::read(new RespondCreated()($grace)),
+        );
         self::assertSame([201, '{"imported":2}'], self::read(new RespondImported()([$ada, $grace])));
         self::assertSame([200, '{"name":"ada","email":"ada@example.com"}'], self::read(new RespondWithUser()($ada)));
-        self::assertSame([200, '{"first":"ada","second":"grace","sameDomain":true}'], self::read(new RespondWithComparison()(new Comparison($ada, $grace, true))));
+        self::assertSame(
+            [200, '{"first":"ada","second":"grace","sameDomain":true}'],
+            self::read(new RespondWithComparison()(new Comparison($ada, $grace, true))),
+        );
         self::assertSame([204, ''], self::read(new RespondDeleted()($ada)));
     }
 
@@ -46,24 +52,58 @@ final class AnswersTest extends TestCase
         $json = new RespondWithUsers()(['type' => 'application/json', 'users' => $users]);
         $csv = new RespondWithUsers()(['type' => 'text/csv', 'users' => $users]);
 
-        self::assertSame(['application/json', 'Accept', '', '{"users":[{"name":"ada lovelace","url":"/users/ada%20lovelace"}],"page":1,"pages":1}'], [$json->getHeaderLine('Content-Type'), $json->getHeaderLine('Vary'), $json->getHeaderLine('Link'), (string) $json->getBody()]);
-        self::assertSame(['text/csv; charset=utf-8', "name,url\nada lovelace,/users/ada%20lovelace\n"], [$csv->getHeaderLine('Content-Type'), (string) $csv->getBody()]);
+        self::assertSame([
+            'application/json',
+            'Accept',
+            '',
+            '{"users":[{"name":"ada lovelace","url":"/users/ada%20lovelace"}],"page":1,"pages":1}',
+        ], [
+            $json->getHeaderLine('Content-Type'),
+            $json->getHeaderLine('Vary'),
+            $json->getHeaderLine('Link'),
+            (string) $json->getBody(),
+        ]);
+        self::assertSame(
+            ['text/csv; charset=utf-8', "name,url\nada lovelace,/users/ada%20lovelace\n"],
+            [$csv->getHeaderLine('Content-Type'), (string) $csv->getBody()],
+        );
     }
 
     public function testAPageLinksToTheNextAndThePrevious(): void
     {
         $middle = new Listing([new User('ada', 'ada@example.com')], 2, 3);
 
-        self::assertSame('</users>; rel="prev", </users?page=3>; rel="next"', new RespondWithUsers()(['type' => 'application/json', 'users' => $middle])->getHeaderLine('Link'));
-        self::assertSame('</users?page=2>; rel="prev"', new RespondWithUsers()(['type' => 'text/csv', 'users' => new Listing([], 3, 3)])->getHeaderLine('Link'), 'in CSV too'); 
+        self::assertSame(
+            '</users>; rel="prev", </users?page=3>; rel="next"',
+            new RespondWithUsers()(['type' => 'application/json', 'users' => $middle])->getHeaderLine('Link'),
+        );
+        self::assertSame(
+            '</users?page=2>; rel="prev"',
+            new RespondWithUsers()(['type' => 'text/csv', 'users' => new Listing([], 3, 3)])->getHeaderLine('Link'),
+            'in CSV too',
+        );
     }
 
     public function testTheErrorsTheyGive(): void
     {
-        self::assertSame([422, '{"title":"Invalid sign-up","status":422,"errors":{"name":"at least 2 characters"}}'], self::read(new ReportInvalid()(new Invalid(['name' => new Problem('at least 2 characters')]))));
-        self::assertSame([422, '{"title":"Invalid rows","status":422,"errors":[{"row":3,"field":"email","problem":"an email address, with an @"}]}'], self::read(new ReportInvalidRows()(new Invalid([2 => new InvalidField('email', 'an email address, with an @')]))));
-        self::assertSame([409, '{"title":"Email taken","status":409,"detail":"ada@example.com is taken."}'], self::read(new AnswerConflict()(new UserAlreadyExists('ada@example.com'))));
-        self::assertSame([404, '{"title":"No such user","status":404,"detail":"There is no user named bob."}'], self::read(new AnswerNoSuchUser()(new UserNotFound('bob'))));
+        self::assertSame(
+            [422, '{"title":"Invalid sign-up","status":422,"errors":{"name":"at least 2 characters"}}'],
+            self::read(new ReportInvalid()(new Invalid(['name' => new Problem('at least 2 characters')]))),
+        );
+        $invalidRow = new Invalid([2 => new InvalidField('email', 'an email address, with an @')]);
+        self::assertSame([
+            422,
+            '{"title":"Invalid rows","status":422,'
+            . '"errors":[{"row":3,"field":"email","problem":"an email address, with an @"}]}',
+        ], self::read(new ReportInvalidRows()($invalidRow)));
+        self::assertSame(
+            [409, '{"title":"Email taken","status":409,"detail":"ada@example.com is taken."}'],
+            self::read(new AnswerConflict()(new UserAlreadyExists('ada@example.com'))),
+        );
+        self::assertSame(
+            [404, '{"title":"No such user","status":404,"detail":"There is no user named bob."}'],
+            self::read(new AnswerNoSuchUser()(new UserNotFound('bob'))),
+        );
     }
 
     /** @return array{int, string} */

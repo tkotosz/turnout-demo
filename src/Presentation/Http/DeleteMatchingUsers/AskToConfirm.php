@@ -20,6 +20,15 @@ final readonly class AskToConfirm
 
     public function __invoke(DeletionNotConfirmed $e): ResponseInterface
     {
-        return $this->respond->problem(428, 'Confirm the deletion', sprintf('%s: send the request again with "confirm" set to %s.', count($e->names) === 1 ? '1 user matches' : count($e->names) . ' users match', count($e->names) === 1 ? 'its name' : 'their names'), extensions: ['confirm' => $e->names]);
+        return $this->respond->problem(
+            428,
+            'Confirm the deletion',
+            sprintf(
+                '%s: send the request again with "confirm" set to %s.',
+                count($e->names) === 1 ? '1 user matches' : count($e->names) . ' users match',
+                count($e->names) === 1 ? 'its name' : 'their names',
+            ),
+            extensions: ['confirm' => $e->names],
+        );
     }
 }

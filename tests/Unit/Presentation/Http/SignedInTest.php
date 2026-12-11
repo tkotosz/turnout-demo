@@ -35,7 +35,9 @@ final class SignedInTest extends TestCase
 
     public function testByAToken(): void
     {
-        $matched = Requests::matched(Requests::to('POST', '/users/import')->withHeader('Authorization', 'Bearer t-alan'));
+        $matched = Requests::matched(
+            Requests::to('POST', '/users/import')->withHeader('Authorization', 'Bearer t-alan'),
+        );
 
         $signedIn = ($this->signedIn)($matched);
 
@@ -47,7 +49,9 @@ final class SignedInTest extends TestCase
     {
         $session = $this->sessions->start('ada');
 
-        $signedIn = ($this->signedIn)(Requests::matched(Requests::to('DELETE', '/session')->withHeader('Cookie', "session=$session->id")));
+        $signedIn = ($this->signedIn)(
+            Requests::matched(Requests::to('DELETE', '/session')->withHeader('Cookie', "session=$session->id")),
+        );
 
         self::assertInstanceOf(Authenticated::class, $signedIn);
         self::assertSame('ada', $signedIn->user->name);
@@ -56,13 +60,25 @@ final class SignedInTest extends TestCase
     public function testOtherwiseWhyNot(): void
     {
         $reasons = [];
-        foreach (['Authorization' => 'Bearer t-nope', 'Cookie' => 'session=ended', 'X-None' => 'x'] as $header => $value) {
-            $refused = ($this->signedIn)(Requests::matched(Requests::to('DELETE', '/session')->withHeader($header, $value)));
+        $headers = ['Authorization' => 'Bearer t-nope', 'Cookie' => 'session=ended', 'X-None' => 'x'];
+        foreach ($headers as $header => $value) {
+            $refused = ($this->signedIn)(
+                Requests::matched(Requests::to('DELETE', '/session')->withHeader($header, $value)),
+            );
             self::assertInstanceOf(Unauthenticated::class, $refused);
             $reasons[] = $refused->reason;
         }
 
-        self::assertSame(['The token is not valid.', 'The session has ended: sign in again.', 'Sign in, or send a bearer token.'], $reasons);
-        self::assertInstanceOf(Unauthenticated::class, ($this->signedIn)(Requests::matched(Requests::to('POST', '/x')->withHeader('Authorization', 'Bearer t-gone'))), "a token of a user who is gone");
+        self::assertSame(
+            ['The token is not valid.', 'The session has ended: sign in again.', 'Sign in, or send a bearer token.'],
+            $reasons,
+        );
+        self::assertInstanceOf(
+            Unauthenticated::class,
+            ($this->signedIn)(
+                Requests::matched(Requests::to('POST', '/x')->withHeader('Authorization', 'Bearer t-gone')),
+            ),
+            "a token of a user who is gone",
+        );
     }
 }
