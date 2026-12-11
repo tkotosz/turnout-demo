@@ -198,9 +198,9 @@ curl -b jar -X DELETE http://127.0.0.1:8000/users/alan      # 403: ada's own acc
 curl -H 'Authorization: Bearer demo-token-alan' -H 'Content-Type: application/json' \
      -d '{"rows": [{"name": "grace", "email": "grace@example.com"}]}' http://127.0.0.1:8000/users/import
 curl -H 'Authorization: Bearer demo-token-alan' -H 'Content-Type: application/json' \
-     -d '{"prefix": "a"}' http://127.0.0.1:8000/users/delete-matching       # 428: users ["ada", "alan"], confirm "de473175…"
+     -d '{"prefix": "a"}' http://127.0.0.1:8000/users/delete-matching       # 428: users ["ada", "alan"], confirm "9834f0af…"
 curl -H 'Authorization: Bearer demo-token-alan' -H 'Content-Type: application/json' \
-     -d '{"prefix": "a", "confirm": "de473175ce1400d607e5916e3942ba25c296aba41d3650d97a59d8327cdbe30b"}' \
+     -d '{"prefix": "a", "confirm": "9834f0af05e51b9ec6696635ac31e4f0f2afaf8b92b454d94a0553ad4818083a"}' \
      http://127.0.0.1:8000/users/delete-matching                            # 200: deleted
 ```
 
