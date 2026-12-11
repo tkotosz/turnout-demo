@@ -141,43 +141,38 @@ Every step is a small class taking one value and giving the next, or a domain er
 needing a store takes it in its own constructor, and the container makes it, so no pipeline
 passes anything along.
 
-## Acceptance tests
-
-What the API does for the people using it is written as scenarios, in `features/` (Gherkin):
-`accounts.feature` is signing up, signing in and out, and deleting one's account. They are in
-the people's terms, never HTTP's or the console's, so the same scenario runs in more than one
-suite (`behat.php`), each its own context in `tests/Acceptance/`:
-
-| Suite | Runs each scenario through | Adapters |
-|---|---|---|
-| `application` | the use cases, given commands | in memory |
-| `http` | the kernel, request by request, as a browser on the site | SQLite in memory, sessions in memory |
-| `cli` | the console commands, for the scenarios tagged `@cli` | SQLite in memory |
-
-A scenario only one way in can show (signing out) is tagged `@http-only`. Each context defines
-every step it runs, on its own. Run them with `vendor/bin/behat` (one suite: `--suite=http`).
-
 ## Tests
 
-Four levels; all but the last with the in-memory adapters standing in for the database's:
-- `tests/Unit/`: each component on its own, the application's and the presentation's, made with
-  `new` and called: no pipeline, no kernel.
-- `tests/Application/`: each use case's pipeline resolved with a small container of stubs
-  (`Stubs`) and run on commands: what it gives, and its domain errors. No request, no response.
-  What the features cover (signing up, signing in, deleting an account) is left to them.
-- `tests/Presentation/Http/`: each endpoint resolved with stubs and run on requests: how it reads them and
-  answers, and what it leaves to the Api. `tests/Presentation/Cli/`: each console command
-  resolved with stubs and run on input objects: the `Outcome` it ends with.
-- `tests/EndToEnd/`: the project booted as its front controller boots it, on requests; the front
-  controller on PHP's web server, a session lasting from one request to the next; the console
-  commands on command lines (Symfony's `ApplicationTester`); `write.php`'s documents. These run on
-  SQLite in memory (`TestDatabase`): its tables made and the sample users added once, each test
-  in a transaction rolled back after it. The web server's test makes a database file of its own.
-- `tests/Unit/Infrastructure/`: the adapters, the in-memory ones and the database's (on SQLite
-  in memory, made by the migrations).
+Five kinds, each proving one thing (as the app skeleton has them, and Turnout's docs, "Testing an
+application", explain):
 
-Requests are built and responses read with the framework's `Turnout\Testing\Requests` and
-`Responses`.
+| Kind | Proves | Where | Run with |
+|---|---|---|---|
+| Application | the use cases do what the people using the API want | `features/`, `tests/Application/` | `vendor/bin/behat` |
+| Unit | a component does its job, every edge of it | `tests/Unit/` | `vendor/bin/phpunit` |
+| Port | a way in turns its input into a use case's command, and results and errors into answers | `tests/Ports/Http/`, `tests/Ports/Cli/` | `vendor/bin/phpunit` |
+| Contract | the in-memory adapters behave as the SQLite ones | `tests/Contract/` | `vendor/bin/phpunit` |
+| End to end | the booted project, its real container, configuration and database, holds together | `tests/EndToEnd/` | `vendor/bin/phpunit` |
+
+- **The features** (`accounts.feature`, `users.feature`, `bulk.feature`) say what the API does
+  in the people's words, each opening with its rules. Behat runs them in one suite through the
+  use cases, on the application's own container with the in-memory adapters
+  (`tests/TestContainer.php`, made anew for each scenario); the context runs a use case named by
+  class (`$this->pipelines->run(SignUp::class, $newUser)`) and takes the adapters it sets up as
+  step parameters.
+- **The port tests** run each endpoint on requests, the application over HTTP as a whole (`Api`:
+  every request it takes, the cross-site check, a path no route takes, a store that is down),
+  and each console command on input objects, all on the same container with the sample users
+  (`Stubs`). Requests are built and responses read with the framework's
+  `Turnout\Testing\Requests` and `Responses`.
+- **The contract tests** give the same cases to the in-memory and the SQLite `Users` and
+  `Passwords`: the application and port tests run on the in-memory ones, so they must behave
+  alike (they found the in-memory users listed in another order).
+- **End to end**, a few on purpose: a request through the booted project and its database, a
+  304 from the kernel's edge, the console commands where a terminal is needed (a password asked
+  for, a deletion confirmed), the database commands, the front controller on PHP's web server (a
+  session lasting from one request to the next), and `write.php`'s documents. On SQLite in memory
+  (`TestDatabase`), each test in a transaction rolled back after it.
 
 `tests/Architecture/Layers.php` keeps the layers apart: the domain, the application and the adapters
 may use only what is listed for them (dependencies point inward; any other package, or a PHP class

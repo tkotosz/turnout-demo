@@ -27,16 +27,19 @@ See `README.md` for what it is and how to run and test it.
   result or domain errors; its endpoint reads the request into the command (`MapRequest`), runs it
   (`->pipe(UseCase::class)`) and answers; its console command does the same from its input object,
   ending with an `Outcome`. An endpoint with no application logic (signing out) has no use case.
-- What the API does for people is described first as scenarios in `features/` (Gherkin, run by
-  Behat; `behat.php`): in the people's terms, never HTTP's or the console's, so each runs in the
-  `application`, `http` and (tagged `@cli`) `cli` suites. Each context in `tests/Acceptance/`
-  defines every step it runs itself, with no shared base class; checks with `webmozart/assert`
-  (PHPUnit's assertions fail outside its runner). A case a feature covers is not tested again in
-  `tests/Application/`.
-- Test at four levels: each component on its own (`tests/Unit/`), each use case on commands with
-  stubs (`tests/Application/`), each endpoint on requests and each console command on input
-  objects with stubs (`tests/Presentation/Http/`, `tests/Presentation/Cli/`), and end to end
-  through the kernel (`tests/EndToEnd/`).
+- Tests, five kinds (README "Tests"; Turnout's docs, "Testing an application"):
+  - what the API does for people is a scenario in `features/` first (Behat, one `application`
+    suite: the use cases on the application's container with the in-memory adapters,
+    `tests/TestContainer.php`), in the people's terms; the context in `tests/Application/`
+    defines every step it uses, runs use cases with `Pipelines` (`run(SignUp::class, ...)`), takes
+    services as typed step parameters, checks with `webmozart/assert`. A rule a feature covers is
+    not tested again elsewhere; the edges of the component behind it are its unit test's;
+  - each component on its own (`tests/Unit/`);
+  - each endpoint, `Api` as a whole, and each console command (`tests/Ports/Http/`,
+    `tests/Ports/Cli/`): the translation only, on `Stubs` (the sample users);
+  - the in-memory `Users` and `Passwords` against the SQLite ones (`tests/Contract/`): the same
+    cases;
+  - end to end through the booted project (`tests/EndToEnd/`): a few, for what needs it.
 - A field holding a secret is named so the trace recorder masks it (`password`,
   `confirmPassword`, `token`, …: see the library's tracing docs).
 - The viewer's end-to-end run is started on the documents `php write.php <folder>` writes (the
