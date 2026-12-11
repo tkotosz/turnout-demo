@@ -7,17 +7,15 @@ namespace Turnout\Demo\Tests\Ports\Http;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ServerRequestInterface;
-use Turnout\Demo\Domain\User;
 use Turnout\Demo\Domain\Users;
 use Turnout\Demo\Infrastructure\InMemoryUsers;
 use Turnout\Demo\Tests\TestContainer;
 use Turnout\Testing\Requests;
-use Turnout\Testing\Responses;
 
 /**
  * The application over HTTP as a whole, what no endpoint answers on its own: a request from
- * another site, a path or a method no route takes, an exception in any step, and a question a use
- * case asks answered from the request. Each endpoint's own answers are its port test's.
+ * another site, a path or a method no route takes, an exception in any step. Each endpoint's own
+ * answers are its port test's.
  */
 final class ApiTest extends TestCase
 {
@@ -64,23 +62,5 @@ final class ApiTest extends TestCase
             [500, '{"title":"Something broke","status":500}'],
             [$response->getStatusCode(), (string) $response->getBody()],
         );
-    }
-
-    public function testADeletionIsConfirmedBySendingBackExactlyTheNamesItWasAbout(): void
-    {
-        $kernel = TestContainer::kernel([Users::class => new InMemoryUsers([
-            new User('ada', 'ada@example.com'),
-            new User('alan', 'alan@example.org'),
-        ])]);
-        $deleting = static fn (array $body): ServerRequestInterface => Requests::json('/users/delete-matching', $body)
-            ->withHeader('Authorization', 'Bearer demo-token-alan');
-
-        $asked = $kernel->handle($deleting(['prefix' => 'a']));
-        $other = $kernel->handle($deleting(['prefix' => 'a', 'confirm' => ['ada']]));
-        $confirmed = $kernel->handle($deleting(['prefix' => 'a', 'confirm' => ['ada', 'alan']]));
-
-        self::assertSame(['ada', 'alan'], Responses::problem($asked)['confirm'] ?? null);
-        self::assertSame(428, $other->getStatusCode(), 'not the users that match');
-        self::assertSame('{"deleted":["ada","alan"]}', (string) $confirmed->getBody());
     }
 }

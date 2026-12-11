@@ -128,8 +128,10 @@ Pipeline::for(SignUpInput::class, 'Sign up command')   // users:sign-up <name> <
 
 `DeleteMatchingUsers` asks its question as a value (`yield from Ask::for(new ConfirmDeletion($names))`)
 and knows nothing of who answers. Over HTTP the answer comes with the request: the first
-`POST /users/delete-matching` gets 428 with the users that match, the same request sending their
-names back (`"confirm": [...]`) deletes them (`Api::answers()` reads it).
+`POST /users/delete-matching` gets 428 with the users that match and a token for them; the same
+request sending the token back (`"confirm": "…"`) deletes them. The endpoint reads `confirm` with
+the rest of its input and runs the use case in `Pipeline::answering(ConfirmFromRequest::class, …)`,
+which answers the question from it: yes only for the token of exactly the users found.
 
 The one typing a command runs the application: no one signs in, and something broken is told
 with what broke.
@@ -170,8 +172,8 @@ application", explain):
   reached by what the stand-in gives. No sample users and no rules run again; an endpoint behind
   `Authenticate` gets ada and her token (`AdaToken`). The application as a whole (`ApiTest`,
   through the kernel) has what no endpoint answers alone: the cross-site check, a path or a method
-  no route takes, a store that is down, and a deletion confirmed by the request. Requests are built
-  and responses read with the framework's `Turnout\Testing\Requests` and `Responses`.
+  no route takes, and a store that is down. Requests are built and responses read with the
+  framework's `Turnout\Testing\Requests` and `Responses`.
 - **The contract tests** give the same cases to the in-memory and the SQLite `Users` and
   `Passwords`: the application and port tests run on the in-memory ones, so they must behave
   alike (they found the in-memory users listed in another order).
@@ -199,9 +201,10 @@ curl -b jar -X DELETE http://127.0.0.1:8000/users/alan      # 403: ada's own acc
 curl -H 'Authorization: Bearer demo-token-alan' -H 'Content-Type: application/json' \
      -d '{"rows": [{"name": "grace", "email": "grace@example.com"}]}' http://127.0.0.1:8000/users/import
 curl -H 'Authorization: Bearer demo-token-alan' -H 'Content-Type: application/json' \
-     -d '{"prefix": "a"}' http://127.0.0.1:8000/users/delete-matching       # 428: confirm ["ada", "alan"]
+     -d '{"prefix": "a"}' http://127.0.0.1:8000/users/delete-matching       # 428: users ["ada", "alan"], confirm "9834f0af…"
 curl -H 'Authorization: Bearer demo-token-alan' -H 'Content-Type: application/json' \
-     -d '{"prefix": "a", "confirm": ["ada", "alan"]}' http://127.0.0.1:8000/users/delete-matching   # 200: deleted
+     -d '{"prefix": "a", "confirm": "9834f0af05e51b9ec6696635ac31e4f0f2afaf8b92b454d94a0553ad4818083a"}' \
+     http://127.0.0.1:8000/users/delete-matching                            # 200: deleted
 ```
 
 The users and passwords are kept in the database: `db:seed` adds ada (password

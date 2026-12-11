@@ -16,6 +16,7 @@ use Turnout\Demo\Infrastructure\Sqlite\Migrations;
 use Turnout\Demo\Infrastructure\Sqlite\SqlitePasswords;
 use Turnout\Demo\Infrastructure\Sqlite\SqliteUsers;
 use Turnout\Demo\Presentation\Cli\Database\AddSampleUsers;
+use Turnout\Demo\Presentation\Http\DeleteMatchingUsers\ConfirmationToken;
 use Nyholm\Psr7\Factory\Psr17Factory;
 use Psr\Http\Message\ServerRequestInterface;
 use Symfony\Component\Console\Application;
@@ -81,9 +82,11 @@ $requests = [
     ])->withHeader('Authorization', $token),
     $json('/users/import', ['rows' => 'linus'])->withHeader('Authorization', $token),
     $json('/users/import', ['rows' => []]),
-    // a deletion asked about (428, the users that match), then confirmed by sending them back (200)
+    // a deletion asked about (428, the users that match and their token), then confirmed by
+    // sending the token back (200)
     $json('/users/delete-matching', ['prefix' => 'gr'])->withHeader('Authorization', $token),
-    $json('/users/delete-matching', ['prefix' => 'gr', 'confirm' => ['grace']])->withHeader('Authorization', $token),
+    $json('/users/delete-matching', ['prefix' => 'gr', 'confirm' => ConfirmationToken::of(['grace'])])
+        ->withHeader('Authorization', $token),
     $factory->createServerRequest('GET', '/users'),
     $factory->createServerRequest('GET', '/users')->withHeader('Accept', 'text/csv'),
     $factory->createServerRequest('GET', '/users/bob'),

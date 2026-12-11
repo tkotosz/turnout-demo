@@ -7,9 +7,7 @@ namespace Turnout\Demo\Presentation\Http;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Turnout\Application;
-use Turnout\Demo\Application\DeleteMatchingUsers\Data\ConfirmDeletion;
 use Turnout\Demo\Presentation\Http\CompareUsers\CompareUsersEndpoint;
-use Turnout\Demo\Presentation\Http\DeleteMatchingUsers\Confirmation;
 use Turnout\Demo\Presentation\Http\DeleteMatchingUsers\DeleteMatchingUsersEndpoint;
 use Turnout\Demo\Presentation\Http\DeleteUser\DeleteUserEndpoint;
 use Turnout\Demo\Presentation\Http\GetUser\GetUserEndpoint;
@@ -18,12 +16,10 @@ use Turnout\Demo\Presentation\Http\ListUsers\ListUsersEndpoint;
 use Turnout\Demo\Presentation\Http\SignIn\SignInEndpoint;
 use Turnout\Demo\Presentation\Http\SignOut\SignOutEndpoint;
 use Turnout\Demo\Presentation\Http\SignUp\SignUpEndpoint;
-use Turnout\Http\AnswersQuestions;
 use Turnout\Http\Auth\Forbidden;
 use Turnout\Http\Auth\SameOrigin;
 use Turnout\Http\NoSuchRoute;
 use Turnout\Http\ServerError;
-use Turnout\Pipeline\Answer;
 use Turnout\Pipeline\Pipeline;
 
 /**
@@ -32,25 +28,8 @@ use Turnout\Pipeline\Pipeline;
  * each makes its pipeline, which runs a use case and answers every error its steps give), then
  * what is left: a request no route takes (404), and an exception (500).
  */
-final readonly class Api implements Application, AnswersQuestions
+final readonly class Api implements Application
 {
-    /**
-     * The questions the use cases ask, answered from the request: a deletion is confirmed when the
-     * request sends back exactly the names it is about (see DeleteMatchingUsersEndpoint).
-     */
-    public function answers(ServerRequestInterface $request): array
-    {
-        $confirmed = Confirmation::in($request);
-
-        return [
-            Answer::to(
-                ConfirmDeletion::class,
-                static fn (ConfirmDeletion $question): ?bool
-                    => $confirmed === null ? null : $confirmed === $question->names,
-            ),
-        ];
-    }
-
     /** @return Pipeline<ServerRequestInterface, ResponseInterface, never> */
     public function pipeline(): Pipeline
     {
