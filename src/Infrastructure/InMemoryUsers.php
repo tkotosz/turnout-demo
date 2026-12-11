@@ -39,8 +39,10 @@ final class InMemoryUsers implements Users
     public function all(): array
     {
         $this->check();
+        $byName = $this->byName;
+        ksort($byName, SORT_STRING);
 
-        return array_values($this->byName);
+        return array_values($byName);
     }
 
     public function page(int $offset, int $limit): array

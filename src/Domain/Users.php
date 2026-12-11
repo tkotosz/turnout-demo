@@ -15,6 +15,8 @@ interface Users
     public function add(User $user): User|UserAlreadyExists;
 
     /**
+     * Every user kept, by name.
+     *
      * @return list<User>
      * @throws \RuntimeException the store is down
      */

@@ -6,14 +6,16 @@ namespace Turnout\Demo\Tests\Unit\Infrastructure;
 
 use PHPUnit\Framework\TestCase;
 use Turnout\Demo\Domain\User;
-use Turnout\Demo\Domain\UserAlreadyExists;
-use Turnout\Demo\Domain\UserNotFound;
 use Turnout\Demo\Infrastructure\Sqlite\Database;
 use Turnout\Demo\Infrastructure\Sqlite\Migrations;
 use Turnout\Demo\Infrastructure\Sqlite\SqlitePasswords;
 use Turnout\Demo\Infrastructure\Sqlite\SqliteUsers;
 
-/** The SQLite adapters on a database in memory, made by the migrations: the same as the in-memory ones. */
+/**
+ * What only the SQLite adapters have, on a database in memory made by the migrations: the
+ * migrations, the hashes kept, a user's password removed with them. What they share with the
+ * in-memory adapters is the contract tests' (tests/Contract/).
+ */
 final class SqliteTest extends TestCase
 {
     private \PDO $pdo;
@@ -33,47 +35,11 @@ final class SqliteTest extends TestCase
         );
     }
 
-    public function testUsersAreKeptFoundPagedAndRemoved(): void
-    {
-        $users = new SqliteUsers($this->pdo);
-        $ada = new User('ada', 'ada@example.com');
-
-        self::assertSame($ada, $users->add($ada));
-        $users->add(new User('grace', 'grace@example.com'));
-        $users->add(new User('alan', 'alan@example.org'));
-        self::assertEquals(
-            new UserAlreadyExists('ada@example.com'),
-            $users->add(new User('ada2', 'ada@example.com')),
-            'an email address taken',
-        );
-        self::assertEquals(
-            new User('ada', 'ada@other.com'),
-            $users->add(new User('ada', 'ada@other.com')),
-            'the same name: replaced',
-        );
-
-        self::assertEquals(new User('ada', 'ada@other.com'), $users->find('ada'));
-        self::assertEquals(new UserNotFound('bob'), $users->find('bob'));
-        self::assertSame(3, $users->count());
-        self::assertSame(
-            ['ada', 'alan'],
-            array_map(static fn (User $u): string => $u->name, $users->page(0, 2)),
-            'by name',
-        );
-        self::assertSame(['grace'], array_map(static fn (User $u): string => $u->name, $users->page(2, 2)));
-        $users->remove('alan');
-        self::assertSame(['ada', 'grace'], array_map(static fn (User $u): string => $u->name, $users->all()));
-    }
-
-    public function testPasswordsAreKeptAsHashesAndChecked(): void
+    public function testPasswordsAreKeptAsHashes(): void
     {
         new SqliteUsers($this->pdo)->add(new User('ada', 'ada@example.com'));
-        $passwords = new SqlitePasswords($this->pdo);
-        $passwords->keep('ada', 'analytical engine');
+        new SqlitePasswords($this->pdo)->keep('ada', 'analytical engine');
 
-        self::assertTrue($passwords->matches('ada', 'analytical engine'));
-        self::assertFalse($passwords->matches('ada', 'nope'));
-        self::assertFalse($passwords->matches('bob', 'analytical engine'));
         $hash = $this->pdo->prepare('SELECT hash FROM passwords WHERE user = ?');
         $hash->execute(['ada']);
         self::assertStringStartsWith('$2y$', (string) $hash->fetchColumn(), 'a hash, not the password');
