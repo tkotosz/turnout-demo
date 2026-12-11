@@ -162,8 +162,11 @@ Four levels; all but the last with the in-memory adapters standing in for the da
 Requests are built and responses read with the framework's `Turnout\Testing\Requests` and
 `Responses`.
 
-`tests/Unit/LayersTest` keeps the layers apart: the domain and the application use no HTTP and no
-console, and neither way in uses the other.
+`tests/Architecture/Layers.php` keeps the layers apart: dependencies point inward (the domain uses
+no other layer, the application no adapter, the adapters no way in), the domain and the application
+use no HTTP and no console, and neither way in uses the other. These are architecture rules
+([phpat](https://github.com/carlosas/phpat)), checked by PHPStan: every dependency it sees
+counts, whether imported, written out in full or named in PHPDoc.
 
 ## On the web
 
@@ -228,7 +231,7 @@ composer install
 vendor/bin/turnout db:migrate              # the database's tables, in var/demo.sqlite (DATABASE_PATH)
 vendor/bin/turnout db:seed                 # the sample users: ada and alan
 vendor/bin/phpunit                         # components, use cases, endpoints and commands, end to end (on a real server too)
-vendor/bin/phpstan analyse                 # level max, with Turnout's PHPStan extension
+vendor/bin/phpstan analyse                 # level max, with Turnout's PHPStan extension and the layers
 vendor/bin/phpcs                           # code style: PSR-12 (vendor/bin/phpcbf fixes what it can)
 
 php write.php                              # a few requests' runs, kept in var/traces, for the viewer (on a database in memory)

@@ -2,6 +2,7 @@ includes:
     - vendor/tkotosz/phpstan-utility-types/extension.neon
     - vendor/tkotosz/phpstan-no-throw/extension.neon
     - vendor/tkotosz/turnout-phpstan/extension.neon
+    - vendor/phpat/phpat/extension.neon
 
 parameters:
     level: max
@@ -11,3 +12,10 @@ parameters:
         - write.php
         - public
         - config
+
+# Architecture rules (phpat): the layers keep to themselves
+services:
+    -
+        class: Turnout\Demo\Tests\Architecture\Layers
+        tags:
+            - phpat.test
