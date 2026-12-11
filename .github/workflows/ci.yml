@@ -76,5 +76,48 @@ jobs:
       - name: Run PHPStan (level max)
         run: vendor/bin/phpstan analyse --no-progress
 
-      - name: Check the code style (PSR-12)
-        run: vendor/bin/phpcs --no-colors
+  style:
+    name: Code style
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # as the tests: the demo beside the packages it takes
+    defaults:
+      run:
+        working-directory: demo
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: demo
+
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/turnout-pipeline
+          path: pipeline
+
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/turnout
+          path: turnout
+
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/turnout-schemas
+          path: schemas
+
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/turnout-phpstan
+          path: phpstan-extension
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+          tools: composer:v2
+
+      - name: Install dependencies
+        run: composer update --no-interaction --no-progress
+
+      # PSR-12 (phpcs.xml.dist); vendor/bin/phpcbf fixes what it reports
+      - name: Run PHP_CodeSniffer
+        run: vendor/bin/phpcs
