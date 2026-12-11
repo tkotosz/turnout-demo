@@ -232,7 +232,7 @@ composer install
 vendor/bin/turnout db:migrate              # the database's tables, in var/demo.sqlite (DATABASE_PATH)
 vendor/bin/turnout db:seed                 # the sample users: ada and alan
 vendor/bin/phpunit                         # components, use cases, endpoints and commands, end to end (on a real server too)
-vendor/bin/phpstan analyse                 # level max, with Turnout's PHPStan extension and the layers
+vendor/bin/phpstan analyse                 # level max, strict rules, Turnout's PHPStan extension, the layers
 vendor/bin/phpcs                           # code style: PSR-12 (vendor/bin/phpcbf fixes what it can)
 
 php write.php                              # a few requests' runs, kept in var/traces, for the viewer (on a database in memory)

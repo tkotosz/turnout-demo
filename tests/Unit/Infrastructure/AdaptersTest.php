@@ -50,7 +50,7 @@ final class AdaptersTest extends TestCase
         $log->write('one');
         self::assertSame(['one'], $log->lines);
 
-        $this->expectExceptionMessage('the log is unavailable');
+        $this->expectExceptionMessageIsOrContains('the log is unavailable');
         new InMemoryLog(working: false)->write('two');
     }
 }

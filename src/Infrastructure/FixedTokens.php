@@ -9,7 +9,10 @@ use Turnout\Demo\Domain\Tokens;
 /** Tokens given in the configuration, each compared in constant time. */
 final readonly class FixedTokens implements Tokens
 {
-    /** @param array<string, string> $users the user's name, by token */
+    /**
+     * @param array<array-key, string> $users the user's name, by token (a numeric token, like
+     *                                        "12345", becomes an int key in a PHP array)
+     */
     public function __construct(private array $users)
     {
     }
