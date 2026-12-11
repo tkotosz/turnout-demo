@@ -90,7 +90,7 @@ final class ComponentsTest extends TestCase
 
     public function testAStoreThatIsDownThrows(): void
     {
-        $this->expectExceptionMessage('the user store is down');
+        $this->expectExceptionMessageIsOrContains('the user store is down');
 
         new SaveAccount(new InMemoryUsers(up: false), new InMemoryPasswords())(
             new Account(new User('grace', 'grace@example.com'), 'x'),

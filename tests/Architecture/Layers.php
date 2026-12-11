@@ -31,7 +31,8 @@ final class Layers
     {
         return PHPat::rule()
             ->classes(Selector::inNamespace('Turnout\Demo\Domain'))
-            ->canOnlyDependOn()
+            ->canOnly()
+            ->dependOn()
             ->classes(
                 Selector::inNamespace('Turnout\Demo\Domain'),
                 Selector::classname(RuntimeException::class),
@@ -44,7 +45,8 @@ final class Layers
     {
         return PHPat::rule()
             ->classes(Selector::inNamespace('Turnout\Demo\Application'))
-            ->canOnlyDependOn()
+            ->canOnly()
+            ->dependOn()
             ->classes(
                 Selector::inNamespace('Turnout\Demo\Domain'),
                 Selector::inNamespace('Turnout\Demo\Application'),
@@ -60,7 +62,8 @@ final class Layers
     {
         return PHPat::rule()
             ->classes(Selector::inNamespace('Turnout\Demo\Infrastructure'))
-            ->canOnlyDependOn()
+            ->canOnly()
+            ->dependOn()
             ->classes(
                 Selector::inNamespace('Turnout\Demo\Domain'),
                 Selector::inNamespace('Turnout\Demo\Infrastructure'),

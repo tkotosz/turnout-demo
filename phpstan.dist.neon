@@ -1,4 +1,9 @@
 includes:
+    # PHPStan's own: deprecated calls, PHPUnit's assertions, the strict rules (`?:` allowed below)
+    - vendor/phpstan/phpstan-deprecation-rules/rules.neon
+    - vendor/phpstan/phpstan-phpunit/extension.neon
+    - vendor/phpstan/phpstan-phpunit/rules.neon
+    - vendor/phpstan/phpstan-strict-rules/rules.neon
     - vendor/tkotosz/phpstan-utility-types/extension.neon
     - vendor/tkotosz/phpstan-no-throw/extension.neon
     - vendor/tkotosz/turnout-phpstan/extension.neon
@@ -12,6 +17,8 @@ parameters:
         - write.php
         - public
         - config
+    strictRules:
+        disallowedShortTernary: false
 
 # Architecture rules (phpat): the layers keep to themselves
 services:
