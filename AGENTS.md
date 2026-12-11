@@ -19,11 +19,11 @@ See `README.md` for what it is and how to run and test it.
   command, its input class and the command's own steps).
 - `Domain/` and `Application/` never use a way in: no PSR-7 message, nothing from `Turnout\Http`,
   `Turnout\Console` or Symfony Console; and `Presentation/Http` and `Presentation/Cli` never use
-  each other (`tests/Unit/LayersTest`). A use case takes a command and gives a domain result or
-  domain errors; its endpoint reads the request into the command (`MapRequest`), runs it
-  (`->pipe(UseCase::class)`) and answers; its console command does the same from its input
-  object, ending with an `Outcome`. An endpoint with no application logic (signing out) has no
-  use case.
+  each other (`tests/Architecture/Layers.php`: phpat rules, checked by PHPStan). A use case takes
+  a command and gives a domain result or domain errors; its endpoint reads the request into the
+  command (`MapRequest`), runs it (`->pipe(UseCase::class)`) and answers; its console command does
+  the same from its input object, ending with an `Outcome`. An endpoint with no application logic
+  (signing out) has no use case.
 - Test at four levels: each component on its own (`tests/Unit/`), each use case on commands with
   stubs (`tests/Application/`), each endpoint on requests and each console command on input
   objects with stubs (`tests/Presentation/Http/`, `tests/Presentation/Cli/`), and end to end

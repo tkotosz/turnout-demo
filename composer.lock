@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "54d5434c8b1f4f03b93c3e6595aa3ed4",
+    "content-hash": "c0e6c385057e81cf2ec4876c7c3abeeb",
     "packages": [
         {
             "name": "cuyz/valinor",
@@ -1554,6 +1554,7 @@
                 "opis/json-schema": "^2.6",
                 "phpstan/phpstan": "^2.4",
                 "phpunit/phpunit": "^13.5",
+                "squizlabs/php_codesniffer": "^4.0",
                 "tkotosz/turnout-phpstan": "dev-main",
                 "tkotosz/turnout-schemas": "dev-main"
             },
@@ -1599,6 +1600,7 @@
                 "opis/json-schema": "^2.6",
                 "phpstan/phpstan": "^2.4",
                 "phpunit/phpunit": "^13.5",
+                "squizlabs/php_codesniffer": "^4.0",
                 "tkotosz/turnout-phpstan": "dev-main",
                 "tkotosz/turnout-schemas": "dev-main"
             },
@@ -2106,6 +2108,64 @@
             },
             "time": "2022-02-21T01:04:05+00:00",
             "published-time": "2022-02-21T01:04:30+00:00"
+        },
+        {
+            "name": "phpat/phpat",
+            "version": "0.12.5",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/carlosas/phpat.git",
+                "reference": "408d16fdd893e1efc4a3c4a851f407204c69781a"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/carlosas/phpat/zipball/408d16fdd893e1efc4a3c4a851f407204c69781a",
+                "reference": "408d16fdd893e1efc4a3c4a851f407204c69781a",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^8.1",
+                "phpstan/phpstan": "^2.1"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.87",
+                "kubawerlos/php-cs-fixer-custom-fixers": "3.32.*",
+                "phpunit/phpunit": "^10.5",
+                "vimeo/psalm": "^6.13"
+            },
+            "type": "phpstan-extension",
+            "extra": {
+                "phpstan": {
+                    "includes": [
+                        "extension.neon"
+                    ]
+                }
+            },
+            "autoload": {
+                "files": [
+                    "helpers.php"
+                ],
+                "psr-4": {
+                    "PHPat\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Carlos Alandete Sastre",
+                    "email": "carlos.alandete@gmail.com"
+                }
+            ],
+            "description": "PHP Architecture Tester",
+            "support": {
+                "issues": "https://github.com/carlosas/phpat/issues",
+                "source": "https://github.com/carlosas/phpat/tree/0.12.5"
+            },
+            "time": "2026-09-15T18:11:37+00:00",
+            "published-time": "2026-09-15T18:21:35+00:00"
         },
         {
             "name": "phpstan/phpstan",
@@ -4091,7 +4151,7 @@
             "dist": {
                 "type": "path",
                 "url": "../phpstan-extension",
-                "reference": "daa1221fd7f7cbecc92cdec4f92a86de6d70af03"
+                "reference": "ca71532a64cdde86d695f95d7f689208ca7d164f"
             },
             "require": {
                 "php": ">=8.4",
@@ -4101,6 +4161,7 @@
             },
             "require-dev": {
                 "phpunit/phpunit": "^13.5",
+                "squizlabs/php_codesniffer": "^4.0",
                 "tkotosz/turnout": "dev-main",
                 "tkotosz/turnout-pipeline": "dev-main"
             },
@@ -4145,7 +4206,7 @@
             "dist": {
                 "type": "path",
                 "url": "../schemas",
-                "reference": "b177a2a64da82b9396f87b1cc80aa77dfe23184f"
+                "reference": "c122b333d0cc23a1a8e2b50a47dfb90270b3c37b"
             },
             "require": {
                 "php": ">=8.4"
@@ -4153,7 +4214,8 @@
             "require-dev": {
                 "opis/json-schema": "^2.6",
                 "phpstan/phpstan": "^2.4",
-                "phpunit/phpunit": "^13.5"
+                "phpunit/phpunit": "^13.5",
+                "squizlabs/php_codesniffer": "^4.0"
             },
             "type": "library",
             "autoload": {
