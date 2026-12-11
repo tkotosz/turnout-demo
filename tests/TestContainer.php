@@ -1,0 +1,43 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Turnout\Demo\Tests;
+
+use Tkotosz\Container\Container;
+use Turnout\Demo\Domain\Log;
+use Turnout\Demo\Domain\Passwords;
+use Turnout\Demo\Domain\Users;
+use Turnout\Demo\Infrastructure\InMemoryLog;
+use Turnout\Demo\Infrastructure\InMemoryPasswords;
+use Turnout\Demo\Infrastructure\InMemoryUsers;
+use Turnout\Http\Auth\InMemorySessions;
+use Turnout\Http\Auth\Sessions;
+use Turnout\Kernel;
+use Turnout\Trace\Traces;
+
+/**
+ * The application's own container (config/services.php, as the kernel boots it), with the
+ * in-memory adapters in place of the database and the session files, and no runs kept: what the
+ * application tests (Behat calls `create()` for each scenario, behat.php) and the port tests run
+ * on. Empty unless the services given add to it.
+ */
+final class TestContainer
+{
+    private function __construct()
+    {
+    }
+
+    /** @param array<string, object|null> $services over the in-memory ones */
+    public static function create(array $services = []): Container
+    {
+        return Kernel::boot(dirname(__DIR__), [
+            Users::class => new InMemoryUsers(),
+            Passwords::class => new InMemoryPasswords(),
+            Log::class => new InMemoryLog(),
+            Sessions::class => new InMemorySessions(),
+            Traces::class => null,
+            ...$services,
+        ])->container();
+    }
+}

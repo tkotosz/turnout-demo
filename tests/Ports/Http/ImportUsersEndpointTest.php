@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Turnout\Demo\Tests\Presentation\Http;
+namespace Turnout\Demo\Tests\Ports\Http;
 
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ResponseInterface;

@@ -21,16 +21,16 @@ use Turnout\Pipeline\DomainError;
 use Turnout\Pipeline\Pipeline;
 
 /**
- * A use case's or an endpoint's pipeline, resolved with the stub adapters (no kernel, no config):
- * ada and alan kept, ada's password `analytical engine` and token `t-ada`, sessions in memory; or
- * the services given instead.
+ * The port tests' container: the application's own (TestContainer: config/services.php with the
+ * in-memory adapters), the sample users in it: ada and alan kept, ada's password
+ * `analytical engine` and token `t-ada`, sessions in memory; or the services given instead.
  */
 final class Stubs
 {
     /** @param array<string, object> $services */
     public static function container(array $services = []): Container
     {
-        return new Container([
+        return TestContainer::create([
             Users::class => new InMemoryUsers([
                 new User('ada', 'ada@example.com'),
                 new User('alan', 'alan@example.org'),
