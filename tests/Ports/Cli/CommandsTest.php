@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Turnout\Demo\Tests\Presentation\Cli;
+namespace Turnout\Demo\Tests\Ports\Cli;
 
 use PHPUnit\Framework\TestCase;
 use Turnout\Console\NoInput;
