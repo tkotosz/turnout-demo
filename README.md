@@ -128,8 +128,10 @@ Pipeline::for(SignUpInput::class, 'Sign up command')   // users:sign-up <name> <
 
 `DeleteMatchingUsers` asks its question as a value (`yield from Ask::for(new ConfirmDeletion($names))`)
 and knows nothing of who answers. Over HTTP the answer comes with the request: the first
-`POST /users/delete-matching` gets 428 with the users that match, the same request sending their
-names back (`"confirm": [...]`) deletes them (`Api::answers()` reads it).
+`POST /users/delete-matching` gets 428 with the users that match and a token for them; the same
+request sending the token back (`"confirm": "…"`) deletes them. The endpoint reads `confirm` with
+the rest of its input and runs the use case in `Pipeline::answering(ConfirmFromRequest::class, …)`,
+which answers the question from it: yes only for the token of exactly the users found.
 
 The one typing a command runs the application: no one signs in, and something broken is told
 with what broke.
@@ -196,9 +198,10 @@ curl -b jar -X DELETE http://127.0.0.1:8000/users/alan      # 403: ada's own acc
 curl -H 'Authorization: Bearer demo-token-alan' -H 'Content-Type: application/json' \
      -d '{"rows": [{"name": "grace", "email": "grace@example.com"}]}' http://127.0.0.1:8000/users/import
 curl -H 'Authorization: Bearer demo-token-alan' -H 'Content-Type: application/json' \
-     -d '{"prefix": "a"}' http://127.0.0.1:8000/users/delete-matching       # 428: confirm ["ada", "alan"]
+     -d '{"prefix": "a"}' http://127.0.0.1:8000/users/delete-matching       # 428: users ["ada", "alan"], confirm "de473175…"
 curl -H 'Authorization: Bearer demo-token-alan' -H 'Content-Type: application/json' \
-     -d '{"prefix": "a", "confirm": ["ada", "alan"]}' http://127.0.0.1:8000/users/delete-matching   # 200: deleted
+     -d '{"prefix": "a", "confirm": "de473175ce1400d607e5916e3942ba25c296aba41d3650d97a59d8327cdbe30b"}' \
+     http://127.0.0.1:8000/users/delete-matching                            # 200: deleted
 ```
 
 The users and passwords are kept in the database: `db:seed` adds ada (password

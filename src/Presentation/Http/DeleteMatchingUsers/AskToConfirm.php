@@ -9,8 +9,9 @@ use Turnout\Demo\Application\DeleteMatchingUsers\Error\DeletionNotConfirmed;
 use Turnout\Http\Respond;
 
 /**
- * Not confirmed: 428 Precondition Required, naming the users that match. The client sends the same
- * request again with `"confirm": [those names]`; a set that changed in between is asked again.
+ * Not confirmed: 428 Precondition Required, naming the users that match and giving a token for
+ * them. The client sends the same request again with `"confirm": <the token>`; a set that changed
+ * in between is asked about again.
  */
 final readonly class AskToConfirm
 {
@@ -24,11 +25,10 @@ final readonly class AskToConfirm
             428,
             'Confirm the deletion',
             sprintf(
-                '%s: send the request again with "confirm" set to %s.',
+                '%s: send the request again with "confirm" set to the token given.',
                 count($e->names) === 1 ? '1 user matches' : count($e->names) . ' users match',
-                count($e->names) === 1 ? 'its name' : 'their names',
             ),
-            extensions: ['confirm' => $e->names],
+            extensions: ['users' => $e->names, 'confirm' => ConfirmationToken::of($e->names)],
         );
     }
 }
