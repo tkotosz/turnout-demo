@@ -141,6 +141,22 @@ Every step is a small class taking one value and giving the next, or a domain er
 needing a store takes it in its own constructor, and the container makes it, so no pipeline
 passes anything along.
 
+## Acceptance tests
+
+What the API does for the people using it is written as scenarios, in `features/` (Gherkin):
+`accounts.feature` is signing up, signing in and out, and deleting one's account. They are in
+the people's terms, never HTTP's or the console's, so the same scenario runs in more than one
+suite (`behat.php`), each its own context in `tests/Acceptance/`:
+
+| Suite | Runs each scenario through | Adapters |
+|---|---|---|
+| `application` | the use cases, given commands | in memory |
+| `http` | the kernel, request by request, as a browser on the site | SQLite in memory, sessions in memory |
+| `cli` | the console commands, for the scenarios tagged `@cli` | SQLite in memory |
+
+A scenario only one way in can show (signing out) is tagged `@http-only`. Each context defines
+every step it runs, on its own. Run them with `vendor/bin/behat` (one suite: `--suite=http`).
+
 ## Tests
 
 Four levels; all but the last with the in-memory adapters standing in for the database's:
@@ -148,6 +164,7 @@ Four levels; all but the last with the in-memory adapters standing in for the da
   `new` and called: no pipeline, no kernel.
 - `tests/Application/`: each use case's pipeline resolved with a small container of stubs
   (`Stubs`) and run on commands: what it gives, and its domain errors. No request, no response.
+  What the features cover (signing up, signing in, deleting an account) is left to them.
 - `tests/Presentation/Http/`: each endpoint resolved with stubs and run on requests: how it reads them and
   answers, and what it leaves to the Api. `tests/Presentation/Cli/`: each console command
   resolved with stubs and run on input objects: the `Outcome` it ends with.
@@ -232,6 +249,7 @@ composer install
 vendor/bin/turnout db:migrate              # the database's tables, in var/demo.sqlite (DATABASE_PATH)
 vendor/bin/turnout db:seed                 # the sample users: ada and alan
 vendor/bin/phpunit                         # components, use cases, endpoints and commands, end to end (on a real server too)
+vendor/bin/behat                           # the acceptance tests: features/, in each suite
 vendor/bin/phpstan analyse                 # level max, strict rules, Turnout's PHPStan extension, the layers
 vendor/bin/phpcs                           # code style: PSR-12 (vendor/bin/phpcbf fixes what it can)
 

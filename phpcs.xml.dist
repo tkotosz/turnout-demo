@@ -8,6 +8,7 @@
     <file>src</file>
     <file>tests</file>
     <file>write.php</file>
+    <file>behat.php</file>
 
     <arg name="colors"/>
     <arg value="sp"/>

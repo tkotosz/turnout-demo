@@ -27,6 +27,12 @@ See `README.md` for what it is and how to run and test it.
   result or domain errors; its endpoint reads the request into the command (`MapRequest`), runs it
   (`->pipe(UseCase::class)`) and answers; its console command does the same from its input object,
   ending with an `Outcome`. An endpoint with no application logic (signing out) has no use case.
+- What the API does for people is described first as scenarios in `features/` (Gherkin, run by
+  Behat; `behat.php`): in the people's terms, never HTTP's or the console's, so each runs in the
+  `application`, `http` and (tagged `@cli`) `cli` suites. Each context in `tests/Acceptance/`
+  defines every step it runs itself, with no shared base class; checks with `webmozart/assert`
+  (PHPUnit's assertions fail outside its runner). A case a feature covers is not tested again in
+  `tests/Application/`.
 - Test at four levels: each component on its own (`tests/Unit/`), each use case on commands with
   stubs (`tests/Application/`), each endpoint on requests and each console command on input
   objects with stubs (`tests/Presentation/Http/`, `tests/Presentation/Cli/`), and end to end

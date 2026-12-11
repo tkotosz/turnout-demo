@@ -30,17 +30,20 @@
         "tkotosz/turnout": "dev-main"
     },
     "require-dev": {
+        "behat/behat": "^4.1",
         "opis/json-schema": "^2.6",
         "phpat/phpat": "^0.12",
         "phpstan/phpstan": "^2.4",
         "phpstan/phpstan-deprecation-rules": "^2.0",
         "phpstan/phpstan-phpunit": "^2.1",
         "phpstan/phpstan-strict-rules": "^2.1",
+        "phpstan/phpstan-webmozart-assert": "^2.0",
         "phpunit/phpunit": "^13.5",
         "squizlabs/php_codesniffer": "^4.0",
         "tkotosz/container": "^1.0",
         "tkotosz/turnout-phpstan": "dev-main",
-        "tkotosz/turnout-schemas": "dev-main"
+        "tkotosz/turnout-schemas": "dev-main",
+        "webmozart/assert": "^2.0"
     },
     "minimum-stability": "dev",
     "prefer-stable": true,

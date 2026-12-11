@@ -73,6 +73,10 @@ jobs:
       - name: Run the tests
         run: vendor/bin/phpunit
 
+      # the scenarios of features/, in each suite (behat.php); --strict: an undefined step fails
+      - name: Run the acceptance tests
+        run: vendor/bin/behat --strict --no-interaction
+
       - name: Run PHPStan (level max)
         run: vendor/bin/phpstan analyse --no-progress
 
