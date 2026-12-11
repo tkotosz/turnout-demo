@@ -22,22 +22,20 @@ use Turnout\Demo\Tests\TestContainer;
 // services they name by type (`autowire`). Every context is listed here: the shared ones first,
 // then one per use case. The ways in are tested with PHPUnit (tests/Ports/).
 return new Config()->withProfile(
-    new Profile('default')
-        ->withSuite(
-            new Suite('application', [
-                'services' => TestContainer::class . '::create',
-                'autowire' => true,
-            ])
-                ->withContexts(
-                    UsersContext::class,
-                    SignUpContext::class,
-                    SignInContext::class,
-                    DeleteUserContext::class,
-                    GetUserContext::class,
-                    ListUsersContext::class,
-                    CompareUsersContext::class,
-                    ImportUsersContext::class,
-                    DeleteMatchingUsersContext::class,
-                ),
+    new Profile('default')->withSuite(
+        new Suite('application', [
+            'services' => TestContainer::class . '::create',
+            'autowire' => true,
+        ])->withContexts(
+            UsersContext::class,
+            SignUpContext::class,
+            SignInContext::class,
+            DeleteUserContext::class,
+            GetUserContext::class,
+            ListUsersContext::class,
+            CompareUsersContext::class,
+            ImportUsersContext::class,
+            DeleteMatchingUsersContext::class,
         ),
+    ),
 );
