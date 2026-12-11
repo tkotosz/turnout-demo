@@ -130,8 +130,10 @@ Pipeline::for(SignUpInput::class, 'Sign up command')   // users:sign-up <name> <
 and knows nothing of who answers. Over HTTP the answer comes with the request: the first
 `POST /users/delete-matching` gets 428 with the users that match and a token for them; the same
 request sending the token back (`"confirm": "…"`) deletes them. The endpoint reads `confirm` with
-the rest of its input and runs the use case in `Pipeline::answering(ConfirmFromRequest::class, …)`,
-which answers the question from it: yes only for the token of exactly the users found.
+the rest of its input and runs the use case in
+`Pipeline::answering(ConfirmFromRequest::class, DeleteWhatTheRequestConfirms::class)`: the answers
+made from the request (yes only for the token of exactly the users found), for the part of the
+endpoint that makes the use case's command and runs it.
 
 The one typing a command runs the application: no one signs in, and something broken is told
 with what broke.

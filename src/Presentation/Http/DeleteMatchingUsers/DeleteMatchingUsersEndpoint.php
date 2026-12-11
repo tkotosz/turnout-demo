@@ -6,7 +6,6 @@ namespace Turnout\Demo\Presentation\Http\DeleteMatchingUsers;
 
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
-use Turnout\Demo\Application\DeleteMatchingUsers\DeleteMatchingUsers;
 use Turnout\Demo\Presentation\Http\Authenticate;
 use Turnout\Http\Auth\Unauthorized;
 use Turnout\Http\Input\BadRequest;
@@ -32,12 +31,7 @@ final readonly class DeleteMatchingUsersEndpoint
             ->pipe(Route::post('/users/delete-matching'))
             ->pipe(Authenticate::class)
             ->pipe(MapRequest::to(DeleteMatchingRequest::class))
-            ->pipe(Pipeline::answering(
-                ConfirmFromRequest::class,
-                Pipeline::for(DeleteMatchingRequest::class, 'Delete what the request confirms')
-                    ->pipe(ToDeleteMatching::class)
-                    ->pipe(DeleteMatchingUsers::class),
-            ))
+            ->pipe(Pipeline::answering(ConfirmFromRequest::class, DeleteWhatTheRequestConfirms::class))
             ->pipe(RespondDeletedThem::class)
             ->pipeError(AskToConfirm::class)
             ->pipeError(AnswerNothingMatches::class)
