@@ -5,7 +5,8 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
-  # Weekly run, to notice when a new release of the library or of PHPStan or PHPUnit breaks the demo
+  # Weekly run, to notice when a new release of the library or of PHPStan or PHPUnit breaks the
+  # demo, or an advisory is published for a dependency
   schedule:
     - cron: '0 2 * * 6'
 
@@ -70,6 +71,11 @@ jobs:
       - name: Install dependencies
         run: composer update --no-interaction --no-progress
 
+      # the lock as this run resolved it, audited: an advisory published since, or an abandoned
+      # package, fails the run (the weekly run notices one with no change pushed)
+      - name: Audit the locked dependencies
+        run: composer audit --locked
+
       - name: Run the tests
         run: vendor/bin/phpunit
 
@@ -121,6 +127,11 @@ jobs:
 
       - name: Install dependencies
         run: composer update --no-interaction --no-progress
+
+      # the lock as this run resolved it, audited: an advisory published since, or an abandoned
+      # package, fails the run (the weekly run notices one with no change pushed)
+      - name: Audit the locked dependencies
+        run: composer audit --locked
 
       # PSR-12 (phpcs.xml.dist); vendor/bin/phpcbf fixes what it reports
       - name: Run PHP_CodeSniffer
