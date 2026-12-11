@@ -4,69 +4,72 @@ declare(strict_types=1);
 
 namespace Turnout\Demo\Tests\Architecture;
 
+use Generator;
+use PDO;
+use PDOException;
+use PDOStatement;
 use PHPat\Selector\Selector;
+use PHPat\Selector\SelectorInterface;
 use PHPat\Test\Builder\Rule;
 use PHPat\Test\PHPat;
+use RuntimeException;
+use Stringable;
+use Throwable;
 
 /**
- * The layers keep to themselves: dependencies point inward (the domain uses no other layer, the
- * application no adapter, the adapters no way in), the domain and the application know no way in
- * (no HTTP, no console), and each way in (`Presentation\Http`, `Presentation\Cli`) knows nothing
- * of the other.
+ * The layers keep to themselves. The domain, the application and the adapters may use only what
+ * is listed for them (anything else, a package or a class of PHP's, fails): dependencies point
+ * inward, and no way in, HTTP or console, is among them. Each way in (`Presentation\Http`,
+ * `Presentation\Cli`) knows nothing of the other.
  *
  * Architecture rules checked by PHPStan (phpat), registered in `phpstan.dist.neon`: every
  * dependency PHPStan sees counts (imports, fully qualified names, types in PHPDoc, ...).
  */
 final class Layers
 {
-    public function testTheDomainUsesNoOtherLayer(): Rule
+    public function testTheDomainUsesOnlyItselfAndThePipeline(): Rule
     {
         return PHPat::rule()
             ->classes(Selector::inNamespace('Turnout\Demo\Domain'))
-            ->shouldNot()
-            ->dependOn()
+            ->canOnlyDependOn()
             ->classes(
-                Selector::inNamespace('Turnout\Demo\Application'),
-                Selector::inNamespace('Turnout\Demo\Infrastructure'),
+                Selector::inNamespace('Turnout\Demo\Domain'),
+                Selector::classname(RuntimeException::class),
+                ...self::pipeline(),
             )
             ->because('the domain is what the other layers build on');
     }
 
-    public function testTheApplicationUsesNoAdapter(): Rule
+    public function testTheApplicationUsesOnlyTheDomainAndThePipeline(): Rule
     {
         return PHPat::rule()
             ->classes(Selector::inNamespace('Turnout\Demo\Application'))
-            ->shouldNot()
-            ->dependOn()
-            ->classes(Selector::inNamespace('Turnout\Demo\Infrastructure'))
-            ->because('a use case uses the domain\'s interfaces; the container picks their adapters');
-    }
-
-    public function testTheAdaptersUseNoWayIn(): Rule
-    {
-        return PHPat::rule()
-            ->classes(Selector::inNamespace('Turnout\Demo\Infrastructure'))
-            ->shouldNot()
-            ->dependOn()
-            ->classes(Selector::inNamespace('Turnout\Demo\Presentation'))
-            ->because('the ways in call the application, which the adapters serve');
-    }
-
-    public function testNeitherTheDomainNorTheApplicationUsesAWayIn(): Rule
-    {
-        return PHPat::rule()
+            ->canOnlyDependOn()
             ->classes(
                 Selector::inNamespace('Turnout\Demo\Domain'),
                 Selector::inNamespace('Turnout\Demo\Application'),
+                Selector::classname(Generator::class),
+                Selector::classname(Stringable::class),
+                Selector::classname(Throwable::class),
+                ...self::pipeline(),
             )
-            ->shouldNot()
-            ->dependOn()
+            ->because('a use case takes a command and gives a domain result; the container picks the adapters');
+    }
+
+    public function testTheAdaptersUseOnlyTheDomainAndTheDatabase(): Rule
+    {
+        return PHPat::rule()
+            ->classes(Selector::inNamespace('Turnout\Demo\Infrastructure'))
+            ->canOnlyDependOn()
             ->classes(
-                Selector::inNamespace('Turnout\Demo\Presentation'),
-                ...self::http(),
-                ...self::console(),
+                Selector::inNamespace('Turnout\Demo\Domain'),
+                Selector::inNamespace('Turnout\Demo\Infrastructure'),
+                Selector::classname(PDO::class),
+                Selector::classname(PDOException::class),
+                Selector::classname(PDOStatement::class),
+                Selector::classname(RuntimeException::class),
             )
-            ->because('a use case takes a command and gives a domain result: the ways in call it');
+            ->because('an adapter implements a domain interface; the ways in call the application');
     }
 
     public function testTheHttpWayInKnowsNothingOfTheConsole(): Rule
@@ -75,7 +78,11 @@ final class Layers
             ->classes(Selector::inNamespace('Turnout\Demo\Presentation\Http'))
             ->shouldNot()
             ->dependOn()
-            ->classes(...self::console())
+            ->classes(
+                Selector::inNamespace('Symfony\Component\Console'),
+                Selector::inNamespace('Turnout\Console'),
+                Selector::inNamespace('Turnout\Demo\Presentation\Cli'),
+            )
             ->because('each way in stands on its own');
     }
 
@@ -85,27 +92,25 @@ final class Layers
             ->classes(Selector::inNamespace('Turnout\Demo\Presentation\Cli'))
             ->shouldNot()
             ->dependOn()
-            ->classes(...self::http())
+            ->classes(
+                Selector::inNamespace('Psr\Http'),
+                Selector::inNamespace('Turnout\Http'),
+                Selector::inNamespace('Turnout\Demo\Presentation\Http'),
+            )
             ->because('each way in stands on its own');
     }
 
-    /** @return list<\PHPat\Selector\SelectorInterface> */
-    private static function http(): array
+    /**
+     * The library the domain and the use cases are written with: pipelines and domain errors, and
+     * the mark of code that throws nothing.
+     *
+     * @return list<SelectorInterface>
+     */
+    private static function pipeline(): array
     {
         return [
-            Selector::inNamespace('Psr\Http'),
-            Selector::inNamespace('Turnout\Http'),
-            Selector::inNamespace('Turnout\Demo\Presentation\Http'),
-        ];
-    }
-
-    /** @return list<\PHPat\Selector\SelectorInterface> */
-    private static function console(): array
-    {
-        return [
-            Selector::inNamespace('Symfony\Component\Console'),
-            Selector::inNamespace('Turnout\Console'),
-            Selector::inNamespace('Turnout\Demo\Presentation\Cli'),
+            Selector::inNamespace('Turnout\Pipeline'),
+            Selector::inNamespace('Tkotosz\NoThrow'),
         ];
     }
 }

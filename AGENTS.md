@@ -19,8 +19,9 @@ See `README.md` for what it is and how to run and test it.
   command, its input class and the command's own steps).
 - `Domain/` and `Application/` never use a way in: no PSR-7 message, nothing from `Turnout\Http`,
   `Turnout\Console` or Symfony Console; and `Presentation/Http` and `Presentation/Cli` never use
-  each other. Dependencies point inward: `Domain/` uses no other layer, `Application/` no adapter
-  from `Infrastructure/`, `Infrastructure/` no way in. All checked by PHPStan
+  each other. Dependencies point inward, as allowlists: `Domain/` uses only itself, the pipeline
+  library and `#[NoThrow]`; `Application/` adds the domain; `Infrastructure/` only the domain and
+  PDO; any other package or PHP class is listed there first, on purpose. All checked by PHPStan
   (`tests/Architecture/Layers.php`, phpat rules). A use case takes a command and gives a domain
   result or domain errors; its endpoint reads the request into the command (`MapRequest`), runs it
   (`->pipe(UseCase::class)`) and answers; its console command does the same from its input object,
