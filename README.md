@@ -154,12 +154,16 @@ application", explain):
 | Contract | the in-memory adapters behave as the SQLite ones | `tests/Contract/` | `vendor/bin/phpunit` |
 | End to end | the booted project, its real container, configuration and database, holds together | `tests/EndToEnd/` | `vendor/bin/phpunit` |
 
-- **The features** (`accounts.feature`, `users.feature`, `bulk.feature`) say what the API does
-  in the people's words, each opening with its rules. Behat runs them in one suite through the
-  use cases, on the application's own container with the in-memory adapters
-  (`tests/TestContainer.php`, made anew for each scenario); the context runs a use case named by
-  class (`$this->pipelines->run(SignUp::class, $newUser)`) and takes the adapters it sets up as
-  step parameters.
+- **The features**, one per use case (`sign_up.feature`, `list_users.feature`, …), say what the
+  API does in the people's words, each opening with its rules. Behat runs them in one suite
+  through the use cases, on the application's own container with the in-memory adapters
+  (`tests/TestContainer.php`, made anew for each scenario). Each use case has its context
+  (`SignUpContext`: its `When`, running it named by class, `$this->pipelines->run(SignUp::class,
+  $newUser)`, and the `Then`s about its answer). The steps several features use are in
+  `UsersContext`: the accounts, set up through the adapters and checked through the use cases.
+  What crosses contexts is in small objects Behat gives every context of a scenario alike:
+  `LastResult` (what the last use case gave) and `SignedIn` (who is signed in). `behat.php` lists
+  every context.
 - **The port tests** run each endpoint on requests, the application over HTTP as a whole (`Api`:
   every request it takes, the cross-site check, a path no route takes, a store that is down),
   and each console command on input objects, all on the same container with the sample users
@@ -244,7 +248,7 @@ composer install
 vendor/bin/turnout db:migrate              # the database's tables, in var/demo.sqlite (DATABASE_PATH)
 vendor/bin/turnout db:seed                 # the sample users: ada and alan
 vendor/bin/phpunit                         # components, use cases, endpoints and commands, end to end (on a real server too)
-vendor/bin/behat                           # the acceptance tests: features/, in each suite
+vendor/bin/behat                           # the application tests: features/, one per use case
 vendor/bin/phpstan analyse                 # level max, strict rules, Turnout's PHPStan extension, the layers
 vendor/bin/phpcs                           # code style: PSR-12 (vendor/bin/phpcbf fixes what it can)
 

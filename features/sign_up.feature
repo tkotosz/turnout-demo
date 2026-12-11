@@ -1,19 +1,16 @@
-Feature: Accounts
+Feature: Sign up
   In order to use the users API as myself
   As a person
-  I want to sign up, sign in and out, and delete my account
+  I want to sign up for an account
 
   Rules:
     - A sign-up needs a name of at least 2 characters, an email address with an @, a password of
       at least 8 characters typed the same twice, and the terms accepted. Every problem is told at
       once, by field.
     - An email address belongs to one account only.
-    - Signing in takes the name and the password. When either is wrong, it does not say which.
-    - A user may delete their own account, nobody else's.
 
   Background:
     Given ada has an account with the email "ada@example.com" and the password "analytical engine"
-    And alan has an account with the email "alan@example.org" and the password "turing machine"
 
   Scenario: A new user signs up
     When grace signs up with the email "grace@example.com" and the password "correct horse"
@@ -41,28 +38,3 @@ Feature: Accounts
       | field           | problem                        |
       | confirmPassword | the same password, typed again |
     And grace has no account
-
-  Scenario: A user signs in with their name and password
-    When ada signs in with the password "analytical engine"
-    Then ada is signed in
-
-  Scenario Outline: A wrong name or password is refused, without saying which
-    When <name> signs in with the password "<password>"
-    Then the sign-in is refused
-
-    Examples:
-      | name | password          |
-      | ada  | difference engine |
-      | bob  | analytical engine |
-
-  Scenario: A user deletes their own account
-    Given ada has signed in
-    When ada deletes the account of ada
-    Then ada has no account
-    And ada can no longer sign in with the password "analytical engine"
-
-  Scenario: Someone else's account is not theirs to delete
-    Given ada has signed in
-    When ada deletes the account of alan
-    Then the deletion is refused: the account of alan is not ada's
-    And alan has an account with the email "alan@example.org"

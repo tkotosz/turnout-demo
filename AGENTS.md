@@ -30,9 +30,11 @@ See `README.md` for what it is and how to run and test it.
 - Tests, five kinds (README "Tests"; Turnout's docs, "Testing an application"):
   - what the API does for people is a scenario in `features/` first (Behat, one `application`
     suite: the use cases on the application's container with the in-memory adapters,
-    `tests/TestContainer.php`), in the people's terms; the context in `tests/Application/`
-    defines every step it uses, runs use cases with `Pipelines` (`run(SignUp::class, ...)`), takes
-    services as typed step parameters, checks with `webmozart/assert`. A rule a feature covers is
+    `tests/TestContainer.php`), in the people's terms; one feature and one context per use case
+    (`tests/Application/<UseCase>Context.php`), the steps several features use in `UsersContext`,
+    what crosses contexts in `LastResult` and `SignedIn`, every context listed in `behat.php`, no
+    base contexts; contexts run use cases with `Pipelines` (`run(SignUp::class, ...)`), take
+    services as typed parameters, check with `webmozart/assert`. A rule a feature covers is
     not tested again elsewhere; the edges of the component behind it are its unit test's;
   - each component on its own (`tests/Unit/`);
   - each endpoint, `Api` as a whole, and each console command (`tests/Ports/Http/`,
