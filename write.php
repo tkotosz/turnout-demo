@@ -54,7 +54,12 @@ $password = ['password' => 'correct horse', 'confirmPassword' => 'correct horse'
 
 // the project as config/services.php has it, on that database, the runs kept in the folder
 // given, sessions in memory; the log down, so a conflict is answered without it
-$kernel = Kernel::boot(__DIR__, [Traces::class => $traces, PDO::class => $pdo, Log::class => new InMemoryLog(working: false), Sessions::class => new InMemorySessions()]);
+$kernel = Kernel::boot(__DIR__, [
+    Traces::class => $traces,
+    PDO::class => $pdo,
+    Log::class => new InMemoryLog(working: false),
+    Sessions::class => new InMemorySessions(),
+]);
 
 $signIn = $kernel->handle($form('/session', ['name' => 'ada', 'password' => 'analytical engine']));
 $session = explode(';', $signIn->getHeaderLine('Set-Cookie'))[0];
@@ -64,8 +69,16 @@ $requests = [
     $form('/users', ['name' => 'grace', 'email' => 'grace@example.com', ...$password]),
     $form('/users', ['name' => 'ada2', 'email' => 'ada@example.com', ...$password]),
     $form('/users', ['name' => 'x', 'email' => 'nope']),
-    $json('/users', ['name' => 'linus', 'email' => 'linus@example.com', 'password' => 'short', 'confirmPassword' => 'short', 'terms' => 'yes']),
-    $json('/users/import', ['rows' => [['name' => 'linus', 'email' => 'linus@example.com'], ['name' => 'y', 'email' => 'nope']]])->withHeader('Authorization', $token),
+    $json('/users', [
+        'name' => 'linus',
+        'email' => 'linus@example.com',
+        'password' => 'short',
+        'confirmPassword' => 'short',
+        'terms' => 'yes',
+    ]),
+    $json('/users/import', [
+        'rows' => [['name' => 'linus', 'email' => 'linus@example.com'], ['name' => 'y', 'email' => 'nope']],
+    ])->withHeader('Authorization', $token),
     $json('/users/import', ['rows' => 'linus'])->withHeader('Authorization', $token),
     $json('/users/import', ['rows' => []]),
     // a deletion asked about (428, the users that match), then confirmed by sending them back (200)
@@ -81,21 +94,32 @@ $requests = [
 ];
 foreach ($requests as $request) {
     $response = $kernel->handle($request);
-    echo $request->getMethod(), ' ', $request->getUri(), ': ', $response->getStatusCode(), ' ', $response->getBody(), "\n";
+    echo $request->getMethod(), ' ', $request->getUri(), ': ',
+        $response->getStatusCode(), ' ', $response->getBody(), "\n";
 }
 
 // the user store down: saving a user throws, the exception becomes a BrokenPipe, answered with a 500
-$down = Kernel::boot(__DIR__, [Traces::class => $traces, PDO::class => $pdo, Users::class => new InMemoryUsers(up: false)]);
+$down = Kernel::boot(__DIR__, [
+    Traces::class => $traces,
+    PDO::class => $pdo,
+    Users::class => new InMemoryUsers(up: false),
+]);
 $request = $form('/users', ['name' => 'linus', 'email' => 'linus@example.com', ...$password]);
 $response = $down->handle($request);
-echo $request->getMethod(), ' ', $request->getUri(), ' (store down): ', $response->getStatusCode(), ' ', $response->getBody(), "\n";
+echo $request->getMethod(), ' ', $request->getUri(), ' (store down): ',
+    $response->getStatusCode(), ' ', $response->getBody(), "\n";
 
 // console commands, on the project as its services have it: a user signed up, and every problem
 $console = new Application();
 $console->setAutoExit(false);
 $console->addCommands(Kernel::boot(__DIR__, [Traces::class => $traces, PDO::class => $pdo])->commands());
 // and users deleted, confirmed by --yes: the question and its answer kept, and the progress
-foreach (["users:sign-up grace grace@example.com 'correct horse' --terms", "users:sign-up x nope ''", 'users:delete-matching a --yes --no-interaction'] as $typed) {
+$commands = [
+    "users:sign-up grace grace@example.com 'correct horse' --terms",
+    "users:sign-up x nope ''",
+    'users:delete-matching a --yes --no-interaction',
+];
+foreach ($commands as $typed) {
     $code = $console->run(new StringInput($typed), $output = new BufferedOutput());
     echo "$typed: exit $code ", trim((string) preg_replace('/\s+/', ' ', $output->fetch())), "\n";
 }

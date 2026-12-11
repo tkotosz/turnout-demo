@@ -27,7 +27,10 @@ final class SqliteTest extends TestCase
     public function testTheMigrationsRunOnceInOrder(): void
     {
         self::assertSame([], new Migrations($this->pdo, dirname(__DIR__, 3) . '/migrations')->run(), 'run already');
-        self::assertSame(['001-users', '002-passwords'], new Migrations(Database::open(':memory:'), dirname(__DIR__, 3) . '/migrations')->run());
+        self::assertSame(
+            ['001-users', '002-passwords'],
+            new Migrations(Database::open(':memory:'), dirname(__DIR__, 3) . '/migrations')->run(),
+        );
     }
 
     public function testUsersAreKeptFoundPagedAndRemoved(): void
@@ -38,13 +41,25 @@ final class SqliteTest extends TestCase
         self::assertSame($ada, $users->add($ada));
         $users->add(new User('grace', 'grace@example.com'));
         $users->add(new User('alan', 'alan@example.org'));
-        self::assertEquals(new UserAlreadyExists('ada@example.com'), $users->add(new User('ada2', 'ada@example.com')), 'an email address taken');
-        self::assertEquals(new User('ada', 'ada@other.com'), $users->add(new User('ada', 'ada@other.com')), 'the same name: replaced');
+        self::assertEquals(
+            new UserAlreadyExists('ada@example.com'),
+            $users->add(new User('ada2', 'ada@example.com')),
+            'an email address taken',
+        );
+        self::assertEquals(
+            new User('ada', 'ada@other.com'),
+            $users->add(new User('ada', 'ada@other.com')),
+            'the same name: replaced',
+        );
 
         self::assertEquals(new User('ada', 'ada@other.com'), $users->find('ada'));
         self::assertEquals(new UserNotFound('bob'), $users->find('bob'));
         self::assertSame(3, $users->count());
-        self::assertSame(['ada', 'alan'], array_map(static fn (User $u): string => $u->name, $users->page(0, 2)), 'by name');
+        self::assertSame(
+            ['ada', 'alan'],
+            array_map(static fn (User $u): string => $u->name, $users->page(0, 2)),
+            'by name',
+        );
         self::assertSame(['grace'], array_map(static fn (User $u): string => $u->name, $users->page(2, 2)));
         $users->remove('alan');
         self::assertSame(['ada', 'grace'], array_map(static fn (User $u): string => $u->name, $users->all()));

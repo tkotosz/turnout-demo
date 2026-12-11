@@ -13,12 +13,18 @@ use Turnout\Http\Respond;
 /** 200: a session started for the user, its id set in the cookie; the user's name in the body. */
 final readonly class StartSession
 {
-    public function __construct(private Sessions $sessions, private SessionCookie $cookie, private Respond $respond = new Respond())
-    {
+    public function __construct(
+        private Sessions $sessions,
+        private SessionCookie $cookie,
+        private Respond $respond = new Respond(),
+    ) {
     }
 
     public function __invoke(User $user): ResponseInterface
     {
-        return $this->cookie->set($this->respond->json(200, ['name' => $user->name]), $this->sessions->start($user->name));
+        return $this->cookie->set(
+            $this->respond->json(200, ['name' => $user->name]),
+            $this->sessions->start($user->name),
+        );
     }
 }

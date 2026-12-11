@@ -43,7 +43,11 @@ final readonly class Api implements Application, AnswersQuestions
         $confirmed = Confirmation::in($request);
 
         return [
-            Answer::to(ConfirmDeletion::class, static fn (ConfirmDeletion $question): ?bool => $confirmed === null ? null : $confirmed === $question->names),
+            Answer::to(
+                ConfirmDeletion::class,
+                static fn (ConfirmDeletion $question): ?bool
+                    => $confirmed === null ? null : $confirmed === $question->names,
+            ),
         ];
     }
 

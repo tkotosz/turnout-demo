@@ -17,6 +17,11 @@ final readonly class SayImported
     {
         $names = implode(', ', array_map(static fn (User $user): string => $user->name, $users));
 
-        return Outcome::success(sprintf('Imported %d user%s%s', count($users), count($users) === 1 ? '' : 's', $users === [] ? '.' : ": $names."));
+        return Outcome::success(sprintf(
+            'Imported %d user%s%s',
+            count($users),
+            count($users) === 1 ? '' : 's',
+            $users === [] ? '.' : ": $names.",
+        ));
     }
 }

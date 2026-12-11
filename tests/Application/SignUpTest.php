@@ -19,7 +19,13 @@ use Turnout\Pipeline\Invalid;
 /** Signing up, the use case resolved with stubs and given a new user: no request, no response. */
 final class SignUpTest extends TestCase
 {
-    private const array FIELDS = ['name' => 'grace', 'email' => 'grace@example.com', 'password' => 'correct horse', 'confirmPassword' => 'correct horse', 'terms' => 'yes'];
+    private const array FIELDS = [
+        'name' => 'grace',
+        'email' => 'grace@example.com',
+        'password' => 'correct horse',
+        'confirmPassword' => 'correct horse',
+        'terms' => 'yes',
+    ];
 
     public function testTheUserIsMadeAndTheirPasswordKept(): void
     {
@@ -47,7 +53,9 @@ final class SignUpTest extends TestCase
     {
         $container = Stubs::container([Log::class => $log = new InMemoryLog()]);
 
-        $taken = Stubs::resolve(new SignUp()(), $container)(new NewUser(...[...self::FIELDS, 'email' => 'ada@example.com']));
+        $taken = Stubs::resolve(new SignUp()(), $container)(
+            new NewUser(...[...self::FIELDS, 'email' => 'ada@example.com']),
+        );
 
         self::assertEquals(new UserAlreadyExists('ada@example.com'), $taken);
         self::assertSame(['ada@example.com given again, already taken'], $log->lines);
@@ -57,7 +65,9 @@ final class SignUpTest extends TestCase
     {
         $container = Stubs::container([Log::class => new InMemoryLog(working: false)]);
 
-        $taken = Stubs::resolve(new SignUp()(), $container)(new NewUser(...[...self::FIELDS, 'email' => 'ada@example.com']));
+        $taken = Stubs::resolve(new SignUp()(), $container)(
+            new NewUser(...[...self::FIELDS, 'email' => 'ada@example.com']),
+        );
 
         self::assertEquals(new UserAlreadyExists('ada@example.com'), $taken);
     }

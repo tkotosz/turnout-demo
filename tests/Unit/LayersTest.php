@@ -14,7 +14,8 @@ final class LayersTest extends TestCase
 {
     private const string HTTP = 'Psr\\\\Http\\\\|Turnout\\\\Http\\\\|Turnout\\\\Demo\\\\Presentation\\\\Http\\\\';
 
-    private const string CONSOLE = 'Symfony\\\\Component\\\\Console\\\\|Turnout\\\\Console\\\\|Turnout\\\\Demo\\\\Presentation\\\\Cli\\\\';
+    private const string CONSOLE = 'Symfony\\\\Component\\\\Console\\\\|Turnout\\\\Console\\\\'
+        . '|Turnout\\\\Demo\\\\Presentation\\\\Cli\\\\';
 
     public function testNeitherTheDomainNorTheApplicationUsesAWayIn(): void
     {
@@ -28,7 +29,10 @@ final class LayersTest extends TestCase
     {
         self::assertSame([], [
             ...self::uses('Presentation/Http', self::CONSOLE),
-            ...self::uses('Presentation/Cli', 'Psr\\\\Http\\\\|Turnout\\\\Http\\\\|Turnout\\\\Demo\\\\Presentation\\\\Http\\\\'),
+            ...self::uses(
+                'Presentation/Cli',
+                'Psr\\\\Http\\\\|Turnout\\\\Http\\\\|Turnout\\\\Demo\\\\Presentation\\\\Http\\\\',
+            ),
         ]);
     }
 
@@ -40,7 +44,10 @@ final class LayersTest extends TestCase
     private static function uses(string $folder, string $forbidden): array
     {
         $found = [];
-        $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(dirname(__DIR__, 2) . "/src/$folder", \FilesystemIterator::SKIP_DOTS));
+        $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(
+            dirname(__DIR__, 2) . "/src/$folder",
+            \FilesystemIterator::SKIP_DOTS,
+        ));
         foreach ($files as $file) {
             if (!$file instanceof \SplFileInfo || $file->getExtension() !== 'php') {
                 continue;

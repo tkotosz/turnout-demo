@@ -36,9 +36,14 @@ return [
     PDO::class => static function (Container $c): PDO {
         $path = $c->get(Environment::class)->variable('DATABASE_PATH') ?? 'var/demo.sqlite';
 
-        return Database::open($path === ':memory:' || str_starts_with($path, '/') ? $path : dirname(__DIR__) . "/$path");
+        return Database::open(
+            $path === ':memory:' || str_starts_with($path, '/') ? $path : dirname(__DIR__) . "/$path",
+        );
     },
-    Migrations::class => static fn (Container $c): Migrations => new Migrations($c->get(PDO::class), dirname(__DIR__) . '/migrations'),
+    Migrations::class => static fn (Container $c): Migrations => new Migrations(
+        $c->get(PDO::class),
+        dirname(__DIR__) . '/migrations',
+    ),
     Users::class => SqliteUsers::class,
     Passwords::class => SqlitePasswords::class,
 
@@ -47,10 +52,17 @@ return [
     Log::class => InMemoryLog::class,
 
     // browsers' sessions, kept as files so they last from one request to the next
-    Sessions::class => static fn (): Sessions => new FileSessions(getenv('TURNOUT_SESSIONS') ?: dirname(__DIR__) . '/var/sessions'),
+    Sessions::class => static fn (): Sessions => new FileSessions(
+        getenv('TURNOUT_SESSIONS') ?: dirname(__DIR__) . '/var/sessions',
+    ),
     SessionCookie::class => static fn (): SessionCookie => SessionCookie::named('session'),
 
     // every request's run kept, values included (the demo's data is made up; secrets masked), in
     // var/traces or the folder TURNOUT_TRACES names, to replay in the viewer (vendor/bin/turnout view)
-    Traces::class => static fn (): Traces => new Traces(getenv('TURNOUT_TRACES') ?: dirname(__DIR__) . '/var/traces', Keep::Every, values: true, root: dirname(__DIR__)),
+    Traces::class => static fn (): Traces => new Traces(
+        getenv('TURNOUT_TRACES') ?: dirname(__DIR__) . '/var/traces',
+        Keep::Every,
+        values: true,
+        root: dirname(__DIR__),
+    ),
 ];

@@ -75,3 +75,6 @@ jobs:
 
       - name: Run PHPStan (level max)
         run: vendor/bin/phpstan analyse --no-progress
+
+      - name: Check the code style (PSR-12)
+        run: vendor/bin/phpcs --no-colors

@@ -31,7 +31,10 @@ final class Stubs
     public static function container(array $services = []): Container
     {
         return new Container([
-            Users::class => new InMemoryUsers([new User('ada', 'ada@example.com'), new User('alan', 'alan@example.org')]),
+            Users::class => new InMemoryUsers([
+                new User('ada', 'ada@example.com'),
+                new User('alan', 'alan@example.org'),
+            ]),
             Passwords::class => new InMemoryPasswords(['ada' => 'analytical engine']),
             Tokens::class => new FixedTokens(['t-ada' => 'ada']),
             Log::class => new InMemoryLog(),

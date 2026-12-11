@@ -14,6 +14,11 @@ final readonly class SayDeleted
     #[NoThrow]
     public function __invoke(DeletedUsers $deleted): Outcome
     {
-        return Outcome::success(sprintf('Deleted %d %s: %s', count($deleted->names), count($deleted->names) === 1 ? 'user' : 'users', implode(', ', $deleted->names)));
+        return Outcome::success(sprintf(
+            'Deleted %d %s: %s',
+            count($deleted->names),
+            count($deleted->names) === 1 ? 'user' : 'users',
+            implode(', ', $deleted->names),
+        ));
     }
 }

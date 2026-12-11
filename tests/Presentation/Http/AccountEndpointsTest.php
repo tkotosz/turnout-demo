@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Turnout\Demo\Tests\Presentation\Http;
 
-
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ResponseInterface;
 use Turnout\Demo\Application\DeleteMatchingUsers\Data\ConfirmDeletion;
@@ -26,7 +25,9 @@ final class AccountEndpointsTest extends TestCase
     {
         $container = Stubs::container();
 
-        $signedIn = Stubs::resolve(new SignInEndpoint()(), $container)(Requests::form('/session', ['name' => 'ada', 'password' => 'analytical engine']));
+        $signedIn = Stubs::resolve(new SignInEndpoint()(), $container)(
+            Requests::form('/session', ['name' => 'ada', 'password' => 'analytical engine']),
+        );
         self::assertInstanceOf(ResponseInterface::class, $signedIn);
         $cookie = explode(';', $signedIn->getHeaderLine('Set-Cookie'))[0];
         $signOut = Stubs::resolve(new SignOutEndpoint()(), $container);
@@ -35,31 +36,50 @@ final class AccountEndpointsTest extends TestCase
         self::assertSame([200, '{"name":"ada"}'], [$signedIn->getStatusCode(), (string) $signedIn->getBody()]);
         self::assertInstanceOf(ResponseInterface::class, $signedOut);
         self::assertSame(204, $signedOut->getStatusCode());
-        self::assertSame(401, Responses::status($signOut(Requests::to('DELETE', '/session')->withHeader('Cookie', $cookie))), 'the session has ended');
+        self::assertSame(
+            401,
+            Responses::status($signOut(Requests::to('DELETE', '/session')->withHeader('Cookie', $cookie))),
+            'the session has ended',
+        );
     }
 
     public function testAWrongPasswordIsAnswered401(): void
     {
-        self::assertSame(401, Responses::status(Stubs::resolve(new SignInEndpoint()(), Stubs::container())(Requests::form('/session', ['name' => 'ada', 'password' => 'nope']))));
+        self::assertSame(401, Responses::status(
+            Stubs::resolve(new SignInEndpoint()(), Stubs::container())(
+                Requests::form('/session', ['name' => 'ada', 'password' => 'nope']),
+            ),
+        ));
     }
 
     public function testMatchingUsersDeletedOnceTheRequestConfirmsExactlyThem(): void
     {
         $container = Stubs::container();
         $delete = Stubs::resolve(new DeleteMatchingUsersEndpoint()(), $container);
-        $request = Requests::json('/users/delete-matching', ['prefix' => 'a'])->withHeader('Authorization', 'Bearer t-ada');
-        $confirming = static fn (array $names): AnswersBy => new AnswersBy(Answer::to(ConfirmDeletion::class, static fn (ConfirmDeletion $q): bool => $q->names === $names));
+        $request = Requests::json('/users/delete-matching', ['prefix' => 'a'])
+            ->withHeader('Authorization', 'Bearer t-ada');
+        $confirming = static fn (array $names): AnswersBy => new AnswersBy(
+            Answer::to(ConfirmDeletion::class, static fn (ConfirmDeletion $q): bool => $q->names === $names),
+        );
 
         $asked = $delete->run($request);
         $other = $delete->run($request, null, $confirming(['ada']));
         $deleted = $delete->run($request, null, $confirming(['ada', 'alan']));
 
         self::assertInstanceOf(ResponseInterface::class, $asked);
-        self::assertSame([428, '{"title":"Confirm the deletion","status":428,"detail":"2 users match: send the request again with \\"confirm\\" set to their names.","confirm":["ada","alan"]}'], [$asked->getStatusCode(), (string) $asked->getBody()]);
+        self::assertSame([
+            428,
+            '{"title":"Confirm the deletion","status":428,'
+            . '"detail":"2 users match: send the request again with \\"confirm\\" set to their names.",'
+            . '"confirm":["ada","alan"]}',
+        ], [$asked->getStatusCode(), (string) $asked->getBody()]);
         self::assertInstanceOf(ResponseInterface::class, $other);
         self::assertSame(428, $other->getStatusCode(), 'not the users that match');
         self::assertInstanceOf(ResponseInterface::class, $deleted);
-        self::assertSame([200, '{"deleted":["ada","alan"]}'], [$deleted->getStatusCode(), (string) $deleted->getBody()]);
+        self::assertSame(
+            [200, '{"deleted":["ada","alan"]}'],
+            [$deleted->getStatusCode(), (string) $deleted->getBody()],
+        );
         self::assertSame([], $container->get(Users::class)->all());
     }
 

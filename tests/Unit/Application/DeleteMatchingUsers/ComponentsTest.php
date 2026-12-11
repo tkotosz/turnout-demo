@@ -50,7 +50,11 @@ final class ComponentsTest extends TestCase
         $delete = Pipeline::for(Matches::class)->pipe(new DeleteMatches($users));
 
         self::assertEquals(new DeletedUsers(['ada', 'alan']), $delete->run(new Matches([$ada, $alan]), null, $answers));
-        self::assertEquals([new ConfirmDeletion(['ada', 'alan'])], $answers->asked(), 'asked about exactly the users found');
+        self::assertEquals(
+            [new ConfirmDeletion(['ada', 'alan'])],
+            $answers->asked(),
+            'asked about exactly the users found',
+        );
         self::assertSame(['1/2', '2/2'], $reports);
         self::assertSame([], $users->all());
     }

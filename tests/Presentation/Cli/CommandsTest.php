@@ -30,7 +30,8 @@ final class CommandsTest extends TestCase
     {
         $container = Stubs::container();
 
-        $outcome = Stubs::resolve(new SignUpCommand()(), $container)->run(new SignUpInput('grace', 'grace@example.com', 'correct horse', terms: true));
+        $outcome = Stubs::resolve(new SignUpCommand()(), $container)
+            ->run(new SignUpInput('grace', 'grace@example.com', 'correct horse', terms: true));
 
         self::assertEquals(Outcome::success('Signed up grace <grace@example.com>.'), $outcome);
         self::assertTrue($container->get(Passwords::class)->matches('grace', 'correct horse'));
@@ -43,13 +44,21 @@ final class CommandsTest extends TestCase
         $invalid = $signUp->run(new SignUpInput('g', 'nope', ''));
         $taken = $signUp->run(new SignUpInput('grace', 'ada@example.com', 'correct horse', terms: true));
 
-        self::assertEquals(Outcome::invalid(['name' => 'at least 2 characters', 'email' => 'an email address, with an @', 'password' => 'at least 8 characters', 'terms' => 'accepted']), $invalid);
+        self::assertEquals(Outcome::invalid([
+            'name' => 'at least 2 characters',
+            'email' => 'an email address, with an @',
+            'password' => 'at least 8 characters',
+            'terms' => 'accepted',
+        ]), $invalid);
         self::assertEquals(Outcome::failure('ada@example.com is taken.'), $taken);
     }
 
     public function testTheUsersListed(): void
     {
-        self::assertEquals(Outcome::text('ada <ada@example.com>', 'alan <alan@example.org>'), Stubs::resolve(new ListUsersCommand()(), Stubs::container())->run(new NoInput()));
+        self::assertEquals(
+            Outcome::text('ada <ada@example.com>', 'alan <alan@example.org>'),
+            Stubs::resolve(new ListUsersCommand()(), Stubs::container())->run(new NoInput()),
+        );
     }
 
     public function testMatchingUsersDeletedOnceConfirmed(): void
@@ -58,15 +67,25 @@ final class CommandsTest extends TestCase
         $delete = Stubs::resolve(new DeleteMatchingUsersCommand()(), $container);
         $yes = new AnswersBy(Answer::to(ConfirmDeletion::class, static fn (ConfirmDeletion $q): bool => true));
 
-        self::assertEquals(Outcome::invalid(['confirm' => '2 users match, none deleted: answer yes, or pass --yes']), $delete->run(new DeleteMatchingUsersInput('a')));
-        self::assertEquals(Outcome::text()->with(Tone::Warning, 'No user\'s name starts with "z": nothing deleted.'), $delete->run(new DeleteMatchingUsersInput('z')));
-        self::assertEquals(Outcome::success('Deleted 2 users: ada, alan'), $delete->run(new DeleteMatchingUsersInput('a'), null, $yes));
+        self::assertEquals(
+            Outcome::invalid(['confirm' => '2 users match, none deleted: answer yes, or pass --yes']),
+            $delete->run(new DeleteMatchingUsersInput('a')),
+        );
+        self::assertEquals(
+            Outcome::text()->with(Tone::Warning, 'No user\'s name starts with "z": nothing deleted.'),
+            $delete->run(new DeleteMatchingUsersInput('z')),
+        );
+        self::assertEquals(
+            Outcome::success('Deleted 2 users: ada, alan'),
+            $delete->run(new DeleteMatchingUsersInput('a'), null, $yes),
+        );
         self::assertSame([], $container->get(Users::class)->all());
     }
 
     public function testSomethingBrokeIsSaid(): void
     {
-        $outcome = Stubs::resolve(new ListUsersCommand()(), Stubs::container([Users::class => new InMemoryUsers([], up: false)]))->run(new NoInput());
+        $container = Stubs::container([Users::class => new InMemoryUsers([], up: false)]);
+        $outcome = Stubs::resolve(new ListUsersCommand()(), $container)->run(new NoInput());
 
         self::assertSame(Outcome::FAILURE, $outcome->code);
         self::assertStringStartsWith('Something broke in FindPage: ', $outcome->messages[0]->lines[0]);
@@ -76,14 +95,21 @@ final class CommandsTest extends TestCase
     {
         $import = Stubs::resolve(new ImportUsersCommand()(), Stubs::container());
 
-        $made = $import->run(new ImportUsersInput(self::file('{"rows": [{"name": "grace", "email": "grace@example.com"}]}')));
-        $invalid = $import->run(new ImportUsersInput(self::file('{"rows": [{"name": "linus", "email": "linus@example.org"}, {"name": "l", "email": "x"}]}')));
+        $made = $import->run(new ImportUsersInput(
+            self::file('{"rows": [{"name": "grace", "email": "grace@example.com"}]}'),
+        ));
+        $invalid = $import->run(new ImportUsersInput(
+            self::file('{"rows": [{"name": "linus", "email": "linus@example.org"}, {"name": "l", "email": "x"}]}'),
+        ));
         $missing = $import->run(new ImportUsersInput('/nowhere/rows.json'));
 
         self::assertEquals(Outcome::success('Imported 1 user: grace.'), $made);
         self::assertSame(Outcome::INVALID, $invalid->code);
         self::assertSame(['row 2 name: at least 2 characters'], $invalid->messages[0]->lines);
-        self::assertSame([Outcome::INVALID, ['no file /nowhere/rows.json']], [$missing->code, $missing->messages[0]->lines]);
+        self::assertSame(
+            [Outcome::INVALID, ['no file /nowhere/rows.json']],
+            [$missing->code, $missing->messages[0]->lines],
+        );
     }
 
     private static function file(string $content): string

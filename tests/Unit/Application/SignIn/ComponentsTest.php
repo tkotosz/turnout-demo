@@ -23,6 +23,10 @@ final class ComponentsTest extends TestCase
 
         self::assertSame($ada, $check(new NameAndPassword('ada', 'analytical engine')));
         self::assertEquals($wrong, $check(new NameAndPassword('ada', 'difference engine')));
-        self::assertEquals($wrong, $check(new NameAndPassword('bob', 'analytical engine')), 'no telling which was wrong');
+        self::assertEquals(
+            $wrong,
+            $check(new NameAndPassword('bob', 'analytical engine')),
+            'no telling which was wrong',
+        );
     }
 }

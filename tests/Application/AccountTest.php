@@ -22,7 +22,10 @@ final class AccountTest extends TestCase
     {
         $signIn = Stubs::resolve(new SignIn()(), Stubs::container());
 
-        self::assertEquals(new User('ada', 'ada@example.com'), $signIn(new NameAndPassword('ada', 'analytical engine')));
+        self::assertEquals(
+            new User('ada', 'ada@example.com'),
+            $signIn(new NameAndPassword('ada', 'analytical engine')),
+        );
         self::assertEquals(new WrongCredentials(), $signIn(new NameAndPassword('ada', 'difference engine')));
         self::assertEquals(new WrongCredentials(), $signIn(new NameAndPassword('bob', 'analytical engine')));
     }

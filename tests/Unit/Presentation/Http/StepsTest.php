@@ -29,19 +29,35 @@ final class StepsTest extends TestCase
     public function testARequestMadeACommand(): void
     {
         $ada = new User('ada', 'ada@example.com');
-        $request = Authenticated::as($ada, new Matched(Requests::to('DELETE', '/users/alan'), 'DELETE /users/{name}', ['name' => 'alan']));
+        $request = Authenticated::as(
+            $ada,
+            new Matched(Requests::to('DELETE', '/users/alan'), 'DELETE /users/{name}', ['name' => 'alan']),
+        );
         $negotiated = new Negotiated(new Matched(Requests::get('/users'), 'GET /users', []), 'text/csv');
 
         self::assertEquals(new DeleteAccount($ada, 'alan'), new ToDeleteAccount()($request));
         self::assertEquals(new PageOfUsers(), new ToPageOfUsers()($negotiated));
-        self::assertEquals(new PageOfUsers(3), new ToPageOfUsers()(new Negotiated(new Matched(Requests::get('/users')->withQueryParams(['page' => '3']), 'GET /users', []), 'text/csv')));
-        self::assertEquals(new InvalidInput(['page' => 'a page number: 1 or more']), new ToPageOfUsers()(new Negotiated(new Matched(Requests::get('/users')->withQueryParams(['page' => '0']), 'GET /users', []), 'text/csv')));
+        $csvPage = static fn (string $page): Negotiated => new Negotiated(
+            new Matched(Requests::get('/users')->withQueryParams(['page' => $page]), 'GET /users', []),
+            'text/csv',
+        );
+        self::assertEquals(new PageOfUsers(3), new ToPageOfUsers()($csvPage('3')));
+        self::assertEquals(
+            new InvalidInput(['page' => 'a page number: 1 or more']),
+            new ToPageOfUsers()($csvPage('0')),
+        );
         self::assertSame('text/csv', new ReadMediaType()($negotiated));
     }
 
     public function testTheApplicationsErrorsAsTheFrameworksOwn(): void
     {
-        self::assertEquals(new NotAllowed('You can delete your own account only.'), new AnswerNotYours()(new NotYourAccount('alan')));
-        self::assertEquals(new Unauthenticated('The name or the password is wrong.', challenge: ''), new AnswerRefused()(new WrongCredentials()));
+        self::assertEquals(
+            new NotAllowed('You can delete your own account only.'),
+            new AnswerNotYours()(new NotYourAccount('alan')),
+        );
+        self::assertEquals(
+            new Unauthenticated('The name or the password is wrong.', challenge: ''),
+            new AnswerRefused()(new WrongCredentials()),
+        );
     }
 }

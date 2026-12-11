@@ -14,6 +14,8 @@ final readonly class SayMigrated
     #[NoThrow]
     public function __invoke(array $ran): Outcome
     {
-        return $ran === [] ? Outcome::success('Nothing to migrate: the database is up to date.') : Outcome::success('Migrated: ' . implode(', ', $ran) . '.');
+        return $ran === []
+            ? Outcome::success('Nothing to migrate: the database is up to date.')
+            : Outcome::success('Migrated: ' . implode(', ', $ran) . '.');
     }
 }

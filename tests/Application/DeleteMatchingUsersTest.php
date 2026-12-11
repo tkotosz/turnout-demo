@@ -36,7 +36,11 @@ final class DeleteMatchingUsersTest extends TestCase
         $delete = Stubs::resolve(new DeleteMatchingUsers()(), $container);
 
         self::assertEquals(new DeletionNotConfirmed(['ada', 'alan']), $delete(new DeleteMatching('a')));
-        self::assertEquals(new NoMatches('z'), $delete->run(new DeleteMatching('z'), null, new AnswersBy(Answer::to(ConfirmDeletion::class, static fn (ConfirmDeletion $q): bool => true))));
+        self::assertEquals(new NoMatches('z'), $delete->run(
+            new DeleteMatching('z'),
+            null,
+            new AnswersBy(Answer::to(ConfirmDeletion::class, static fn (ConfirmDeletion $q): bool => true)),
+        ));
         self::assertCount(2, $container->get(Users::class)->all());
     }
 }

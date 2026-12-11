@@ -24,8 +24,11 @@ final readonly class SqliteUsers implements Users
             return new UserAlreadyExists($user->email);
         }
         // a user of the same name is replaced, as the in-memory store does
-        $this->pdo->prepare('INSERT INTO users (name, email) VALUES (?, ?) ON CONFLICT (name) DO UPDATE SET email = excluded.email')
-            ->execute([$user->name, $user->email]);
+        $sql = <<<'SQL'
+            INSERT INTO users (name, email) VALUES (?, ?)
+            ON CONFLICT (name) DO UPDATE SET email = excluded.email
+            SQL;
+        $this->pdo->prepare($sql)->execute([$user->name, $user->email]);
 
         return $user;
     }

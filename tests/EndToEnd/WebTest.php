@@ -43,15 +43,39 @@ final class WebTest extends TestCase
         $pdo = Database::open("$this->folder/demo.sqlite");
         new Migrations($pdo, dirname(__DIR__, 2) . '/migrations')->run();
         new AddSampleUsers(new SqliteUsers($pdo), new SqlitePasswords($pdo))(new NoInput());
-        $env = ['TURNOUT_TRACES' => "$this->folder/traces", 'TURNOUT_SESSIONS' => "$this->folder/sessions", 'DATABASE_PATH' => "$this->folder/demo.sqlite"] + getenv();
-        $server = proc_open([PHP_BINARY, '-S', $address, '-t', dirname(__DIR__, 2) . '/public'], [['pipe', 'r'], ['file', '/dev/null', 'w'], ['file', '/dev/null', 'w']], $pipes, null, $env);
+        $env = [
+            'TURNOUT_TRACES' => "$this->folder/traces",
+            'TURNOUT_SESSIONS' => "$this->folder/sessions",
+            'DATABASE_PATH' => "$this->folder/demo.sqlite",
+        ] + getenv();
+        $server = proc_open(
+            [PHP_BINARY, '-S', $address, '-t', dirname(__DIR__, 2) . '/public'],
+            [['pipe', 'r'], ['file', '/dev/null', 'w'], ['file', '/dev/null', 'w']],
+            $pipes,
+            null,
+            $env,
+        );
         self::assertIsResource($server);
         try {
             $found = self::fetch("http://$address/users/ada");
             // JSON, as a script sends it: the server's parsed body is PHP's empty $_POST, the JSON is read
-            $json = self::fetch("http://$address/session", 'POST', ['Content-Type: application/json'], '{"name": "ada", "password": "analytical engine"}');
-            $jsonOut = self::fetch("http://$address/session", 'DELETE', ['Cookie: ' . explode(';', self::header($json[2], 'Set-Cookie'))[0], "Origin: http://$address"]);
-            $signedIn = self::fetch("http://$address/session", 'POST', ['Content-Type: application/x-www-form-urlencoded'], 'name=ada&password=analytical+engine');
+            $json = self::fetch(
+                "http://$address/session",
+                'POST',
+                ['Content-Type: application/json'],
+                '{"name": "ada", "password": "analytical engine"}',
+            );
+            $jsonOut = self::fetch(
+                "http://$address/session",
+                'DELETE',
+                ['Cookie: ' . explode(';', self::header($json[2], 'Set-Cookie'))[0], "Origin: http://$address"],
+            );
+            $signedIn = self::fetch(
+                "http://$address/session",
+                'POST',
+                ['Content-Type: application/x-www-form-urlencoded'],
+                'name=ada&password=analytical+engine',
+            );
             $cookie = 'Cookie: ' . explode(';', self::header($signedIn[2], 'Set-Cookie'))[0];
             $signedOut = self::fetch("http://$address/session", 'DELETE', [$cookie, "Origin: http://$address"]);
             $after = self::fetch("http://$address/session", 'DELETE', [$cookie]);
@@ -71,7 +95,14 @@ final class WebTest extends TestCase
         foreach (glob("$this->folder/traces/*/*.json") ?: [] as $file) {
             Documents::assertValidJson((string) file_get_contents($file));
         }
-        self::assertSame(['DELETE /session', 'DELETE /session', 'POST /session', 'DELETE /session', 'POST /session', 'GET /users/{name}'], array_column($runs, 'label'));
+        self::assertSame([
+            'DELETE /session',
+            'DELETE /session',
+            'POST /session',
+            'DELETE /session',
+            'POST /session',
+            'GET /users/{name}',
+        ], array_column($runs, 'label'));
         self::assertCount(1, glob("$this->folder/traces/_pipelines/*.json") ?: []);
     }
 
@@ -83,7 +114,12 @@ final class WebTest extends TestCase
      */
     private static function fetch(string $url, string $method = 'GET', array $headers = [], string $content = ''): array
     {
-        $options = ['http' => ['ignore_errors' => true, 'method' => $method, 'header' => implode("\r\n", $headers), 'content' => $content]];
+        $options = ['http' => [
+            'ignore_errors' => true,
+            'method' => $method,
+            'header' => implode("\r\n", $headers),
+            'content' => $content,
+        ]];
         for ($tries = 0; $tries < 50; $tries++) {
             $body = @file_get_contents($url, false, stream_context_create($options));
             if ($body !== false) {

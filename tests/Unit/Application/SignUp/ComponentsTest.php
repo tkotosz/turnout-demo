@@ -29,7 +29,11 @@ final class ComponentsTest extends TestCase
         $bad = new NewUser('g', 'grace', 'short', 'other', 'no');
 
         self::assertSame(['grace', 'grace@example.com', 'correct horse', 'correct horse', true], [
-            new CheckName()($good), new CheckEmail()($good), new CheckPassword()($good), new CheckConfirmation()($good), new CheckTerms()($good),
+            new CheckName()($good),
+            new CheckEmail()($good),
+            new CheckPassword()($good),
+            new CheckConfirmation()($good),
+            new CheckTerms()($good),
         ]);
         self::assertEquals([
             new Problem('at least 2 characters'),
@@ -37,12 +41,24 @@ final class ComponentsTest extends TestCase
             new Problem('at least 8 characters'),
             new Problem('the same password, typed again'),
             new Problem('accepted'),
-        ], [new CheckName()($bad), new CheckEmail()($bad), new CheckPassword()($bad), new CheckConfirmation()($bad), new CheckTerms()($bad)]);
+        ], [
+            new CheckName()($bad),
+            new CheckEmail()($bad),
+            new CheckPassword()($bad),
+            new CheckConfirmation()($bad),
+            new CheckTerms()($bad),
+        ]);
     }
 
     public function testTheCheckedFieldsMakeAnAccount(): void
     {
-        $account = new NewAccount()(['name' => 'grace', 'email' => 'grace@example.com', 'password' => 'correct horse', 'confirmPassword' => 'correct horse', 'terms' => true]);
+        $account = new NewAccount()([
+            'name' => 'grace',
+            'email' => 'grace@example.com',
+            'password' => 'correct horse',
+            'confirmPassword' => 'correct horse',
+            'terms' => true,
+        ]);
 
         self::assertEquals(new Account(new User('grace', 'grace@example.com'), 'correct horse'), $account);
     }
@@ -52,7 +68,9 @@ final class ComponentsTest extends TestCase
         $users = new InMemoryUsers();
         $passwords = new InMemoryPasswords();
 
-        $saved = new SaveAccount($users, $passwords)(new Account(new User('grace', 'grace@example.com'), 'correct horse'));
+        $saved = new SaveAccount($users, $passwords)(
+            new Account(new User('grace', 'grace@example.com'), 'correct horse'),
+        );
 
         self::assertEquals(new User('grace', 'grace@example.com'), $saved);
         self::assertEquals([$saved], $users->all());
@@ -74,6 +92,8 @@ final class ComponentsTest extends TestCase
     {
         $this->expectExceptionMessage('the user store is down');
 
-        new SaveAccount(new InMemoryUsers(up: false), new InMemoryPasswords())(new Account(new User('grace', 'grace@example.com'), 'x'));
+        new SaveAccount(new InMemoryUsers(up: false), new InMemoryPasswords())(
+            new Account(new User('grace', 'grace@example.com'), 'x'),
+        );
     }
 }

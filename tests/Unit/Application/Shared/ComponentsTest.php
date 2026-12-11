@@ -37,7 +37,10 @@ final class ComponentsTest extends TestCase
     {
         $conflict = new UserAlreadyExists('ada@example.com');
 
-        self::assertEquals(new LogUnavailable($conflict, 'the log is unavailable'), new LogConflict(new InMemoryLog(working: false))($conflict));
+        self::assertEquals(
+            new LogUnavailable($conflict, 'the log is unavailable'),
+            new LogConflict(new InMemoryLog(working: false))($conflict),
+        );
     }
 
     public function testAConflictNotLoggedGoesOnAllTheSame(): void

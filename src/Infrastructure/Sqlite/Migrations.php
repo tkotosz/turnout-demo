@@ -39,7 +39,8 @@ final readonly class Migrations
             $this->pdo->beginTransaction();
             try {
                 $this->pdo->exec($sql);
-                $this->pdo->prepare('INSERT INTO migrations (name, ran_at) VALUES (?, ?)')->execute([$name, date(DATE_ATOM)]);
+                $this->pdo->prepare('INSERT INTO migrations (name, ran_at) VALUES (?, ?)')
+                    ->execute([$name, date(DATE_ATOM)]);
                 $this->pdo->commit();
             } catch (\PDOException $exception) {
                 $this->pdo->rollBack();

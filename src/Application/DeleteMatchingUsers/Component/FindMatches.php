@@ -19,7 +19,10 @@ final readonly class FindMatches
 
     public function __invoke(DeleteMatching $command): Matches|NoMatches
     {
-        $found = array_values(array_filter($this->users->all(), static fn (User $user): bool => str_starts_with($user->name, $command->prefix)));
+        $found = array_values(array_filter(
+            $this->users->all(),
+            static fn (User $user): bool => str_starts_with($user->name, $command->prefix),
+        ));
 
         return $found === [] ? new NoMatches($command->prefix) : new Matches($found);
     }
