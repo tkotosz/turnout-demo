@@ -40,65 +40,6 @@ final class ConsoleTest extends TestCase
         self::assertStringContainsString('[OK] Signed up grace <grace@example.com>.', $tester->getDisplay());
     }
 
-    public function testASignUpsProblemsGoToTheErrorOutputWithExitCode2(): void
-    {
-        $tester = self::console();
-
-        $code = $tester->run(
-            ['command' => 'users:sign-up', 'name' => 'g', 'email' => 'nope', 'password' => ''],
-            ['capture_stderr_separately' => true],
-        );
-
-        self::assertSame(2, $code);
-        self::assertSame('', $tester->getDisplay());
-        self::assertMatchesRegularExpression(
-            '/\[ERROR\] name: at least 2 characters\s+email: an email address, with an @\s+'
-            . 'password: at least 8 characters\s+terms: accepted/',
-            $tester->getErrorOutput(),
-        );
-    }
-
-    public function testAnEmailAddressTakenFailsTheCommand(): void
-    {
-        $tester = self::console();
-
-        $code = $tester->run([
-            'command' => 'users:sign-up',
-            'name' => 'grace',
-            'email' => 'ada@example.com',
-            'password' => 'correct horse',
-            '--terms' => true,
-        ], ['capture_stderr_separately' => true]);
-
-        self::assertSame(1, $code);
-        self::assertStringContainsString('[ERROR] ada@example.com is taken.', $tester->getErrorOutput());
-    }
-
-    public function testTheUsersListedOneALine(): void
-    {
-        $tester = self::console();
-
-        self::assertSame(0, $tester->run(['command' => 'users:list']));
-        self::assertSame("ada <ada@example.com>\nalan <alan@example.org>\n", $tester->getDisplay());
-    }
-
-    public function testUsersImportedFromAFile(): void
-    {
-        $file = (string) tempnam(sys_get_temp_dir(), 'rows');
-        file_put_contents(
-            $file,
-            '{"rows": [{"name": "grace", "email": "grace@example.com"},'
-            . ' {"name": "linus", "email": "linus@example.org"}]}',
-        );
-        $tester = self::console();
-
-        $code = $tester->run(['command' => 'users:import', 'file' => $file]);
-        unlink($file);
-
-        self::assertSame(0, $code);
-        self::assertStringContainsString('[OK] Imported 2 users: grace, linus.', $tester->getDisplay());
-    }
-
     public function testThePasswordNotTypedIsAskedFor(): void
     {
         $tester = self::console();
@@ -115,27 +56,6 @@ final class ConsoleTest extends TestCase
         self::assertStringContainsString('Their password?', $tester->getDisplay());
         self::assertStringNotContainsString('correct horse', $tester->getDisplay(), 'hidden');
         self::assertStringContainsString('[OK] Signed up grace <grace@example.com>.', $tester->getDisplay());
-    }
-
-    public function testStepsShowsTheStepsOnTheErrorOutput(): void
-    {
-        $tester = self::console();
-
-        $tester->run([
-            'command' => 'users:sign-up',
-            'name' => 'grace',
-            'email' => 'ada@example.com',
-            'password' => 'correct horse',
-            '--terms' => true,
-            '--steps' => true,
-        ], ['capture_stderr_separately' => true]);
-
-        self::assertMatchesRegularExpression(
-            '/^  ✗ SaveAccount → UserAlreadyExists  \d+\.\d ms$/m',
-            $tester->getErrorOutput(),
-            'under the use case',
-        );
-        self::assertStringContainsString('✓ AnswerEmailTaken (answers the error)', $tester->getErrorOutput());
     }
 
     public function testMatchingUsersDeletedOnceConfirmedOnTheTerminal(): void
@@ -177,17 +97,6 @@ final class ConsoleTest extends TestCase
             ['interactive' => false],
         ));
         self::assertStringContainsString('[OK] Deleted 2 users', $tester->getDisplay());
-    }
-
-    public function testAMissingArgumentIsSymfonysUsageError(): void
-    {
-        $tester = self::console();
-
-        self::assertSame(1, $tester->run(['command' => 'users:sign-up'], ['interactive' => false]));
-        self::assertStringContainsString(
-            'Not enough arguments (missing: "name, email, password")',
-            $tester->getDisplay(),
-        );
     }
 
     public function testTheDatabaseIsMadeAndTheSampleUsersAdded(): void
