@@ -24,10 +24,11 @@
     "require": {
         "php": ">=8.4",
         "nyholm/psr7": "^1.8",
+        "thecodingmachine/safe": "^3.5",
         "tkotosz/no-throw": "^1.0",
-        "tkotosz/types": "^1.0",
+        "tkotosz/turnout": "dev-main",
         "tkotosz/turnout-pipeline": "dev-main",
-        "tkotosz/turnout": "dev-main"
+        "tkotosz/types": "^1.0"
     },
     "require-dev": {
         "behat/behat": "^4.1",
@@ -40,6 +41,7 @@
         "phpstan/phpstan-webmozart-assert": "^2.0",
         "phpunit/phpunit": "^13.5",
         "squizlabs/php_codesniffer": "^4.0",
+        "thecodingmachine/phpstan-safe-rule": "^1.5",
         "tkotosz/container": "^1.0",
         "tkotosz/turnout-phpstan": "dev-main",
         "tkotosz/turnout-schemas": "dev-main",

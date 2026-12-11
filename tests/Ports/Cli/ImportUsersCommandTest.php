@@ -18,6 +18,10 @@ use Turnout\Pipeline\Invalid;
 use Turnout\Pipelines;
 use Turnout\Testing\StandIn;
 
+use function Safe\file_put_contents;
+use function Safe\tempnam;
+use function Safe\unlink;
+
 /**
  * users:import: the file read into an Import, and each outcome of the import.
  * The use case is a stand-in, giving what each test says: the command's translation only.
@@ -65,9 +69,13 @@ final class ImportUsersCommandTest extends TestCase
 
     private static function file(string $content): string
     {
-        $file = (string) tempnam(sys_get_temp_dir(), 'rows');
+        $file = tempnam(sys_get_temp_dir(), 'rows');
         file_put_contents($file, $content);
-        register_shutdown_function(static fn (): bool => @unlink($file));
+        register_shutdown_function(static function () use ($file): void {
+            if (is_file($file)) {
+                unlink($file);
+            }
+        });
 
         return $file;
     }

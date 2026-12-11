@@ -14,6 +14,8 @@ use Turnout\Http\Auth\SessionCookie;
 use Turnout\Http\Routing\Matched;
 use Turnout\Testing\Requests;
 
+use function Safe\preg_match;
+
 /** A browser's session: started at sign-in, its id in a cookie; ended at sign-out. */
 final class SessionsTest extends TestCase
 {
@@ -28,6 +30,7 @@ final class SessionsTest extends TestCase
         if (preg_match($cookie, $response->getHeaderLine('Set-Cookie'), $id) !== 1) {
             self::fail('the cookie set: ' . $response->getHeaderLine('Set-Cookie'));
         }
+        self::assertArrayHasKey(1, $id);
         self::assertSame('ada', $sessions->find($id[1])?->user);
     }
 

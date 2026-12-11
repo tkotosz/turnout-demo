@@ -9,6 +9,9 @@ use Opis\JsonSchema\Validator;
 use PHPUnit\Framework\Assert;
 use Turnout\Schemas\Schemas;
 
+use function Safe\file_get_contents;
+use function Safe\json_encode;
+
 /** The library's documents checked against their JSON Schemas (tkotosz/turnout-schemas). */
 final class Documents
 {
@@ -25,7 +28,7 @@ final class Documents
         $format = $data instanceof \stdClass && is_string($data->format ?? null) ? $data->format : '';
         $file = Schemas::of($format);
         Assert::assertNotNull($file, "a document of a known format, not \"$format\"");
-        $schema = json_decode((string) file_get_contents($file), false, flags: JSON_THROW_ON_ERROR);
+        $schema = json_decode(file_get_contents($file), false, flags: JSON_THROW_ON_ERROR);
         Assert::assertInstanceOf(\stdClass::class, $schema);
         $error = new Validator()->validate($data, $schema)->error();
 

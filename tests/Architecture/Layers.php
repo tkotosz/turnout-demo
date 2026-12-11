@@ -70,6 +70,7 @@ final class Layers
                 Selector::classname(PDO::class),
                 Selector::classname(PDOException::class),
                 Selector::classname(PDOStatement::class),
+                Selector::inNamespace('Safe\Exceptions'),
                 Selector::classname(RuntimeException::class),
             )
             ->because('an adapter implements a domain interface; the ways in call the application');

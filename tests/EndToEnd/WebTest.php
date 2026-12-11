@@ -14,6 +14,17 @@ use PHPUnit\Framework\TestCase;
 use Turnout\Demo\Tests\Documents;
 use Turnout\Trace\Traces;
 
+use function Safe\fclose;
+use function Safe\file_get_contents;
+use function Safe\glob;
+use function Safe\mkdir;
+use function Safe\preg_match;
+use function Safe\proc_close;
+use function Safe\rmdir;
+use function Safe\stream_socket_get_name;
+use function Safe\stream_socket_server;
+use function Safe\unlink;
+
 /** The front controller serves the application on PHP's web server: each request a fresh boot, sessions lasting in files between them. */
 final class WebTest extends TestCase
 {
@@ -22,11 +33,11 @@ final class WebTest extends TestCase
     protected function tearDown(): void
     {
         if ($this->folder !== '' && is_dir($this->folder)) {
-            array_map(unlink(...), glob("$this->folder/*/*/*.json") ?: []);
-            array_map(unlink(...), glob("$this->folder/*/*.json") ?: []);
-            array_map(rmdir(...), glob("$this->folder/*/*", GLOB_ONLYDIR) ?: []);
-            array_map(rmdir(...), glob("$this->folder/*", GLOB_ONLYDIR) ?: []);
-            array_map(unlink(...), glob("$this->folder/*.sqlite*") ?: []);
+            array_map(unlink(...), glob("$this->folder/*/*/*.json"));
+            array_map(unlink(...), glob("$this->folder/*/*.json"));
+            array_map(rmdir(...), glob("$this->folder/*/*", GLOB_ONLYDIR));
+            array_map(rmdir(...), glob("$this->folder/*", GLOB_ONLYDIR));
+            array_map(unlink(...), glob("$this->folder/*.sqlite*"));
             rmdir($this->folder);
         }
     }
@@ -35,7 +46,7 @@ final class WebTest extends TestCase
     {
         $socket = stream_socket_server('tcp://127.0.0.1:0');
         self::assertIsResource($socket);
-        $address = (string) stream_socket_get_name($socket, false);
+        $address = stream_socket_get_name($socket, false);
         fclose($socket);
         $this->folder = sys_get_temp_dir() . '/turnout-demo-web-' . bin2hex(random_bytes(4));
         // a database of its own: made, the sample users added, never the demo's var/demo.sqlite
@@ -48,7 +59,8 @@ final class WebTest extends TestCase
             'TURNOUT_SESSIONS' => "$this->folder/sessions",
             'DATABASE_PATH' => "$this->folder/demo.sqlite",
         ] + getenv();
-        $server = proc_open(
+        // the command as a list, run without a shell: Safe's proc_open takes a string only
+        $server = \proc_open( // @phpstan-ignore theCodingMachineSafe.function
             [PHP_BINARY, '-S', $address, '-t', dirname(__DIR__, 2) . '/public'],
             [['pipe', 'r'], ['file', '/dev/null', 'w'], ['file', '/dev/null', 'w']],
             $pipes,
@@ -89,11 +101,11 @@ final class WebTest extends TestCase
         self::assertSame([200, '{"name":"ada"}'], [$signedIn[0], $signedIn[1]]);
         self::assertSame(204, $signedOut[0], 'the session lasted from one request to the next, in a file');
         self::assertSame(401, $after[0]);
-        self::assertSame([], glob("$this->folder/sessions/*.json") ?: [], 'the session ended: its file removed');
+        self::assertSame([], glob("$this->folder/sessions/*.json"), 'the session ended: its file removed');
         // every request's run kept, labeled with its route, the pipeline's document beside them
         $runs = new Traces("$this->folder/traces")->runs('Users API');
-        foreach (glob("$this->folder/traces/*/*.json") ?: [] as $file) {
-            Documents::assertValidJson((string) file_get_contents($file));
+        foreach (glob("$this->folder/traces/*/*.json") as $file) {
+            Documents::assertValidJson(file_get_contents($file));
         }
         self::assertSame([
             'DELETE /session',
@@ -103,7 +115,7 @@ final class WebTest extends TestCase
             'POST /session',
             'GET /users/{name}',
         ], array_column($runs, 'label'));
-        self::assertCount(1, glob("$this->folder/traces/_pipelines/*.json") ?: []);
+        self::assertCount(1, glob("$this->folder/traces/_pipelines/*.json"));
     }
 
     /**
@@ -121,7 +133,9 @@ final class WebTest extends TestCase
             'content' => $content,
         ]];
         for ($tries = 0; $tries < 50; $tries++) {
-            $body = @file_get_contents($url, false, stream_context_create($options));
+            // false is an answer here: the server is not up yet, so it is tried again
+            // @phpstan-ignore theCodingMachineSafe.function
+            $body = @\file_get_contents($url, false, stream_context_create($options));
             if ($body !== false) {
                 $received = http_get_last_response_headers() ?? [];
                 preg_match('/^HTTP\/\S+ (\d+)/', $received[0] ?? '', $status);

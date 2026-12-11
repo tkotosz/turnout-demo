@@ -32,6 +32,10 @@ use Turnout\Demo\Presentation\Cli\SignUp\SignUpInput;
 use Turnout\Demo\Presentation\Cli\SignUp\ToNewUser;
 use Turnout\Pipeline\Invalid;
 
+use function Safe\file_put_contents;
+use function Safe\tempnam;
+use function Safe\unlink;
+
 /** The console presentation's steps between a command line and a use case, each on its own. */
 final class StepsTest extends TestCase
 {
@@ -111,9 +115,13 @@ final class StepsTest extends TestCase
 
     private static function file(string $content): string
     {
-        $file = (string) tempnam(sys_get_temp_dir(), 'rows');
+        $file = tempnam(sys_get_temp_dir(), 'rows');
         file_put_contents($file, $content);
-        register_shutdown_function(static fn (): bool => @unlink($file));
+        register_shutdown_function(static function () use ($file): void {
+            if (is_file($file)) {
+                unlink($file);
+            }
+        });
 
         return $file;
     }
