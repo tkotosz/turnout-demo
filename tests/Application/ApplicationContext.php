@@ -2,15 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Turnout\Demo\Tests\Acceptance;
+namespace Turnout\Demo\Tests\Application;
 
 use Behat\Behat\Context\Context;
 use Behat\Gherkin\Node\TableNode;
-use Behat\Hook\BeforeScenario;
 use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
-use Tkotosz\Container\Container;
 use Turnout\Demo\Application\DeleteUser\Data\DeleteAccount;
 use Turnout\Demo\Application\DeleteUser\DeleteUser;
 use Turnout\Demo\Application\DeleteUser\Error\NotYourAccount;
@@ -22,30 +20,27 @@ use Turnout\Demo\Application\SignIn\SignIn;
 use Turnout\Demo\Application\SignUp\Data\NewUser;
 use Turnout\Demo\Application\SignUp\Error\Problem;
 use Turnout\Demo\Application\SignUp\SignUp;
-use Turnout\Demo\Domain\Log;
 use Turnout\Demo\Domain\Passwords;
-use Turnout\Demo\Domain\Tokens;
 use Turnout\Demo\Domain\User;
 use Turnout\Demo\Domain\UserAlreadyExists;
 use Turnout\Demo\Domain\UserNotFound;
 use Turnout\Demo\Domain\Users;
-use Turnout\Demo\Infrastructure\FixedTokens;
-use Turnout\Demo\Infrastructure\InMemoryLog;
-use Turnout\Demo\Infrastructure\InMemoryPasswords;
-use Turnout\Demo\Infrastructure\InMemoryUsers;
-use Turnout\Pipeline\DomainError;
 use Turnout\Pipeline\Invalid;
-use Turnout\Pipeline\Pipeline;
+use Turnout\Pipelines;
 use Webmozart\Assert\Assert;
 
 /**
- * The `application` suite: each scenario run through the use cases, given their commands, with
- * the adapters in memory. No request, no console: what the application decides, on its own.
+ * The application tests (Behat, `application` suite): the scenarios of features/ run through the
+ * use cases, given their commands, on the application's own container with the in-memory
+ * adapters (TestContainer). No request, no console: what the application decides, on its own.
+ *
+ * Behat makes the container, and this context, anew for each scenario, and gives the context and
+ * each step the services they name by type (the adapters a step sets up); a step runs its use
+ * case named by class, as a pipeline names it. Every step is defined here; checks use
+ * webmozart/assert (PHPUnit's assertions fail outside its runner).
  */
 final class ApplicationContext implements Context
 {
-    private Container $container;
-
     /** what the last use case gave: its value or its domain error */
     private mixed $result = null;
 
@@ -55,25 +50,21 @@ final class ApplicationContext implements Context
     /** @var array<string, string> the passwords the accounts were given, by name, for steps that sign in */
     private array $passwords = [];
 
-    #[BeforeScenario]
-    public function startEmpty(): void
+    /** @param Pipelines $pipelines runs a use case, its steps made as the kernel makes them */
+    public function __construct(private readonly Pipelines $pipelines)
     {
-        $this->container = new Container([
-            Users::class => new InMemoryUsers(),
-            Passwords::class => new InMemoryPasswords(),
-            Tokens::class => new FixedTokens([]),
-            Log::class => new InMemoryLog(),
-        ]);
-        $this->result = null;
-        $this->signedIn = null;
-        $this->passwords = [];
     }
 
     #[Given(':name has an account with the email :email and the password :password')]
-    public function hasAnAccount(string $name, string $email, string $password): void
-    {
-        $this->container->get(Users::class)->add(new User($name, $email));
-        $this->container->get(Passwords::class)->keep($name, $password);
+    public function hasAnAccount(
+        string $name,
+        string $email,
+        string $password,
+        Users $users,
+        Passwords $passwords,
+    ): void {
+        $users->add(new User($name, $email));
+        $passwords->keep($name, $password);
         $this->passwords[$name] = $password;
     }
 
@@ -89,19 +80,22 @@ final class ApplicationContext implements Context
     #[When(':name signs up with the email :email and the password :password')]
     public function signsUp(string $name, string $email, string $password): void
     {
-        $this->result = $this->run(new SignUp()(), new NewUser($name, $email, $password, $password, 'yes'));
+        $this->result = $this->pipelines->run(SignUp::class, new NewUser($name, $email, $password, $password, 'yes'));
     }
 
     #[When(':name signs up with the email :email and the password :password without accepting the terms')]
     public function signsUpWithoutTheTerms(string $name, string $email, string $password): void
     {
-        $this->result = $this->run(new SignUp()(), new NewUser($name, $email, $password, $password, ''));
+        $this->result = $this->pipelines->run(SignUp::class, new NewUser($name, $email, $password, $password, ''));
     }
 
     #[When(':name signs up with the email :email, the password :password and the confirmation :confirmation')]
     public function signsUpConfirming(string $name, string $email, string $password, string $confirmation): void
     {
-        $this->result = $this->run(new SignUp()(), new NewUser($name, $email, $password, $confirmation, 'yes'));
+        $this->result = $this->pipelines->run(
+            SignUp::class,
+            new NewUser($name, $email, $password, $confirmation, 'yes'),
+        );
     }
 
     #[When(':name signs in with the password :password')]
@@ -109,15 +103,15 @@ final class ApplicationContext implements Context
     {
         Assert::stringNotEmpty($name);
         Assert::stringNotEmpty($password);
-        $this->result = $this->run(new SignIn()(), new NameAndPassword($name, $password));
+        $this->result = $this->pipelines->run(SignIn::class, new NameAndPassword($name, $password));
     }
 
     #[When(':name deletes the account of :account')]
     public function deletesTheAccountOf(string $name, string $account): void
     {
-        Assert::notNull($this->signedIn, "$name is not signed in");
+        Assert::notNull($this->signedIn, "$name has not signed in");
         Assert::same($this->signedIn->name, $name);
-        $this->result = $this->run(new DeleteUser()(), new DeleteAccount($this->signedIn, $account));
+        $this->result = $this->pipelines->run(DeleteUser::class, new DeleteAccount($this->signedIn, $account));
     }
 
     #[Then(':name has an account with the email :email')]
@@ -188,21 +182,6 @@ final class ApplicationContext implements Context
     {
         Assert::stringNotEmpty($name);
 
-        return $this->run(new GetUser()(), new UserName($name));
-    }
-
-    /**
-     * A use case's pipeline, its steps made by the container, run on a command.
-     *
-     * @template TIn of object
-     * @template TOut
-     * @template TErr of DomainError
-     * @param Pipeline<TIn, TOut, TErr> $pipeline
-     * @param TIn $command
-     * @return TOut|TErr
-     */
-    private function run(Pipeline $pipeline, object $command): mixed
-    {
-        return $pipeline->resolve($this->container->get(...))($command);
+        return $this->pipelines->run(GetUser::class, new UserName($name));
     }
 }

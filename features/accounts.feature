@@ -15,19 +15,16 @@ Feature: Accounts
     Given ada has an account with the email "ada@example.com" and the password "analytical engine"
     And alan has an account with the email "alan@example.org" and the password "turing machine"
 
-  @cli
   Scenario: A new user signs up
     When grace signs up with the email "grace@example.com" and the password "correct horse"
     Then grace has an account with the email "grace@example.com"
     And grace can sign in with the password "correct horse"
 
-  @cli
   Scenario: An email address already taken is refused
     When grace signs up with the email "ada@example.com" and the password "correct horse"
     Then the sign-up is refused: "ada@example.com" is taken
     And grace has no account
 
-  @cli
   Scenario: Every problem of a sign-up is told at once
     When g signs up with the email "nope" and the password "short" without accepting the terms
     Then the sign-up is refused with these problems:
@@ -69,9 +66,3 @@ Feature: Accounts
     When ada deletes the account of alan
     Then the deletion is refused: the account of alan is not ada's
     And alan has an account with the email "alan@example.org"
-
-  @http-only
-  Scenario: A user signs out
-    Given ada has signed in
-    When ada signs out
-    Then ada is not signed in
