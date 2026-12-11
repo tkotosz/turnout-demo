@@ -32,6 +32,8 @@ use Turnout\Kernel;
 use Turnout\Trace\Keep;
 use Turnout\Trace\Traces;
 
+use function Safe\preg_replace;
+
 require __DIR__ . '/vendor/autoload.php';
 
 $folder = $argv[1] ?? __DIR__ . '/var/traces';
@@ -124,5 +126,5 @@ $commands = [
 ];
 foreach ($commands as $typed) {
     $code = $console->run(new StringInput($typed), $output = new BufferedOutput());
-    echo "$typed: exit $code ", trim((string) preg_replace('/\s+/', ' ', $output->fetch())), "\n";
+    echo "$typed: exit $code ", trim(preg_replace('/\s+/', ' ', $output->fetch())), "\n";
 }

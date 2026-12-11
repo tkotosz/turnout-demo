@@ -8,6 +8,9 @@ use CuyZ\Valinor\Mapper\MappingError;
 use CuyZ\Valinor\MapperBuilder;
 use Turnout\Demo\Application\ImportUsers\Data\Import;
 use Turnout\Mapping\Problems;
+use Safe\Exceptions\SafeExceptionInterface;
+
+use function Safe\file_get_contents;
 
 /**
  * The file named read into the use case's command: JSON as the endpoint's body is,
@@ -18,9 +21,13 @@ final readonly class ReadFile
 {
     public function __invoke(ImportUsersInput $input): Import|UnreadableFile
     {
-        $text = is_file($input->file) ? file_get_contents($input->file) : false;
-        if ($text === false) {
+        if (!is_file($input->file)) {
             return new UnreadableFile(["no file $input->file"]);
+        }
+        try {
+            $text = file_get_contents($input->file);
+        } catch (SafeExceptionInterface) {
+            return new UnreadableFile(["the file $input->file cannot be read"]);
         }
         try {
             $data = json_decode($text, true, 64, JSON_THROW_ON_ERROR);

@@ -5,7 +5,14 @@ declare(strict_types=1);
 namespace Turnout\Demo\Tests\EndToEnd;
 
 use PHPUnit\Framework\TestCase;
+use Webmozart\Assert\Assert;
 use Turnout\Demo\Tests\Documents;
+
+use function Safe\exec;
+use function Safe\file_get_contents;
+use function Safe\glob;
+use function Safe\rmdir;
+use function Safe\unlink;
 
 /** What `write.php` writes: the application's and two console commands' pipelines and runs, each a document its schema accepts. */
 final class WriteTest extends TestCase
@@ -20,11 +27,13 @@ final class WriteTest extends TestCase
             escapeshellarg($folder),
         ), $output, $code);
         try {
+            Assert::isList($output);
+            Assert::allString($output); // exec's out-parameter, typed by what it holds
             self::assertSame(0, $code, implode("\n", $output));
-            $pipelines = glob("$folder/_pipelines/*.json") ?: [];
-            $traces = glob("$folder/users-api/*.json") ?: [];
-            $commands = glob("$folder/sign-up-command/*.json") ?: [];
-            $deletions = glob("$folder/delete-matching-users-command/*.json") ?: [];
+            $pipelines = glob("$folder/_pipelines/*.json");
+            $traces = glob("$folder/users-api/*.json");
+            $commands = glob("$folder/sign-up-command/*.json");
+            $deletions = glob("$folder/delete-matching-users-command/*.json");
             self::assertCount(
                 3,
                 $pipelines,
@@ -35,15 +44,15 @@ final class WriteTest extends TestCase
             self::assertCount(1, $deletions, 'users deleted, confirmed by --yes');
             self::assertStringContainsString(
                 '"event": "asked"',
-                (string) file_get_contents($deletions[0]),
+                file_get_contents($deletions[0]),
                 'the question and its answer kept',
             );
             foreach ([...$pipelines, ...$traces, ...$commands, ...$deletions] as $file) {
-                Documents::assertValidJson((string) file_get_contents($file));
+                Documents::assertValidJson(file_get_contents($file));
             }
         } finally {
-            array_map(unlink(...), glob("$folder/*/*.json") ?: []);
-            array_map(rmdir(...), glob("$folder/*", GLOB_ONLYDIR) ?: []);
+            array_map(unlink(...), glob("$folder/*/*.json"));
+            array_map(rmdir(...), glob("$folder/*", GLOB_ONLYDIR));
             if (is_dir($folder)) {
                 rmdir($folder);
             }

@@ -9,6 +9,8 @@ use Turnout\Http\Input\InvalidInput;
 use Turnout\Http\Negotiation\Negotiated;
 use Turnout\Http\Routing\Matched;
 
+use function Safe\preg_match;
+
 /** `GET /users?page=2` asks for a page of the users: the first when it names none. */
 final readonly class ToPageOfUsers
 {

@@ -11,6 +11,12 @@ use Turnout\Demo\Infrastructure\Sqlite\Migrations;
 use Turnout\Demo\Infrastructure\Sqlite\SqlitePasswords;
 use Turnout\Demo\Infrastructure\Sqlite\SqliteUsers;
 
+use function Safe\chmod;
+use function Safe\mkdir;
+use function Safe\rmdir;
+use function Safe\touch;
+use function Safe\unlink;
+
 /**
  * What only the SQLite adapters have, on a database in memory made by the migrations: the
  * migrations, the hashes kept, a user's password removed with them. What they share with the
@@ -35,6 +41,30 @@ final class SqliteTest extends TestCase
         );
     }
 
+    public function testADatabaseWhoseFolderCannotBeMadeIsNotOpened(): void
+    {
+        $this->expectException(\PDOException::class);
+
+        self::withPhpsWarning(static fn (): \PDO => Database::open('/dev/null/data/demo.sqlite'));
+    }
+
+    public function testAMigrationThatCannotBeReadIsAnError(): void
+    {
+        $folder = sys_get_temp_dir() . '/migrations-' . bin2hex(random_bytes(4));
+        mkdir($folder);
+        touch("$folder/001-users.sql");
+        chmod("$folder/001-users.sql", 0o000);
+        try {
+            $this->expectException(\RuntimeException::class);
+
+            self::withPhpsWarning(static fn (): array => new Migrations(Database::open(':memory:'), $folder)->run());
+        } finally {
+            chmod("$folder/001-users.sql", 0o600);
+            unlink("$folder/001-users.sql");
+            rmdir($folder);
+        }
+    }
+
     public function testPasswordsAreKeptAsHashes(): void
     {
         new SqliteUsers($this->pdo)->add(new User('ada', 'ada@example.com'));
@@ -53,5 +83,19 @@ final class SqliteTest extends TestCase
         $users->remove('ada');
 
         self::assertFalse(new SqlitePasswords($this->pdo)->matches('ada', 'analytical engine'));
+    }
+
+    /**
+     * Runs what fails on purpose here: Safe throws, but PHP's warning comes first (`mkdir(): Not a
+     * directory`), and is expected, not a problem of the test.
+     */
+    private static function withPhpsWarning(\Closure $failing): mixed
+    {
+        set_error_handler(static fn (): bool => true, E_WARNING);
+        try {
+            return $failing();
+        } finally {
+            restore_error_handler();
+        }
     }
 }

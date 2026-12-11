@@ -190,6 +190,13 @@ and neither way in uses the other. These are architecture rules
 ([phpat](https://github.com/carlosas/phpat)), checked by PHPStan: every dependency it sees counts,
 whether imported, written out in full or named in PHPDoc.
 
+PHP's functions that fail by returning `false` are called as their `Safe\` versions
+([thecodingmachine/safe](https://github.com/thecodingmachine/safe)), which throw; PHPStan reports
+one that isn't. An adapter turns Safe's exceptions into what it promises (`Database::open()`: a
+`\PDOException`; `Migrations`: a `\RuntimeException` naming the file), and a step turns them into
+its domain error (`ReadFile`: `UnreadableFile`). Where `false` is an answer rather than a failure,
+PHP's own function stays, the reason said beside it (the end-to-end test waiting for its server).
+
 ## On the web
 
 ```sh

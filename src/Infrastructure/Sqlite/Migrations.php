@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 namespace Turnout\Demo\Infrastructure\Sqlite;
 
+use Safe\Exceptions\SafeExceptionInterface;
+
+use function Safe\file_get_contents;
+use function Safe\glob;
+
 /**
  * The database's tables, made by the SQL files of a folder (`migrations/001-users.sql`, …), each
  * run once, in the order of their names, and recorded in a table of its own (`migrations`).
@@ -32,9 +37,10 @@ final readonly class Migrations
             if (in_array($name, $done, true)) {
                 continue;
             }
-            $sql = file_get_contents($file);
-            if ($sql === false) {
-                throw new \RuntimeException("Cannot read the migration $file");
+            try {
+                $sql = file_get_contents($file);
+            } catch (SafeExceptionInterface $e) {
+                throw new \RuntimeException("Cannot read the migration $file", 0, $e);
             }
             $this->pdo->beginTransaction();
             try {
@@ -56,7 +62,12 @@ final readonly class Migrations
     private function files(): array
     {
         $files = [];
-        foreach (glob("$this->folder/*.sql") ?: [] as $file) {
+        try {
+            $found = glob("$this->folder/*.sql");
+        } catch (SafeExceptionInterface $e) {
+            throw new \RuntimeException("Cannot list the migrations in $this->folder", 0, $e);
+        }
+        foreach ($found as $file) {
             $files[basename($file, '.sql')] = $file;
         }
         ksort($files, SORT_STRING);

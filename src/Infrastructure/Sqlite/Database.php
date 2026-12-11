@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Turnout\Demo\Infrastructure\Sqlite;
 
+use Safe\Exceptions\SafeExceptionInterface;
+
+use function Safe\mkdir;
+
 /** A connection to an SQLite database, ready to use: errors as exceptions, foreign keys on. */
 final class Database
 {
@@ -19,7 +23,11 @@ final class Database
     public static function open(string $path): \PDO
     {
         if ($path !== ':memory:' && !is_dir(dirname($path))) {
-            mkdir(dirname($path), 0o777, true);
+            try {
+                mkdir(dirname($path), 0o777, true);
+            } catch (SafeExceptionInterface $e) {
+                throw new \PDOException("Cannot make the database's folder, " . dirname($path), 0, $e);
+            }
         }
         $pdo = new \PDO("sqlite:$path", options: [
             \PDO::ATTR_ERRMODE => \PDO::ERRMODE_EXCEPTION,
