@@ -6,15 +6,14 @@ namespace Turnout\Demo\Tests\Ports\Http;
 
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ResponseInterface;
-use Turnout\Demo\Application\DeleteMatchingUsers\Data\ConfirmDeletion;
+use Psr\Http\Message\ServerRequestInterface;
 use Turnout\Demo\Domain\Users;
+use Turnout\Demo\Presentation\Http\DeleteMatchingUsers\ConfirmationToken;
 use Turnout\Demo\Presentation\Http\DeleteMatchingUsers\DeleteMatchingUsersEndpoint;
 use Turnout\Demo\Presentation\Http\DeleteUser\DeleteUserEndpoint;
 use Turnout\Demo\Presentation\Http\SignIn\SignInEndpoint;
 use Turnout\Demo\Presentation\Http\SignOut\SignOutEndpoint;
 use Turnout\Demo\Tests\Stubs;
-use Turnout\Pipeline\Answer;
-use Turnout\Pipeline\AnswersBy;
 use Turnout\Testing\Requests;
 use Turnout\Testing\Responses;
 
@@ -56,31 +55,48 @@ final class AccountEndpointsTest extends TestCase
     {
         $container = Stubs::container();
         $delete = Stubs::resolve(new DeleteMatchingUsersEndpoint()(), $container);
-        $request = Requests::json('/users/delete-matching', ['prefix' => 'a'])
+        $request = static fn (array $body): ServerRequestInterface => Requests::json('/users/delete-matching', $body)
             ->withHeader('Authorization', 'Bearer t-ada');
-        $confirming = static fn (array $names): AnswersBy => new AnswersBy(
-            Answer::to(ConfirmDeletion::class, static fn (ConfirmDeletion $q): bool => $q->names === $names),
-        );
 
-        $asked = $delete->run($request);
-        $other = $delete->run($request, null, $confirming(['ada']));
-        $deleted = $delete->run($request, null, $confirming(['ada', 'alan']));
-
+        $asked = $delete($request(['prefix' => 'a']));
         self::assertInstanceOf(ResponseInterface::class, $asked);
+        $token = ConfirmationToken::of(['ada', 'alan']);
         self::assertSame([
             428,
             '{"title":"Confirm the deletion","status":428,'
-            . '"detail":"2 users match: send the request again with \\"confirm\\" set to their names.",'
-            . '"confirm":["ada","alan"]}',
+            . '"detail":"2 users match: send the request again with \\"confirm\\" set to the token given.",'
+            . '"users":["ada","alan"],"confirm":"' . $token . '"}',
         ], [$asked->getStatusCode(), (string) $asked->getBody()]);
-        self::assertInstanceOf(ResponseInterface::class, $other);
-        self::assertSame(428, $other->getStatusCode(), 'not the users that match');
+
+        $other = $delete($request(['prefix' => 'a', 'confirm' => ConfirmationToken::of(['ada'])]));
+        self::assertSame(428, Responses::status($other), 'the token of other users');
+        $malformed = $delete($request(['prefix' => 'a', 'confirm' => ['ada', 'alan']]));
+        self::assertSame(422, Responses::status($malformed), 'confirm read with the rest of the input');
+        self::assertCount(2, $container->get(Users::class)->all(), 'nothing deleted yet');
+
+        $deleted = $delete($request(['prefix' => 'a', 'confirm' => $token]));
         self::assertInstanceOf(ResponseInterface::class, $deleted);
         self::assertSame(
             [200, '{"deleted":["ada","alan"]}'],
             [$deleted->getStatusCode(), (string) $deleted->getBody()],
         );
         self::assertSame([], $container->get(Users::class)->all());
+    }
+
+    public function testADeletionIsAskedAgainWhenTheUsersMatchingChangedSinceTheyWereShown(): void
+    {
+        $container = Stubs::container();
+        $delete = Stubs::resolve(new DeleteMatchingUsersEndpoint()(), $container);
+        $request = static fn (array $body): ServerRequestInterface => Requests::json('/users/delete-matching', $body)
+            ->withHeader('Authorization', 'Bearer t-ada');
+        $shown = ConfirmationToken::of(['ada']);   // a 428 showed ada alone; alan has joined since
+
+        $again = $delete($request(['prefix' => 'a', 'confirm' => $shown]));
+
+        self::assertInstanceOf(ResponseInterface::class, $again);
+        self::assertSame(428, $again->getStatusCode());
+        self::assertStringContainsString('"users":["ada","alan"]', (string) $again->getBody());
+        self::assertCount(2, $container->get(Users::class)->all());
     }
 
     public function testAUserDeletesTheirOwnAccountOnly(): void
