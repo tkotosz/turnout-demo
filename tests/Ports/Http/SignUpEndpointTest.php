@@ -5,17 +5,29 @@ declare(strict_types=1);
 namespace Turnout\Demo\Tests\Ports\Http;
 
 use PHPUnit\Framework\TestCase;
-use Psr\Http\Message\ResponseInterface;
-use Turnout\Demo\Domain\Passwords;
+use Psr\Http\Message\ServerRequestInterface;
+use Turnout\Demo\Application\SignUp\Data\NewUser;
+use Turnout\Demo\Application\SignUp\Error\Problem;
+use Turnout\Demo\Application\SignUp\SignUp;
+use Turnout\Demo\Domain\User;
+use Turnout\Demo\Domain\UserAlreadyExists;
 use Turnout\Demo\Presentation\Http\SignUp\SignUpEndpoint;
-use Turnout\Demo\Tests\Stubs;
+use Turnout\Demo\Tests\TestContainer;
+use Turnout\Pipeline\Invalid;
 use Turnout\Pipeline\NotAccepted;
+use Turnout\Pipelines;
 use Turnout\Testing\Requests;
 use Turnout\Testing\Responses;
+use Turnout\Testing\StandIn;
 
-/** The sign-up's endpoint, resolved with stubs, run on requests: every error answered by the endpoint itself; only a request for another route is left to the application. */
+/**
+ * POST /users: a form or JSON read into a NewUser, and each answer of the sign-up.
+ * The use case is a stand-in, giving what each test says: the endpoint's translation only.
+ */
 final class SignUpEndpointTest extends TestCase
 {
+    private const string PROBLEM = 'application/problem+json';
+
     private const array FIELDS = [
         'name' => 'grace',
         'email' => 'grace@example.com',
@@ -24,60 +36,80 @@ final class SignUpEndpointTest extends TestCase
         'terms' => 'yes',
     ];
 
-    public function testAUserIsCreatedAndCanSignInLater(): void
+    public function testAFormAndJsonAreReadAlikeAndTheUserMadeIsAnswered201(): void
     {
-        $container = Stubs::container();
+        foreach ([Requests::form('/users', self::FIELDS), Requests::json('/users', self::FIELDS)] as $request) {
+            $signUp = StandIn::giving(new User('grace', 'grace@example.com'));
 
-        $response = Stubs::resolve(new SignUpEndpoint()(), $container)(Requests::form('/users', self::FIELDS));
+            $answer = self::send($request, $signUp);
 
-        self::assertInstanceOf(ResponseInterface::class, $response);
+            self::assertEquals(
+                new NewUser('grace', 'grace@example.com', 'correct horse', 'correct horse', 'yes'),
+                $signUp->received(),
+            );
+            self::assertSame(
+                [201, 'application/json', '{"name":"grace","email":"grace@example.com"}'],
+                self::answer($answer),
+            );
+        }
+    }
+
+    public function testEveryProblemIsAnswered422ByField(): void
+    {
+        $problems = new Invalid([
+            'name' => new Problem('at least 2 characters'),
+            'email' => new Problem('an email address, with an @'),
+        ]);
+
+        $answer = self::send(Requests::form('/users', self::FIELDS), StandIn::giving($problems));
+
+        self::assertSame([422, self::PROBLEM, '{"title":"Invalid sign-up","status":422,"errors":{'
+            . '"name":"at least 2 characters","email":"an email address, with an @"}}'], self::answer($answer));
+    }
+
+    public function testAnEmailTakenIsAnswered409(): void
+    {
+        $answer = self::send(
+            Requests::form('/users', self::FIELDS),
+            StandIn::giving(new UserAlreadyExists('ada@example.com')),
+        );
+
         self::assertSame(
-            [201, '{"name":"grace","email":"grace@example.com"}'],
-            [$response->getStatusCode(), (string) $response->getBody()],
+            [409, self::PROBLEM, '{"title":"Email taken","status":409,"detail":"ada@example.com is taken."}'],
+            self::answer($answer),
         );
-        self::assertTrue($container->get(Passwords::class)->matches('grace', 'correct horse'));
     }
 
-    public function testEveryProblemAtOnce(): void
+    public function testARequestThatIsNotOneIsAnsweredWithoutTheUseCase(): void
     {
-        $response = Stubs::resolve(new SignUpEndpoint()(), Stubs::container())(
-            Requests::json('/users', ['name' => 'g', 'email' => 'nope']),
-        );
+        $signUp = StandIn::giving(new User('grace', 'grace@example.com'));
 
-        self::assertInstanceOf(ResponseInterface::class, $response);
-        self::assertSame(422, $response->getStatusCode());
         self::assertSame(
-            ['name', 'email', 'password', 'terms'],
-            array_keys(self::errors($response)),
-            'the confirmation matches the (empty) password',
+            [400, self::PROBLEM, '{"title":"Bad Request","status":400,"detail":"the body is JSON, but not an object"}'],
+            self::answer(self::send(Requests::json('/users', 'grace'), $signUp)),
         );
+        self::assertSame([422, self::PROBLEM, '{"title":"Unprocessable Content","status":422,'
+            . '"detail":"The request is not what it should be: see errors, by field.",'
+            . '"errors":{"name":"The value given is not a valid string."}}'], self::answer(
+                self::send(Requests::json('/users', ['name' => ['grace']]), $signUp),
+            ));
+        self::assertInstanceOf(NotAccepted::class, self::send(Requests::get('/users'), $signUp));
+        $this->expectExceptionMessageIsOrContains('never ran');
+        $signUp->received();
     }
 
-    public function testAConflictIsAnswered409(): void
+    private static function send(ServerRequestInterface $request, StandIn $signUp): mixed
     {
-        $response = Stubs::resolve(new SignUpEndpoint()(), Stubs::container())(
-            Requests::form('/users', [...self::FIELDS, 'email' => 'ada@example.com']),
-        );
-
-        self::assertSame(409, Responses::status($response));
+        return TestContainer::create()->get(Pipelines::class)
+            ->with([SignUp::class => $signUp])
+            ->run(SignUpEndpoint::class, $request);
     }
 
-    public function testInputOfTheWrongTypeIsAnswered422AndOtherRoutesLeftToTheApplication(): void
+    /** @return array{int, string, string} the status, the content type and the body */
+    private static function answer(mixed $answer): array
     {
-        $signUp = Stubs::resolve(new SignUpEndpoint()(), Stubs::container());
+        $response = Responses::of($answer);
 
-        self::assertSame(422, Responses::status($signUp(Requests::json('/users', ['name' => ['grace']]))));
-        self::assertInstanceOf(NotAccepted::class, $signUp(Requests::get('/users')));
-    }
-
-    /** @return array<string, mixed> */
-    private static function errors(ResponseInterface $response): array
-    {
-        $body = json_decode((string) $response->getBody(), true);
-        self::assertIsArray($body);
-        self::assertIsArray($body['errors']);
-
-        /** @var array<string, mixed> */
-        return $body['errors'];
+        return [$response->getStatusCode(), $response->getHeaderLine('Content-Type'), (string) $response->getBody()];
     }
 }
