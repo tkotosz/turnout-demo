@@ -162,8 +162,9 @@ Four levels; all but the last with the in-memory adapters standing in for the da
 Requests are built and responses read with the framework's `Turnout\Testing\Requests` and
 `Responses`.
 
-`tests/Architecture/Layers.php` keeps the layers apart: the domain and the application use no HTTP
-and no console, and neither way in uses the other. These are architecture rules
+`tests/Architecture/Layers.php` keeps the layers apart: dependencies point inward (the domain uses
+no other layer, the application no adapter, the adapters no way in), the domain and the application
+use no HTTP and no console, and neither way in uses the other. These are architecture rules
 ([phpat](https://github.com/carlosas/phpat)), checked by PHPStan: every dependency it sees
 counts, whether imported, written out in full or named in PHPDoc.
 
