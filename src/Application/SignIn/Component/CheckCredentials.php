@@ -21,7 +21,7 @@ final readonly class CheckCredentials
     {
         $user = $this->users->find($given->name);
 
-        return $user instanceof User && $this->passwords->matches($user->name->asString(), $given->password)
+        return $user instanceof User && $this->passwords->matches($user->id, $given->password)
             ? $user
             : new WrongCredentials();
     }

@@ -43,12 +43,12 @@ final class PasswordsTest extends TestCase
     public function testThePasswordKeptMatchesAndNoOtherDoes(Closure $adapter): void
     {
         $passwords = $adapter();
-        $passwords->keep('ada', 'analytical engine');
+        $passwords->keep(TestUser::id('ada'), 'analytical engine');
 
-        self::assertTrue($passwords->matches('ada', 'analytical engine'));
-        self::assertFalse($passwords->matches('ada', 'analytical'));
-        self::assertFalse($passwords->matches('alan', 'analytical engine'), 'not alan\'s');
-        self::assertFalse($passwords->matches('bob', 'analytical engine'), 'nobody\'s');
+        self::assertTrue($passwords->matches(TestUser::id('ada'), 'analytical engine'));
+        self::assertFalse($passwords->matches(TestUser::id('ada'), 'analytical'));
+        self::assertFalse($passwords->matches(TestUser::id('alan'), 'analytical engine'), 'not alan\'s');
+        self::assertFalse($passwords->matches(TestUser::id('bob'), 'analytical engine'), 'nobody\'s');
     }
 
     /** @param Closure(): Passwords $adapter */
@@ -56,10 +56,10 @@ final class PasswordsTest extends TestCase
     public function testAPasswordKeptAgainReplacesTheOldOne(Closure $adapter): void
     {
         $passwords = $adapter();
-        $passwords->keep('ada', 'analytical engine');
-        $passwords->keep('ada', 'difference engine');
+        $passwords->keep(TestUser::id('ada'), 'analytical engine');
+        $passwords->keep(TestUser::id('ada'), 'difference engine');
 
-        self::assertTrue($passwords->matches('ada', 'difference engine'));
-        self::assertFalse($passwords->matches('ada', 'analytical engine'));
+        self::assertTrue($passwords->matches(TestUser::id('ada'), 'difference engine'));
+        self::assertFalse($passwords->matches(TestUser::id('ada'), 'analytical engine'));
     }
 }

@@ -34,7 +34,7 @@ final class SessionsTest extends TestCase
             self::fail('the cookie set: ' . $response->getHeaderLine('Set-Cookie'));
         }
         self::assertArrayHasKey(1, $id);
-        self::assertSame('ada', $sessions->find($id[1])?->user);
+        self::assertSame(TestUser::id('ada')->asString(), $sessions->find($id[1])?->user, 'the user, by id');
     }
 
     public function testTheSessionEndsAndItsCookieIsCleared(): void

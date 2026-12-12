@@ -16,6 +16,7 @@ use Turnout\Demo\Infrastructure\Sqlite\Migrations;
 use Turnout\Demo\Infrastructure\Sqlite\SqlitePasswords;
 use Turnout\Demo\Infrastructure\Sqlite\SqliteUsers;
 use Turnout\Demo\Presentation\Cli\Cli;
+use Turnout\Demo\Presentation\Cli\Database\AddSampleUsers;
 use Turnout\Demo\Presentation\Http\Api;
 use Turnout\Environment;
 use Turnout\Http\Auth\FileSessions;
@@ -47,8 +48,8 @@ return [
     Users::class => SqliteUsers::class,
     Passwords::class => SqlitePasswords::class,
 
-    // an API token for scripts (made up: a real one comes from the environment, and is kept hashed)
-    Tokens::class => static fn (): Tokens => new FixedTokens(['demo-token-alan' => 'alan']),
+    // alan's API token, for scripts (made up: a real one comes from the environment, kept hashed)
+    Tokens::class => static fn (): Tokens => new FixedTokens(['demo-token-alan' => AddSampleUsers::ALAN]),
     Log::class => InMemoryLog::class,
 
     // browsers' sessions, kept as files so they last from one request to the next

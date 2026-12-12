@@ -27,4 +27,16 @@ final readonly class Matches
 
         return $names;
     }
+
+    /** @return non-empty-list<string> */
+    #[NoThrow]
+    public function ids(): array
+    {
+        $ids = [];
+        foreach ($this->users as $user) {
+            $ids[] = $user->id->asString();
+        }
+
+        return $ids;
+    }
 }

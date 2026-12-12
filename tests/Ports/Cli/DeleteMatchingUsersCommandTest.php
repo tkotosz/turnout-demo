@@ -15,6 +15,7 @@ use Turnout\Demo\Application\DeleteMatchingUsers\Error\NoMatches;
 use Turnout\Demo\Presentation\Cli\DeleteMatchingUsers\DeleteMatchingUsersCommand;
 use Turnout\Demo\Presentation\Cli\DeleteMatchingUsers\DeleteMatchingUsersInput;
 use Turnout\Demo\Tests\TestContainer;
+use Turnout\Demo\Tests\TestUser;
 use Turnout\Pipelines;
 use Turnout\Testing\StandIn;
 
@@ -39,7 +40,7 @@ final class DeleteMatchingUsersCommandTest extends TestCase
     {
         $outcome = self::command(
             new DeleteMatchingUsersInput('a'),
-            StandIn::giving(new DeletionNotConfirmed(['ada', 'alan'])),
+            StandIn::giving(new DeletionNotConfirmed(['ada', 'alan'], TestUser::ids('ada', 'alan'))),
         );
 
         self::assertEquals(

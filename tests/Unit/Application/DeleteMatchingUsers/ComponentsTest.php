@@ -52,7 +52,7 @@ final class ComponentsTest extends TestCase
 
         self::assertEquals(new DeletedUsers(['ada', 'alan']), $delete->run(new Matches([$ada, $alan]), null, $answers));
         self::assertEquals(
-            [new ConfirmDeletion(['ada', 'alan'])],
+            [new ConfirmDeletion(['ada', 'alan'], TestUser::ids('ada', 'alan'))],
             $answers->asked(),
             'asked about exactly the users found',
         );
@@ -67,8 +67,9 @@ final class ComponentsTest extends TestCase
         $delete = Pipeline::for(Matches::class)->pipe(new DeleteMatches($users));
         $no = new AnswersBy(Answer::to(ConfirmDeletion::class, static fn (ConfirmDeletion $q): bool => false));
 
-        self::assertEquals(new DeletionNotConfirmed(['ada']), $delete->run(new Matches([$ada]), null, $no));
-        self::assertEquals(new DeletionNotConfirmed(['ada']), $delete(new Matches([$ada])), 'nobody to answer');
+        $notConfirmed = new DeletionNotConfirmed(['ada'], TestUser::ids('ada'));
+        self::assertEquals($notConfirmed, $delete->run(new Matches([$ada]), null, $no));
+        self::assertEquals($notConfirmed, $delete(new Matches([$ada])), 'nobody to answer');
         self::assertCount(1, $users->all());
     }
 }

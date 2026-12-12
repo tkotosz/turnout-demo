@@ -60,15 +60,17 @@ final class ComponentsTest extends TestCase
         ]);
     }
 
-    public function testTheCheckedFieldsMakeAnAccount(): void
+    public function testTheCheckedFieldsMakeAnAccountOfANewUser(): void
     {
+        $users = new InMemoryUsers();
         $grace = TestUser::of('grace', 'grace@example.com');
 
-        $account = new NewAccount()(
+        $account = new NewAccount($users)(
             new ValidSignUp($grace->name, $grace->email, 'correct horse', 'correct horse', terms: true),
         );
 
-        self::assertEquals(new Account($grace, 'correct horse'), $account);
+        $id = new InMemoryUsers()->nextId();
+        self::assertEquals(new Account(new User($id, $grace->name, $grace->email), 'correct horse'), $account);
     }
 
     public function testSavingAnAccountKeepsTheUserAndTheirPassword(): void
@@ -82,7 +84,7 @@ final class ComponentsTest extends TestCase
 
         self::assertEquals(TestUser::of('grace', 'grace@example.com'), $saved);
         self::assertEquals([$saved], $users->all());
-        self::assertTrue($passwords->matches('grace', 'correct horse'));
+        self::assertTrue($passwords->matches(TestUser::id('grace'), 'correct horse'));
     }
 
     public function testAnEmailTakenKeepsNeither(): void
@@ -94,7 +96,7 @@ final class ComponentsTest extends TestCase
         $taken = new SaveAccount($users, $passwords)(new Account($ada2, 'correct horse'));
 
         self::assertEquals(new UserAlreadyExists('ada@example.com'), $taken);
-        self::assertFalse($passwords->matches('ada2', 'correct horse'));
+        self::assertFalse($passwords->matches(TestUser::id('ada2'), 'correct horse'));
     }
 
     public function testAStoreThatIsDownThrows(): void

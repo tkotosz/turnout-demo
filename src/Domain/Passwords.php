@@ -10,8 +10,8 @@ use RuntimeException;
 interface Passwords
 {
     /** @throws RuntimeException the store is down */
-    public function keep(string $user, string $password): void;
+    public function keep(UserId $user, string $password): void;
 
     /** @throws RuntimeException the store is down */
-    public function matches(string $user, string $password): bool;
+    public function matches(UserId $user, string $password): bool;
 }

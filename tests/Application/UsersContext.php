@@ -45,7 +45,7 @@ final class UsersContext implements Context
     public function hasAnAccount(string $name, string $email, string $password, Passwords $passwords): void
     {
         $this->users->add(TestUser::of($name, $email));
-        $passwords->keep($name, $password);
+        $passwords->keep(TestUser::id($name), $password);
         $this->passwords[$name] = $password;
     }
 
@@ -77,7 +77,9 @@ final class UsersContext implements Context
     #[Then(':name has an account with the email :email')]
     public function hasAnAccountWithTheEmail(string $name, string $email): void
     {
-        Assert::eq($this->user($name), TestUser::of($name, $email));
+        $user = $this->user($name);
+        Assert::isInstanceOf($user, User::class, "$name has no account");
+        Assert::same($user->email->asString(), $email);
     }
 
     #[Then(':name has no account')]

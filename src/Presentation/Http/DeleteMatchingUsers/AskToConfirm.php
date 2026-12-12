@@ -28,7 +28,7 @@ final readonly class AskToConfirm
                 '%s: send the request again with "confirm" set to the token given.',
                 count($e->names) === 1 ? '1 user matches' : count($e->names) . ' users match',
             ),
-            extensions: ['users' => $e->names, 'confirm' => ConfirmationToken::of($e->names)],
+            extensions: ['users' => $e->names, 'confirm' => ConfirmationToken::of($e->ids)],
         );
     }
 }
