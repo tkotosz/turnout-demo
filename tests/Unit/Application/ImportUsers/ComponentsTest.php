@@ -11,6 +11,7 @@ use Turnout\Demo\Application\ImportUsers\Data\Import;
 use Turnout\Demo\Application\ImportUsers\Data\Row;
 use Turnout\Demo\Application\ImportUsers\Error\InvalidField;
 use Turnout\Demo\Domain\User;
+use Turnout\Demo\Tests\TestUser;
 
 /** The import's components, each on its own. */
 final class ComponentsTest extends TestCase
@@ -18,7 +19,7 @@ final class ComponentsTest extends TestCase
     public function testARowIsAUserOrItsFirstProblem(): void
     {
         self::assertEquals(
-            new User('grace', 'grace@example.com'),
+            TestUser::of('grace', 'grace@example.com'),
             new CheckRow()(new Row('grace', 'grace@example.com')),
         );
         self::assertEquals(new InvalidField('name', 'at least 2 characters'), new CheckRow()(new Row('g', 'nope')));

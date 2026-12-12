@@ -35,7 +35,7 @@ final class SignInContext implements Context
     {
         $user = $this->lastResult->value;
         Assert::isInstanceOf($user, User::class);
-        Assert::same($user->name, $name);
+        Assert::same($user->name->asString(), $name);
     }
 
     #[Then('the sign-in is refused')]

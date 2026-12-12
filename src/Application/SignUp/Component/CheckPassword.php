@@ -6,14 +6,14 @@ namespace Turnout\Demo\Application\SignUp\Component;
 
 use Tkotosz\NoThrow\NoThrow;
 use Turnout\Demo\Application\SignUp\Data\NewUser;
-use Turnout\Demo\Application\SignUp\Error\Problem;
+use Turnout\Demo\Domain\InvalidValue;
 
 /** The password: at least 8 characters. */
 final readonly class CheckPassword
 {
     #[NoThrow]
-    public function __invoke(NewUser $form): string|Problem
+    public function __invoke(NewUser $form): string|InvalidValue
     {
-        return strlen($form->password) >= 8 ? $form->password : new Problem('at least 8 characters');
+        return strlen($form->password) >= 8 ? $form->password : new InvalidValue('at least 8 characters');
     }
 }

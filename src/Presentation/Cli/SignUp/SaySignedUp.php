@@ -14,6 +14,6 @@ final readonly class SaySignedUp
     #[NoThrow]
     public function __invoke(User $user): Outcome
     {
-        return Outcome::success("Signed up $user->name <$user->email>.");
+        return Outcome::success("Signed up {$user->name->asString()} <{$user->email->asString()}>.");
     }
 }

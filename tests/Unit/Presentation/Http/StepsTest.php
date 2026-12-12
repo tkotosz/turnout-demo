@@ -15,6 +15,7 @@ use Turnout\Demo\Presentation\Http\DeleteUser\ToDeleteAccount;
 use Turnout\Demo\Presentation\Http\ListUsers\ReadMediaType;
 use Turnout\Demo\Presentation\Http\ListUsers\ToPageOfUsers;
 use Turnout\Demo\Presentation\Http\SignIn\AnswerRefused;
+use Turnout\Demo\Tests\TestUser;
 use Turnout\Http\Auth\Authenticated;
 use Turnout\Http\Auth\NotAllowed;
 use Turnout\Http\Auth\Unauthenticated;
@@ -28,7 +29,7 @@ final class StepsTest extends TestCase
 {
     public function testARequestMadeACommand(): void
     {
-        $ada = new User('ada', 'ada@example.com');
+        $ada = TestUser::of('ada', 'ada@example.com');
         $request = Authenticated::as(
             $ada,
             new Matched(Requests::to('DELETE', '/users/alan'), 'DELETE /users/{name}', ['name' => 'alan']),

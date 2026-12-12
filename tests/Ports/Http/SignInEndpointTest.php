@@ -12,6 +12,7 @@ use Turnout\Demo\Application\SignIn\SignIn;
 use Turnout\Demo\Domain\User;
 use Turnout\Demo\Presentation\Http\SignIn\SignInEndpoint;
 use Turnout\Demo\Tests\TestContainer;
+use Turnout\Demo\Tests\TestUser;
 use Turnout\Pipelines;
 use Turnout\Testing\Requests;
 use Turnout\Testing\Responses;
@@ -27,7 +28,7 @@ final class SignInEndpointTest extends TestCase
 
     public function testSignedInASessionIsStartedAndItsCookieSet(): void
     {
-        $signIn = StandIn::giving(new User('ada', 'ada@example.com'));
+        $signIn = StandIn::giving(TestUser::of('ada', 'ada@example.com'));
 
         $answer = self::send(Requests::form('/session', ['name' => 'ada', 'password' => 'analytical engine']), $signIn);
 
@@ -52,7 +53,7 @@ final class SignInEndpointTest extends TestCase
 
     public function testNoPasswordIsAnswered422WithoutTheUseCase(): void
     {
-        $signIn = StandIn::giving(new User('ada', 'ada@example.com'));
+        $signIn = StandIn::giving(TestUser::of('ada', 'ada@example.com'));
 
         self::assertSame([422, self::PROBLEM, '{"title":"Unprocessable Content","status":422,'
             . '"detail":"The request is not what it should be: see errors, by field.",'

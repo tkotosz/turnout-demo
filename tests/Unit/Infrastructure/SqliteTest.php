@@ -14,6 +14,7 @@ use Turnout\Demo\Infrastructure\Sqlite\Database;
 use Turnout\Demo\Infrastructure\Sqlite\Migrations;
 use Turnout\Demo\Infrastructure\Sqlite\SqlitePasswords;
 use Turnout\Demo\Infrastructure\Sqlite\SqliteUsers;
+use Turnout\Demo\Tests\TestUser;
 
 use function Safe\chmod;
 use function Safe\mkdir;
@@ -23,7 +24,7 @@ use function Safe\unlink;
 
 /**
  * What only the SQLite adapters have, on a database in memory made by the migrations: the
- * migrations, the hashes kept, a user's password removed with them. What they share with the
+ * migrations, the hashes kept, a user's password removed with them, a row changed by hand. What they share with the
  * in-memory adapters is the contract tests' (tests/Contract/).
  */
 final class SqliteTest extends TestCase
@@ -71,7 +72,7 @@ final class SqliteTest extends TestCase
 
     public function testPasswordsAreKeptAsHashes(): void
     {
-        new SqliteUsers($this->pdo)->add(new User('ada', 'ada@example.com'));
+        new SqliteUsers($this->pdo)->add(TestUser::of('ada', 'ada@example.com'));
         new SqlitePasswords($this->pdo)->keep('ada', 'analytical engine');
 
         $hash = $this->pdo->prepare('SELECT hash FROM passwords WHERE user = ?');
@@ -82,11 +83,19 @@ final class SqliteTest extends TestCase
     public function testAUsersPasswordGoesWithIt(): void
     {
         $users = new SqliteUsers($this->pdo);
-        $users->add(new User('ada', 'ada@example.com'));
+        $users->add(TestUser::of('ada', 'ada@example.com'));
         new SqlitePasswords($this->pdo)->keep('ada', 'analytical engine');
         $users->remove('ada');
 
         self::assertFalse(new SqlitePasswords($this->pdo)->matches('ada', 'analytical engine'));
+    }
+
+    public function testARowThatIsNotAValidUserIsAnError(): void
+    {
+        $this->pdo->exec("INSERT INTO users (name, email) VALUES ('a', 'a@example.com')");
+
+        $this->expectExceptionObject(new RuntimeException('The stored user "a" is not valid.'));
+        new SqliteUsers($this->pdo)->find('a');
     }
 
     /**

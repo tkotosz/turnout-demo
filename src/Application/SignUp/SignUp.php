@@ -14,7 +14,7 @@ use Turnout\Demo\Application\SignUp\Component\NewAccount;
 use Turnout\Demo\Application\SignUp\Component\SaveAccount;
 use Turnout\Demo\Application\SignUp\Data\NewUser;
 use Turnout\Demo\Application\SignUp\Data\ValidSignUp;
-use Turnout\Demo\Application\SignUp\Error\Problem;
+use Turnout\Demo\Domain\InvalidValue;
 use Turnout\Demo\Domain\User;
 use Turnout\Demo\Domain\UserAlreadyExists;
 use Turnout\Pipeline\BrokenPipe;
@@ -27,7 +27,7 @@ use Turnout\Pipeline\Pipeline;
  */
 final readonly class SignUp
 {
-    /** @return Pipeline<NewUser, User, Invalid<Problem>|UserAlreadyExists|BrokenPipe> */
+    /** @return Pipeline<NewUser, User, Invalid<InvalidValue>|UserAlreadyExists|BrokenPipe> */
     public function __invoke(): Pipeline
     {
         return Pipeline::for(NewUser::class, 'Sign up')

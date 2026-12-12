@@ -7,9 +7,10 @@ namespace Turnout\Demo\Tests\Application;
 use Behat\Behat\Context\Context;
 use Behat\Step\Then;
 use Behat\Step\When;
-use Turnout\Demo\Application\GetUser\Data\UserName;
+use Turnout\Demo\Application\GetUser\Data\UserByName;
 use Turnout\Demo\Application\GetUser\GetUser;
 use Turnout\Demo\Domain\User;
+use Turnout\Demo\Tests\TestUser;
 use Turnout\Pipelines;
 use Webmozart\Assert\Assert;
 
@@ -28,12 +29,12 @@ final class GetUserContext implements Context
     public function someoneLooksUp(string $name): void
     {
         Assert::stringNotEmpty($name);
-        $this->lastResult->value = $this->pipelines->run(GetUser::class, new UserName($name));
+        $this->lastResult->value = $this->pipelines->run(GetUser::class, new UserByName($name));
     }
 
     #[Then('they find :name with the email :email')]
     public function theyFind(string $name, string $email): void
     {
-        Assert::eq($this->lastResult->value, new User($name, $email));
+        Assert::eq($this->lastResult->value, TestUser::of($name, $email));
     }
 }

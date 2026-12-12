@@ -6,19 +6,20 @@ namespace Turnout\Demo\Tests\Ports\Http;
 
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ServerRequestInterface;
-use Turnout\Demo\Application\GetUser\Data\UserName;
+use Turnout\Demo\Application\GetUser\Data\UserByName;
 use Turnout\Demo\Application\GetUser\GetUser;
 use Turnout\Demo\Domain\User;
 use Turnout\Demo\Domain\UserNotFound;
 use Turnout\Demo\Presentation\Http\GetUser\GetUserEndpoint;
 use Turnout\Demo\Tests\TestContainer;
+use Turnout\Demo\Tests\TestUser;
 use Turnout\Pipelines;
 use Turnout\Testing\Requests;
 use Turnout\Testing\Responses;
 use Turnout\Testing\StandIn;
 
 /**
- * GET /users/{name}: the name read into a UserName, and each answer.
+ * GET /users/{name}: the name read into a UserByName, and each answer.
  * The use case is a stand-in, giving what each test says: the endpoint's translation only.
  */
 final class GetUserEndpointTest extends TestCase
@@ -27,11 +28,11 @@ final class GetUserEndpointTest extends TestCase
 
     public function testTheUserFoundIsAnswered200(): void
     {
-        $getUser = StandIn::giving(new User('ada', 'ada@example.com'));
+        $getUser = StandIn::giving(TestUser::of('ada', 'ada@example.com'));
 
         $answer = self::send(Requests::get('/users/ada'), $getUser);
 
-        self::assertEquals(new UserName('ada'), $getUser->received());
+        self::assertEquals(new UserByName('ada'), $getUser->received());
         self::assertSame([200, 'application/json', '{"name":"ada","email":"ada@example.com"}'], self::answer($answer));
     }
 

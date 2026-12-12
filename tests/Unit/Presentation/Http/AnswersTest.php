@@ -9,7 +9,7 @@ use Psr\Http\Message\ResponseInterface;
 use Turnout\Demo\Application\CompareUsers\Data\Comparison;
 use Turnout\Demo\Application\ImportUsers\Error\InvalidField;
 use Turnout\Demo\Application\ListUsers\Data\Listing;
-use Turnout\Demo\Application\SignUp\Error\Problem;
+use Turnout\Demo\Domain\InvalidValue;
 use Turnout\Demo\Domain\User;
 use Turnout\Demo\Domain\UserAlreadyExists;
 use Turnout\Demo\Domain\UserNotFound;
@@ -23,6 +23,7 @@ use Turnout\Demo\Presentation\Http\ImportUsers\RespondImported;
 use Turnout\Demo\Presentation\Http\ListUsers\RespondWithUsers;
 use Turnout\Demo\Presentation\Http\SignUp\ReportInvalid;
 use Turnout\Demo\Presentation\Http\SignUp\RespondCreated;
+use Turnout\Demo\Tests\TestUser;
 use Turnout\Http\Respond;
 use Turnout\Pipeline\Invalid;
 
@@ -30,8 +31,8 @@ final class AnswersTest extends TestCase
 {
     public function testWhatTheUseCasesGive(): void
     {
-        $ada = new User('ada', 'ada@example.com');
-        $grace = new User('grace', 'grace@example.com');
+        $ada = TestUser::of('ada', 'ada@example.com');
+        $grace = TestUser::of('grace', 'grace@example.com');
 
         self::assertSame(
             [201, '{"name":"grace","email":"grace@example.com"}'],
@@ -51,7 +52,7 @@ final class AnswersTest extends TestCase
 
     public function testTheListingAsJsonOrCsv(): void
     {
-        $users = new Listing([new User('ada lovelace', 'ada@example.com')], 1, 1);
+        $users = new Listing([TestUser::of('ada lovelace', 'ada@example.com')], 1, 1);
         $json = new RespondWithUsers(new Respond())(['type' => 'application/json', 'users' => $users]);
         $csv = new RespondWithUsers(new Respond())(['type' => 'text/csv', 'users' => $users]);
 
@@ -74,7 +75,7 @@ final class AnswersTest extends TestCase
 
     public function testAPageLinksToTheNextAndThePrevious(): void
     {
-        $middle = new Listing([new User('ada', 'ada@example.com')], 2, 3);
+        $middle = new Listing([TestUser::of('ada', 'ada@example.com')], 2, 3);
 
         self::assertSame(
             '</users>; rel="prev", </users?page=3>; rel="next"',
@@ -93,7 +94,9 @@ final class AnswersTest extends TestCase
     {
         self::assertSame(
             [422, '{"title":"Invalid sign-up","status":422,"errors":{"name":"at least 2 characters"}}'],
-            self::read(new ReportInvalid(new Respond())(new Invalid(['name' => new Problem('at least 2 characters')]))),
+            self::read(
+                new ReportInvalid(new Respond())(new Invalid(['name' => new InvalidValue('at least 2 characters')])),
+            ),
         );
         $invalidRow = new Invalid([2 => new InvalidField('email', 'an email address, with an @')]);
         self::assertSame([

@@ -20,7 +20,7 @@ final class InMemoryUsers implements Users
     public function __construct(array $users = [], private readonly bool $up = true)
     {
         foreach ($users as $user) {
-            $this->byName[$user->name] = $user;
+            $this->byName[$user->name->asString()] = $user;
         }
     }
 
@@ -28,11 +28,11 @@ final class InMemoryUsers implements Users
     {
         $this->check();
         foreach ($this->byName as $known) {
-            if ($known->email === $user->email) {
-                return new UserAlreadyExists($user->email);
+            if ($known->email->equals($user->email)) {
+                return new UserAlreadyExists($user->email->asString());
             }
         }
-        $this->byName[$user->name] = $user;
+        $this->byName[$user->name->asString()] = $user;
 
         return $user;
     }

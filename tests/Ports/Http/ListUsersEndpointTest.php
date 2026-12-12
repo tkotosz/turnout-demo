@@ -12,6 +12,7 @@ use Turnout\Demo\Application\ListUsers\ListUsers;
 use Turnout\Demo\Domain\User;
 use Turnout\Demo\Presentation\Http\ListUsers\ListUsersEndpoint;
 use Turnout\Demo\Tests\TestContainer;
+use Turnout\Demo\Tests\TestUser;
 use Turnout\Pipelines;
 use Turnout\Testing\Requests;
 use Turnout\Testing\Responses;
@@ -28,7 +29,7 @@ final class ListUsersEndpointTest extends TestCase
     public function testTheListingIsAnsweredInTheTypeAskedFor(): void
     {
         $listUsers = StandIn::giving(
-            new Listing([new User('ada', 'ada@example.com'), new User('alan', 'alan@example.org')], 1, 1),
+            new Listing([TestUser::of('ada', 'ada@example.com'), TestUser::of('alan', 'alan@example.org')], 1, 1),
         );
 
         $json = self::send(Requests::get('/users'), $listUsers);

@@ -8,6 +8,7 @@ use PHPUnit\Framework\TestCase;
 use Turnout\Demo\Domain\User;
 use Turnout\Demo\Presentation\Http\SignIn\StartSession;
 use Turnout\Demo\Presentation\Http\SignOut\EndSession;
+use Turnout\Demo\Tests\TestUser;
 use Turnout\Http\Auth\Authenticated;
 use Turnout\Http\Auth\InMemorySessions;
 use Turnout\Http\Auth\SessionCookie;
@@ -25,7 +26,7 @@ final class SessionsTest extends TestCase
         $sessions = new InMemorySessions();
 
         $start = new StartSession($sessions, SessionCookie::named('session'), new Respond());
-        $response = $start(new User('ada', 'ada@example.com'));
+        $response = $start(TestUser::of('ada', 'ada@example.com'));
 
         self::assertSame([200, '{"name":"ada"}'], [$response->getStatusCode(), (string) $response->getBody()]);
         $cookie = '/^session=([0-9a-f]{64}); Expires=[^;]+; Path=\/; HttpOnly; Secure; SameSite=Lax$/';
@@ -43,7 +44,7 @@ final class SessionsTest extends TestCase
         $request = Requests::to('DELETE', '/session')->withHeader('Cookie', "session=$session->id");
 
         $response = new EndSession($sessions, SessionCookie::named('session'), new Respond())(
-            Authenticated::as(new User('ada', 'a@b'), new Matched($request, 'DELETE /session', [])),
+            Authenticated::as(TestUser::of('ada', 'a@b'), new Matched($request, 'DELETE /session', [])),
         );
 
         self::assertSame(

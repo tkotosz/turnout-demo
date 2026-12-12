@@ -21,7 +21,7 @@ final readonly class FindMatches
     {
         $found = array_values(array_filter(
             $this->users->all(),
-            static fn (User $user): bool => str_starts_with($user->name, $command->prefix),
+            static fn (User $user): bool => str_starts_with($user->name->asString(), $command->prefix),
         ));
 
         return $found === [] ? new NoMatches($command->prefix) : new Matches($found);

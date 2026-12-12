@@ -26,7 +26,10 @@ final readonly class RespondWithUsers
     {
         $page = $listing['users'];
         $rows = array_map(
-            static fn (User $user): array => ['name' => $user->name, 'url' => '/users/' . rawurlencode($user->name)],
+            static fn (User $user): array => [
+                'name' => $user->name->asString(),
+                'url' => '/users/' . rawurlencode($user->name->asString()),
+            ],
             $page->users,
         );
         if ($listing['type'] === 'text/csv') {

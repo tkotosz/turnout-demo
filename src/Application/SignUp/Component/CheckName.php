@@ -6,14 +6,15 @@ namespace Turnout\Demo\Application\SignUp\Component;
 
 use Tkotosz\NoThrow\NoThrow;
 use Turnout\Demo\Application\SignUp\Data\NewUser;
-use Turnout\Demo\Application\SignUp\Error\Problem;
+use Turnout\Demo\Domain\InvalidValue;
+use Turnout\Demo\Domain\UserName;
 
-/** The name: at least 2 characters. */
+/** The name, made a UserName: at least 2 characters. */
 final readonly class CheckName
 {
     #[NoThrow]
-    public function __invoke(NewUser $form): string|Problem
+    public function __invoke(NewUser $form): UserName|InvalidValue
     {
-        return strlen($form->name) >= 2 ? $form->name : new Problem('at least 2 characters');
+        return UserName::from($form->name);
     }
 }

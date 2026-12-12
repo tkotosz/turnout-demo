@@ -19,6 +19,8 @@ final readonly class RespondWithUser
     {
         // kept by the one client only (an email address), asked about again each time: a client
         // sending its ETag back gets 304 when the user has not changed
-        return $this->respond->cached($this->respond->json(200, ['name' => $user->name, 'email' => $user->email]));
+        return $this->respond->cached(
+            $this->respond->json(200, ['name' => $user->name->asString(), 'email' => $user->email->asString()]),
+        );
     }
 }

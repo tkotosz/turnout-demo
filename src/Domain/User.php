@@ -10,7 +10,7 @@ use Tkotosz\NoThrow\NoThrow;
 final readonly class User
 {
     #[NoThrow]
-    public function __construct(public string $name, public string $email)
+    public function __construct(public UserName $name, public EmailAddress $email)
     {
     }
 }

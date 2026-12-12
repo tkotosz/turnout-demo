@@ -15,21 +15,30 @@ use Turnout\Demo\Application\SignUp\Component\SaveAccount;
 use Turnout\Demo\Application\SignUp\Data\Account;
 use Turnout\Demo\Application\SignUp\Data\NewUser;
 use Turnout\Demo\Application\SignUp\Data\ValidSignUp;
-use Turnout\Demo\Application\SignUp\Error\Problem;
+use Turnout\Demo\Domain\EmailAddress;
+use Turnout\Demo\Domain\InvalidValue;
 use Turnout\Demo\Domain\User;
 use Turnout\Demo\Domain\UserAlreadyExists;
+use Turnout\Demo\Domain\UserName;
 use Turnout\Demo\Infrastructure\InMemoryPasswords;
 use Turnout\Demo\Infrastructure\InMemoryUsers;
+use Turnout\Demo\Tests\TestUser;
 
 /** The sign-up's components, each on its own: no pipeline, no request. */
 final class ComponentsTest extends TestCase
 {
-    public function testEachCheckGivesItsFieldOrAProblem(): void
+    public function testEachCheckGivesItsValueOrWhatIsWrong(): void
     {
         $good = new NewUser('grace', 'grace@example.com', 'correct horse', 'correct horse', 'yes');
         $bad = new NewUser('g', 'grace', 'short', 'other', 'no');
 
-        self::assertSame(['grace', 'grace@example.com', 'correct horse', 'correct horse', true], [
+        self::assertEquals([
+            UserName::from('grace'),
+            EmailAddress::from('grace@example.com'),
+            'correct horse',
+            'correct horse',
+            true,
+        ], [
             new CheckName()($good),
             new CheckEmail()($good),
             new CheckPassword()($good),
@@ -37,11 +46,11 @@ final class ComponentsTest extends TestCase
             new CheckTerms()($good),
         ]);
         self::assertEquals([
-            new Problem('at least 2 characters'),
-            new Problem('an email address, with an @'),
-            new Problem('at least 8 characters'),
-            new Problem('the same password, typed again'),
-            new Problem('accepted'),
+            new InvalidValue('at least 2 characters'),
+            new InvalidValue('an email address, with an @'),
+            new InvalidValue('at least 8 characters'),
+            new InvalidValue('the same password, typed again'),
+            new InvalidValue('accepted'),
         ], [
             new CheckName()($bad),
             new CheckEmail()($bad),
@@ -53,11 +62,13 @@ final class ComponentsTest extends TestCase
 
     public function testTheCheckedFieldsMakeAnAccount(): void
     {
+        $grace = TestUser::of('grace', 'grace@example.com');
+
         $account = new NewAccount()(
-            new ValidSignUp('grace', 'grace@example.com', 'correct horse', 'correct horse', terms: true),
+            new ValidSignUp($grace->name, $grace->email, 'correct horse', 'correct horse', terms: true),
         );
 
-        self::assertEquals(new Account(new User('grace', 'grace@example.com'), 'correct horse'), $account);
+        self::assertEquals(new Account($grace, 'correct horse'), $account);
     }
 
     public function testSavingAnAccountKeepsTheUserAndTheirPassword(): void
@@ -66,20 +77,21 @@ final class ComponentsTest extends TestCase
         $passwords = new InMemoryPasswords();
 
         $saved = new SaveAccount($users, $passwords)(
-            new Account(new User('grace', 'grace@example.com'), 'correct horse'),
+            new Account(TestUser::of('grace', 'grace@example.com'), 'correct horse'),
         );
 
-        self::assertEquals(new User('grace', 'grace@example.com'), $saved);
+        self::assertEquals(TestUser::of('grace', 'grace@example.com'), $saved);
         self::assertEquals([$saved], $users->all());
         self::assertTrue($passwords->matches('grace', 'correct horse'));
     }
 
     public function testAnEmailTakenKeepsNeither(): void
     {
-        $users = new InMemoryUsers([new User('ada', 'ada@example.com')]);
+        $users = new InMemoryUsers([TestUser::of('ada', 'ada@example.com')]);
         $passwords = new InMemoryPasswords();
 
-        $taken = new SaveAccount($users, $passwords)(new Account(new User('ada2', 'ada@example.com'), 'correct horse'));
+        $ada2 = TestUser::of('ada2', 'ada@example.com');
+        $taken = new SaveAccount($users, $passwords)(new Account($ada2, 'correct horse'));
 
         self::assertEquals(new UserAlreadyExists('ada@example.com'), $taken);
         self::assertFalse($passwords->matches('ada2', 'correct horse'));
@@ -90,7 +102,7 @@ final class ComponentsTest extends TestCase
         $this->expectExceptionMessageIsOrContains('the user store is down');
 
         new SaveAccount(new InMemoryUsers(up: false), new InMemoryPasswords())(
-            new Account(new User('grace', 'grace@example.com'), 'x'),
+            new Account(TestUser::of('grace', 'grace@example.com'), 'x'),
         );
     }
 }

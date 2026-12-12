@@ -33,7 +33,8 @@ case, step and handler their pipelines name by class.
 
 ```
 src/
-  Domain/           User, the ports (Users, Passwords, Tokens, Log) and the errors they give
+  Domain/           User and its values (UserName, EmailAddress: made valid or not at all), the ports
+                    (Users, Passwords, Tokens, Log) and the errors they give
   Application/<UseCase>/
     <UseCase>.php   makes its pipeline: a command in, a domain result or domain errors out
     Component/      its steps and handlers, each a small class
@@ -104,10 +105,10 @@ broken (500).
 
 | Endpoint | Route | Use case | What it shows |
 |---|---|---|---|
-| `SignUpEndpoint` | `POST /users` | `SignUp` | the request (a form or JSON) read into `NewUser` (`MapRequest`); every field checked at once (`validateAll`), the checked fields made into a `ValidSignUp` (`into`); a conflict noted by a pipeline of its own (`tee` to a log that can be down) |
+| `SignUpEndpoint` | `POST /users` | `SignUp` | the request (a form or JSON) read into `NewUser` (`MapRequest`); every field checked at once (`validateAll`), the name and email address made value objects, the checked fields a `ValidSignUp` (`into`); a conflict noted by a pipeline of its own (`tee` to a log that can be down) |
 | `ImportUsersEndpoint` | `POST /users/import` | `ImportUsers` | signed in (`Authenticate`); rows read from JSON; every row checked at once (`validateEach`); each saved (`each`), the first conflict stopping it |
 | `ListUsersEndpoint` | `GET /users?page=2` | `ListUsers` | JSON or CSV by `Accept` (`Negotiate`, 406 otherwise), the type and a page of users side by side (`all`), `Link` to the next and the previous page; the listing audited on the way (`tee`) |
-| `GetUserEndpoint` | `GET /users/{name}` | `GetUser` | the route's parameter read into `UserName`; not found, 404; the answer cached (`ETag`: a client that has it gets 304) |
+| `GetUserEndpoint` | `GET /users/{name}` | `GetUser` | the route's parameter read into `UserByName`; not found, 404; the answer cached (`ETag`: a client that has it gets 304) |
 | `CompareUsersEndpoint` | `GET /compare/{first}/{second}` | `CompareUsers` | both users found (`all`), the first not found stopping it |
 | `DeleteUserEndpoint` | `DELETE /users/{name}` | `DeleteUser` | signed in; authorization in the use case: one's own account only (`NotYourAccount`, 403) |
 | `SignInEndpoint` | `POST /session` | `SignIn` | a name and password checked by the use case; a session started, its id in a cookie |

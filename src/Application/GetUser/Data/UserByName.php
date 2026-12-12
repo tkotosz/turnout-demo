@@ -7,7 +7,7 @@ namespace Turnout\Demo\Application\GetUser\Data;
 use Tkotosz\NoThrow\NoThrow;
 
 /** The name of the user asked for. */
-final readonly class UserName
+final readonly class UserByName
 {
     /** @param non-empty-string $name */
     #[NoThrow]

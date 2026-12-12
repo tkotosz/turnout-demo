@@ -16,6 +16,7 @@ use Turnout\Demo\Domain\UserAlreadyExists;
 use Turnout\Demo\Infrastructure\InMemoryLog;
 use Turnout\Demo\Infrastructure\InMemoryUsers;
 use Turnout\Demo\Tests\TestContainer;
+use Turnout\Demo\Tests\TestUser;
 use Turnout\Pipelines;
 
 /** What the sign-up and the import share: saving a user, and a conflict noted in the log. */
@@ -23,10 +24,11 @@ final class ComponentsTest extends TestCase
 {
     public function testAUserIsSavedOrTheirEmailIsTaken(): void
     {
-        $save = new SaveUser(new InMemoryUsers([new User('ada', 'ada@example.com')]));
+        $save = new SaveUser(new InMemoryUsers([TestUser::of('ada', 'ada@example.com')]));
 
-        self::assertEquals(new User('grace', 'grace@example.com'), $save(new User('grace', 'grace@example.com')));
-        self::assertEquals(new UserAlreadyExists('ada@example.com'), $save(new User('ada2', 'ada@example.com')));
+        $grace = TestUser::of('grace', 'grace@example.com');
+        self::assertEquals($grace, $save($grace));
+        self::assertEquals(new UserAlreadyExists('ada@example.com'), $save(TestUser::of('ada2', 'ada@example.com')));
     }
 
     public function testAConflictIsLogged(): void

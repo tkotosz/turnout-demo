@@ -7,13 +7,14 @@ namespace Turnout\Demo\Tests\Ports\Cli;
 use PHPUnit\Framework\TestCase;
 use Turnout\Console\Outcome;
 use Turnout\Demo\Application\SignUp\Data\NewUser;
-use Turnout\Demo\Application\SignUp\Error\Problem;
 use Turnout\Demo\Application\SignUp\SignUp;
+use Turnout\Demo\Domain\InvalidValue;
 use Turnout\Demo\Domain\User;
 use Turnout\Demo\Domain\UserAlreadyExists;
 use Turnout\Demo\Presentation\Cli\SignUp\SignUpCommand;
 use Turnout\Demo\Presentation\Cli\SignUp\SignUpInput;
 use Turnout\Demo\Tests\TestContainer;
+use Turnout\Demo\Tests\TestUser;
 use Turnout\Pipeline\Invalid;
 use Turnout\Pipelines;
 use Turnout\Testing\StandIn;
@@ -26,7 +27,7 @@ final class SignUpCommandTest extends TestCase
 {
     public function testTheUserMadeIsSaid(): void
     {
-        $signUp = StandIn::giving(new User('grace', 'grace@example.com'));
+        $signUp = StandIn::giving(TestUser::of('grace', 'grace@example.com'));
 
         $outcome = self::command(new SignUpInput('grace', 'grace@example.com', 'correct horse', terms: true), $signUp);
 
@@ -39,7 +40,10 @@ final class SignUpCommandTest extends TestCase
 
     public function testEveryProblemIsAUsageErrorByField(): void
     {
-        $problems = new Invalid(['name' => new Problem('at least 2 characters'), 'terms' => new Problem('accepted')]);
+        $problems = new Invalid([
+            'name' => new InvalidValue('at least 2 characters'),
+            'terms' => new InvalidValue('accepted'),
+        ]);
 
         $outcome = self::command(new SignUpInput('g', 'g@example.com', 'correct horse'), StandIn::giving($problems));
 

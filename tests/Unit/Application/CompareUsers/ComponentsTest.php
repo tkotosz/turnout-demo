@@ -12,6 +12,7 @@ use Turnout\Demo\Application\CompareUsers\Data\Pair;
 use Turnout\Demo\Domain\User;
 use Turnout\Demo\Domain\UserNotFound;
 use Turnout\Demo\Infrastructure\InMemoryUsers;
+use Turnout\Demo\Tests\TestUser;
 
 /** The comparison's components, each on its own. */
 final class ComponentsTest extends TestCase
@@ -19,18 +20,18 @@ final class ComponentsTest extends TestCase
     public function testEachUserOfThePairIsFound(): void
     {
         $pair = new Pair('ada', 'bob');
-        $users = new InMemoryUsers([new User('ada', 'ada@example.com')]);
+        $users = new InMemoryUsers([TestUser::of('ada', 'ada@example.com')]);
 
-        self::assertEquals(new User('ada', 'ada@example.com'), new FindCompared($users, 'first')($pair));
+        self::assertEquals(TestUser::of('ada', 'ada@example.com'), new FindCompared($users, 'first')($pair));
         self::assertEquals(new UserNotFound('bob'), new FindCompared($users, 'second')($pair));
         self::assertSame('Find the second user', (string) new FindCompared($users, 'second'));
     }
 
     public function testTwoUsersSideBySide(): void
     {
-        $ada = new User('ada', 'ada@example.com');
-        $grace = new User('grace', 'grace@example.com');
-        $alan = new User('alan', 'alan@example.org');
+        $ada = TestUser::of('ada', 'ada@example.com');
+        $grace = TestUser::of('grace', 'grace@example.com');
+        $alan = TestUser::of('alan', 'alan@example.org');
 
         self::assertEquals(new Comparison($ada, $grace, true), new Compare()(['first' => $ada, 'second' => $grace]));
         self::assertFalse(new Compare()(['first' => $ada, 'second' => $alan])->sameDomain);

@@ -19,6 +19,7 @@ use Turnout\Demo\Infrastructure\InMemoryUsers;
 use Turnout\Demo\Presentation\Http\DeleteMatchingUsers\ConfirmationToken;
 use Turnout\Demo\Presentation\Http\DeleteMatchingUsers\DeleteMatchingUsersEndpoint;
 use Turnout\Demo\Tests\TestContainer;
+use Turnout\Demo\Tests\TestUser;
 use Turnout\Pipelines;
 use Turnout\Testing\Requests;
 use Turnout\Testing\Responses;
@@ -72,7 +73,7 @@ final class DeleteMatchingUsersEndpointTest extends TestCase
     public function testTheQuestionIsAnsweredByTheTokenTheRequestSendsBack(): void
     {
         $container = TestContainer::create([
-            Users::class => new InMemoryUsers([AdaToken::user(), new User('alan', 'alan@example.org')]),
+            Users::class => new InMemoryUsers([AdaToken::user(), TestUser::of('alan', 'alan@example.org')]),
             Tokens::class => new FixedTokens(['t-ada' => 'ada']),
         ]);
         $delete = $container->get(Pipelines::class)->resolve(DeleteMatchingUsersEndpoint::class);

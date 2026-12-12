@@ -6,14 +6,15 @@ namespace Turnout\Demo\Application\SignUp\Component;
 
 use Tkotosz\NoThrow\NoThrow;
 use Turnout\Demo\Application\SignUp\Data\NewUser;
-use Turnout\Demo\Application\SignUp\Error\Problem;
+use Turnout\Demo\Domain\EmailAddress;
+use Turnout\Demo\Domain\InvalidValue;
 
-/** The email address: with an @, at least. */
+/** The email address, made an EmailAddress: with an @, at least. */
 final readonly class CheckEmail
 {
     #[NoThrow]
-    public function __invoke(NewUser $form): string|Problem
+    public function __invoke(NewUser $form): EmailAddress|InvalidValue
     {
-        return str_contains($form->email, '@') ? $form->email : new Problem('an email address, with an @');
+        return EmailAddress::from($form->email);
     }
 }

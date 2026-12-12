@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Turnout\Demo\Application\GetUser\Component;
 
-use Turnout\Demo\Application\GetUser\Data\UserName;
+use Turnout\Demo\Application\GetUser\Data\UserByName;
 use Turnout\Demo\Domain\User;
 use Turnout\Demo\Domain\UserNotFound;
 use Turnout\Demo\Domain\Users;
@@ -16,7 +16,7 @@ final readonly class FindUser
     {
     }
 
-    public function __invoke(UserName $wanted): User|UserNotFound
+    public function __invoke(UserByName $wanted): User|UserNotFound
     {
         return $this->users->find($wanted->name);
     }

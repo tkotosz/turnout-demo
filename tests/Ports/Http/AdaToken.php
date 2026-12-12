@@ -12,6 +12,7 @@ use Turnout\Demo\Domain\Users;
 use Turnout\Demo\Infrastructure\FixedTokens;
 use Turnout\Demo\Infrastructure\InMemoryUsers;
 use Turnout\Demo\Tests\TestContainer;
+use Turnout\Demo\Tests\TestUser;
 
 /**
  * For an endpoint behind `Authenticate`: a container where `t-ada` is ada's API token, and ada a
@@ -22,7 +23,7 @@ final class AdaToken
 {
     public static function user(): User
     {
-        return new User('ada', 'ada@example.com');
+        return TestUser::of('ada', 'ada@example.com');
     }
 
     public static function container(): Container

@@ -17,12 +17,6 @@ final readonly class Compare
     {
         ['first' => $first, 'second' => $second] = $users;
 
-        return new Comparison($first, $second, self::domain($first) === self::domain($second));
-    }
-
-    #[NoThrow]
-    private static function domain(User $user): string
-    {
-        return explode('@', $user->email, 2)[1] ?? '';
+        return new Comparison($first, $second, $first->email->domain() === $second->email->domain());
     }
 }

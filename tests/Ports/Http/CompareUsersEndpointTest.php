@@ -13,6 +13,7 @@ use Turnout\Demo\Domain\User;
 use Turnout\Demo\Domain\UserNotFound;
 use Turnout\Demo\Presentation\Http\CompareUsers\CompareUsersEndpoint;
 use Turnout\Demo\Tests\TestContainer;
+use Turnout\Demo\Tests\TestUser;
 use Turnout\Pipelines;
 use Turnout\Testing\Requests;
 use Turnout\Testing\Responses;
@@ -29,7 +30,7 @@ final class CompareUsersEndpointTest extends TestCase
     public function testTheComparisonIsAnswered200(): void
     {
         $compareUsers = StandIn::giving(
-            new Comparison(new User('ada', 'ada@example.com'), new User('alan', 'alan@example.org'), false),
+            new Comparison(TestUser::of('ada', 'ada@example.com'), TestUser::of('alan', 'alan@example.org'), false),
         );
 
         $answer = self::send(Requests::get('/compare/ada/alan'), $compareUsers);

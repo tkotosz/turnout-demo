@@ -15,13 +15,16 @@ final readonly class SayImported
     #[NoThrow]
     public function __invoke(array $users): Outcome
     {
-        $names = implode(', ', array_map(static fn (User $user): string => $user->name, $users));
+        $names = [];
+        foreach ($users as $user) {
+            $names[] = $user->name->asString();
+        }
 
         return Outcome::success(sprintf(
             'Imported %d user%s%s',
             count($users),
             count($users) === 1 ? '' : 's',
-            $users === [] ? '.' : ": $names.",
+            $users === [] ? '.' : ': ' . implode(', ', $names) . '.',
         ));
     }
 }

@@ -11,13 +11,14 @@ use Turnout\Demo\Application\SignIn\Error\WrongCredentials;
 use Turnout\Demo\Domain\User;
 use Turnout\Demo\Infrastructure\InMemoryPasswords;
 use Turnout\Demo\Infrastructure\InMemoryUsers;
+use Turnout\Demo\Tests\TestUser;
 
 /** Signing in's component on its own. */
 final class ComponentsTest extends TestCase
 {
     public function testTheUserWhoseNameAndPasswordTheseAre(): void
     {
-        $ada = new User('ada', 'ada@example.com');
+        $ada = TestUser::of('ada', 'ada@example.com');
         $check = new CheckCredentials(new InMemoryUsers([$ada]), new InMemoryPasswords(['ada' => 'analytical engine']));
         $wrong = new WrongCredentials();
 
