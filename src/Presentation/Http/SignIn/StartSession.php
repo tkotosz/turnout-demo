@@ -24,7 +24,7 @@ final readonly class StartSession
     {
         return $this->cookie->set(
             $this->respond->json(200, ['name' => $user->name->asString()]),
-            $this->sessions->start($user->name->asString()),
+            $this->sessions->start($user->id->asString()),
         );
     }
 }

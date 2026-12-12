@@ -14,9 +14,11 @@ use Turnout\Demo\Infrastructure\Sqlite\Database;
 use Turnout\Demo\Infrastructure\Sqlite\Migrations;
 use Turnout\Demo\Infrastructure\Sqlite\SqlitePasswords;
 use Turnout\Demo\Infrastructure\Sqlite\SqliteUsers;
+use Turnout\Demo\Presentation\Cli\Database\AddSampleUsers;
 use Turnout\Demo\Tests\TestUser;
 
 use function Safe\chmod;
+use function Safe\copy;
 use function Safe\mkdir;
 use function Safe\rmdir;
 use function Safe\touch;
@@ -41,7 +43,7 @@ final class SqliteTest extends TestCase
     {
         self::assertSame([], new Migrations($this->pdo, dirname(__DIR__, 3) . '/migrations')->run(), 'run already');
         self::assertSame(
-            ['001-users', '002-passwords'],
+            ['001-users', '002-passwords', '003-user-ids'],
             new Migrations(Database::open(':memory:'), dirname(__DIR__, 3) . '/migrations')->run(),
         );
     }
@@ -73,10 +75,10 @@ final class SqliteTest extends TestCase
     public function testPasswordsAreKeptAsHashes(): void
     {
         new SqliteUsers($this->pdo)->add(TestUser::of('ada', 'ada@example.com'));
-        new SqlitePasswords($this->pdo)->keep('ada', 'analytical engine');
+        new SqlitePasswords($this->pdo)->keep(TestUser::id('ada'), 'analytical engine');
 
-        $hash = $this->pdo->prepare('SELECT hash FROM passwords WHERE user = ?');
-        $hash->execute(['ada']);
+        $hash = $this->pdo->prepare('SELECT hash FROM passwords WHERE user_id = ?');
+        $hash->execute([TestUser::id('ada')->asString()]);
         self::assertStringStartsWith('$2y$', (string) $hash->fetchColumn(), 'a hash, not the password');
     }
 
@@ -84,15 +86,61 @@ final class SqliteTest extends TestCase
     {
         $users = new SqliteUsers($this->pdo);
         $users->add(TestUser::of('ada', 'ada@example.com'));
-        new SqlitePasswords($this->pdo)->keep('ada', 'analytical engine');
-        $users->remove('ada');
+        new SqlitePasswords($this->pdo)->keep(TestUser::id('ada'), 'analytical engine');
+        $users->remove(TestUser::id('ada'));
 
-        self::assertFalse(new SqlitePasswords($this->pdo)->matches('ada', 'analytical engine'));
+        self::assertFalse(new SqlitePasswords($this->pdo)->matches(TestUser::id('ada'), 'analytical engine'));
+    }
+
+    public function testTheUsersKeptBeforeIdsAreKeptWithTheirPasswords(): void
+    {
+        $folder = sys_get_temp_dir() . '/demo-migrations-' . bin2hex(random_bytes(4));
+        mkdir($folder);
+        $migrations = dirname(__DIR__, 3) . '/migrations';
+        foreach (['001-users', '002-passwords'] as $name) {
+            copy("$migrations/$name.sql", "$folder/$name.sql");
+        }
+        $pdo = Database::open(':memory:');
+        new Migrations($pdo, $folder)->run();
+        $before = ['ada' => 'ada@example.com', 'alan' => 'alan@example.org', 'grace' => 'grace@example.com'];
+        foreach ($before as $name => $email) {
+            $pdo->prepare('INSERT INTO users (name, email) VALUES (?, ?)')->execute([$name, $email]);
+            $pdo->prepare('INSERT INTO passwords (user, hash) VALUES (?, ?)')
+                ->execute([$name, password_hash("$name's password", PASSWORD_BCRYPT, ['cost' => 4])]);
+        }
+        unlink("$folder/001-users.sql");
+        unlink("$folder/002-passwords.sql");
+        rmdir($folder);
+
+        self::assertSame(['003-user-ids'], new Migrations($pdo, $migrations)->run());
+
+        $users = new SqliteUsers($pdo);
+        $passwords = new SqlitePasswords($pdo);
+        $all = $users->all();
+        $ids = array_unique(array_map(static fn (User $user): string => $user->id->asString(), $all));
+        self::assertCount(3, $all, 'every user kept');
+        self::assertCount(3, $ids, 'each with an id of its own');
+        foreach ($all as $user) {
+            self::assertTrue($passwords->matches($user->id, "{$user->name->asString()}'s password"));
+        }
+        $ada = $users->find('ada');
+        $alan = $users->find('alan');
+        self::assertInstanceOf(User::class, $ada);
+        self::assertInstanceOf(User::class, $alan);
+        self::assertSame(AddSampleUsers::ADA, $ada->id->asString(), 'the id db:seed gives ada');
+        self::assertSame(AddSampleUsers::ALAN, $alan->id->asString(), 'the id db:seed gives alan');
+        $foreignKeys = $pdo->prepare('PRAGMA foreign_key_check');
+        $foreignKeys->execute();
+        self::assertSame([], $foreignKeys->fetchAll(), 'every password refers to a user');
+
+        $users->remove($ada->id);
+        self::assertFalse($passwords->matches($ada->id, "ada's password"), 'a user\'s password goes with them');
     }
 
     public function testARowThatIsNotAValidUserIsAnError(): void
     {
-        $this->pdo->exec("INSERT INTO users (name, email) VALUES ('a', 'a@example.com')");
+        $id = TestUser::id('a')->asString();
+        $this->pdo->exec("INSERT INTO users (id, name, email) VALUES ('$id', 'a', 'a@example.com')");
 
         $this->expectExceptionObject(new RuntimeException('The stored user "a" is not valid.'));
         new SqliteUsers($this->pdo)->find('a');

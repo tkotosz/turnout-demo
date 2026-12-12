@@ -11,6 +11,7 @@ declare(strict_types=1);
 //   php write.php [folder]          var/traces by default
 
 use Nyholm\Psr7\Factory\Psr17Factory;
+use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Symfony\Component\Console\Application;
 use Symfony\Component\Console\Input\StringInput;
@@ -25,13 +26,13 @@ use Turnout\Demo\Infrastructure\Sqlite\Migrations;
 use Turnout\Demo\Infrastructure\Sqlite\SqlitePasswords;
 use Turnout\Demo\Infrastructure\Sqlite\SqliteUsers;
 use Turnout\Demo\Presentation\Cli\Database\AddSampleUsers;
-use Turnout\Demo\Presentation\Http\DeleteMatchingUsers\ConfirmationToken;
 use Turnout\Http\Auth\InMemorySessions;
 use Turnout\Http\Auth\Sessions;
 use Turnout\Kernel;
 use Turnout\Trace\Keep;
 use Turnout\Trace\Traces;
 
+use function Safe\json_decode;
 use function Safe\preg_replace;
 
 require __DIR__ . '/vendor/autoload.php';
@@ -68,39 +69,56 @@ $signIn = $kernel->handle($form('/session', ['name' => 'ada', 'password' => 'ana
 $session = explode(';', $signIn->getHeaderLine('Set-Cookie'))[0];
 echo "POST /session: {$signIn->getStatusCode()} {$signIn->getBody()}\n";
 
-$requests = [
-    $form('/users', ['name' => 'grace', 'email' => 'grace@example.com', ...$password]),
-    $form('/users', ['name' => 'ada2', 'email' => 'ada@example.com', ...$password]),
-    $form('/users', ['name' => 'x', 'email' => 'nope']),
-    $json('/users', [
-        'name' => 'linus',
-        'email' => 'linus@example.com',
-        'password' => 'short',
-        'confirmPassword' => 'short',
-        'terms' => 'yes',
-    ]),
-    $json('/users/import', [
-        'rows' => [['name' => 'linus', 'email' => 'linus@example.com'], ['name' => 'y', 'email' => 'nope']],
-    ])->withHeader('Authorization', $token),
-    $json('/users/import', ['rows' => 'linus'])->withHeader('Authorization', $token),
-    $json('/users/import', ['rows' => []]),
-    // a deletion asked about (428, the users that match and their token), then confirmed by
-    // sending the token back (200)
-    $json('/users/delete-matching', ['prefix' => 'gr'])->withHeader('Authorization', $token),
-    $json('/users/delete-matching', ['prefix' => 'gr', 'confirm' => ConfirmationToken::of(['grace'])])
-        ->withHeader('Authorization', $token),
-    $factory->createServerRequest('GET', '/users'),
-    $factory->createServerRequest('GET', '/users')->withHeader('Accept', 'text/csv'),
-    $factory->createServerRequest('GET', '/users/bob'),
-    $factory->createServerRequest('GET', '/compare/ada/alan'),
-    $factory->createServerRequest('DELETE', '/users/alan')->withHeader('Cookie', $session),
-    $factory->createServerRequest('DELETE', '/session')->withHeader('Cookie', $session),
-    $factory->createServerRequest('GET', '/nowhere'),
-];
-foreach ($requests as $request) {
+$send = static function (ServerRequestInterface $request) use ($kernel): ResponseInterface {
     $response = $kernel->handle($request);
     echo $request->getMethod(), ' ', $request->getUri(), ': ',
         $response->getStatusCode(), ' ', $response->getBody(), "\n";
+
+    return $response;
+};
+
+foreach (
+    [
+        $form('/users', ['name' => 'grace', 'email' => 'grace@example.com', ...$password]),
+        $form('/users', ['name' => 'ada2', 'email' => 'ada@example.com', ...$password]),
+        $form('/users', ['name' => 'x', 'email' => 'nope']),
+        $json('/users', [
+            'name' => 'linus',
+            'email' => 'linus@example.com',
+            'password' => 'short',
+            'confirmPassword' => 'short',
+            'terms' => 'yes',
+        ]),
+        $json('/users/import', [
+            'rows' => [['name' => 'linus', 'email' => 'linus@example.com'], ['name' => 'y', 'email' => 'nope']],
+        ])->withHeader('Authorization', $token),
+        $json('/users/import', ['rows' => 'linus'])->withHeader('Authorization', $token),
+        $json('/users/import', ['rows' => []]),
+    ] as $request
+) {
+    $send($request);
+}
+
+// a deletion asked about (428, the users that match and their token), then confirmed by sending
+// back the token it gave (200)
+$asked = json_decode((string) $send(
+    $json('/users/delete-matching', ['prefix' => 'gr'])->withHeader('Authorization', $token),
+)->getBody(), true);
+$confirm = is_array($asked) && is_string($asked['confirm'] ?? null) ? $asked['confirm'] : '';
+$send($json('/users/delete-matching', ['prefix' => 'gr', 'confirm' => $confirm])->withHeader('Authorization', $token));
+
+foreach (
+    [
+        $factory->createServerRequest('GET', '/users'),
+        $factory->createServerRequest('GET', '/users')->withHeader('Accept', 'text/csv'),
+        $factory->createServerRequest('GET', '/users/bob'),
+        $factory->createServerRequest('GET', '/compare/ada/alan'),
+        $factory->createServerRequest('DELETE', '/users/alan')->withHeader('Cookie', $session),
+        $factory->createServerRequest('DELETE', '/session')->withHeader('Cookie', $session),
+        $factory->createServerRequest('GET', '/nowhere'),
+    ] as $request
+) {
+    $send($request);
 }
 
 // the user store down: saving a user throws, the exception becomes a BrokenPipe, answered with a 500

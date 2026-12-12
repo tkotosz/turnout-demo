@@ -30,13 +30,13 @@ final readonly class DeleteMatches
     public function __invoke(Matches $matches): Generator
     {
         $names = $matches->names();
-        $confirmed = yield from Ask::for(new ConfirmDeletion($names));
+        $confirmed = yield from Ask::for(new ConfirmDeletion($names, $matches->ids()));
         if ($confirmed !== true) {
-            return new DeletionNotConfirmed($names);
+            return new DeletionNotConfirmed($names, $matches->ids());
         }
-        foreach ($names as $i => $name) {
-            $this->users->remove($name);
-            yield new Progress($i + 1, count($names), 'Deleting users');
+        foreach ($matches->users as $i => $user) {
+            $this->users->remove($user->id);
+            yield new Progress($i + 1, count($matches->users), 'Deleting users');
         }
 
         return new DeletedUsers($names);

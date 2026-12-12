@@ -46,12 +46,14 @@ final class DeleteMatchingUsersEndpointTest extends TestCase
 
     public function testADeletionNotConfirmedIsAnswered428NamingTheUsers(): void
     {
-        $answer = self::send(self::deleting('a'), StandIn::giving(new DeletionNotConfirmed(['ada', 'alan'])));
+        $answer = self::send(self::deleting('a'), StandIn::giving(
+            new DeletionNotConfirmed(['ada', 'alan'], TestUser::ids('ada', 'alan')),
+        ));
 
         self::assertSame(
             [428, self::PROBLEM, '{"title":"Confirm the deletion","status":428,'
                 . '"detail":"2 users match: send the request again with \\"confirm\\" set to the token given.",'
-                . '"users":["ada","alan"],"confirm":"' . ConfirmationToken::of(['ada', 'alan']) . '"}'],
+                . '"users":["ada","alan"],"confirm":"' . ConfirmationToken::of(TestUser::ids('ada', 'alan')) . '"}'],
             self::answer($answer),
         );
     }
@@ -74,18 +76,20 @@ final class DeleteMatchingUsersEndpointTest extends TestCase
     {
         $container = TestContainer::create([
             Users::class => new InMemoryUsers([AdaToken::user(), TestUser::of('alan', 'alan@example.org')]),
-            Tokens::class => new FixedTokens(['t-ada' => 'ada']),
+            Tokens::class => new FixedTokens(['t-ada' => TestUser::id('ada')->asString()]),
         ]);
         $delete = $container->get(Pipelines::class)->resolve(DeleteMatchingUsersEndpoint::class);
-        $token = ConfirmationToken::of(['ada', 'alan']);
+        $token = ConfirmationToken::of(TestUser::ids('ada', 'alan'));
 
-        $other = $delete(self::deleting('a', ConfirmationToken::of(['ada'])));
+        $other = $delete(self::deleting('a', ConfirmationToken::of(TestUser::ids('ada'))));
+        $byName = $delete(self::deleting('a', ConfirmationToken::of(['ada', 'alan'])));
         $malformed = $delete(
             AdaToken::on(Requests::json('/users/delete-matching', ['prefix' => 'a', 'confirm' => ['ada']])),
         );
         $confirmed = $delete(self::deleting('a', $token));
 
         self::assertSame(428, Responses::status($other), 'the token of other users');
+        self::assertSame(428, Responses::status($byName), 'the names alone: users of those names made again differ');
         self::assertSame(422, Responses::status($malformed), 'confirm read with the rest of the input');
         self::assertSame([200, 'application/json', '{"deleted":["ada","alan"]}'], self::answer($confirmed));
         self::assertSame([], $container->get(Users::class)->all());

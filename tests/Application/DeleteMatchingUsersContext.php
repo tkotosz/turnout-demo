@@ -13,6 +13,7 @@ use Turnout\Demo\Application\DeleteMatchingUsers\Data\DeleteMatching;
 use Turnout\Demo\Application\DeleteMatchingUsers\DeleteMatchingUsers;
 use Turnout\Demo\Application\DeleteMatchingUsers\Error\DeletionNotConfirmed;
 use Turnout\Demo\Application\DeleteMatchingUsers\Error\NoMatches;
+use Turnout\Demo\Tests\TestUser;
 use Turnout\Pipeline\Answer;
 use Turnout\Pipeline\AnswersBy;
 use Turnout\Pipelines;
@@ -49,14 +50,16 @@ final class DeleteMatchingUsersContext implements Context
     public function deletingWasAsked(string $names): void
     {
         Assert::notNull($this->answers);
-        Assert::eq($this->answers->asked(), [new ConfirmDeletion(Names::listed($names))]);
+        $listed = Names::listed($names);
+        Assert::eq($this->answers->asked(), [new ConfirmDeletion($listed, TestUser::ids(...$listed))]);
         Assert::eq($this->lastResult->value, new DeletedUsers(Names::listed($names)));
     }
 
     #[Then('/^the deletion of (.+) is not confirmed$/')]
     public function theDeletionIsNotConfirmed(string $names): void
     {
-        Assert::eq($this->lastResult->value, new DeletionNotConfirmed(Names::listed($names)));
+        $listed = Names::listed($names);
+        Assert::eq($this->lastResult->value, new DeletionNotConfirmed($listed, TestUser::ids(...$listed)));
     }
 
     #[Then('no name starts with :prefix')]

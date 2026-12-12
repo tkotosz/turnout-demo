@@ -19,7 +19,9 @@ final class ComponentsTest extends TestCase
     public function testTheUserWhoseNameAndPasswordTheseAre(): void
     {
         $ada = TestUser::of('ada', 'ada@example.com');
-        $check = new CheckCredentials(new InMemoryUsers([$ada]), new InMemoryPasswords(['ada' => 'analytical engine']));
+        $passwords = new InMemoryPasswords();
+        $passwords->keep($ada->id, 'analytical engine');
+        $check = new CheckCredentials(new InMemoryUsers([$ada]), $passwords);
         $wrong = new WrongCredentials();
 
         self::assertSame($ada, $check(new NameAndPassword('ada', 'analytical engine')));

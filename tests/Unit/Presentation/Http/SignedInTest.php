@@ -28,7 +28,10 @@ final class SignedInTest extends TestCase
         $this->sessions = new InMemorySessions();
         $this->signedIn = new Authenticate(
             new InMemoryUsers([TestUser::of('ada', 'ada@example.com'), TestUser::of('alan', 'alan@example.org')]),
-            new FixedTokens(['t-alan' => 'alan', 't-gone' => 'bob']),
+            new FixedTokens([
+                't-alan' => TestUser::id('alan')->asString(),
+                't-gone' => TestUser::id('bob')->asString(),
+            ]),
             $this->sessions,
             SessionCookie::named('session'),
         );
@@ -48,7 +51,7 @@ final class SignedInTest extends TestCase
 
     public function testByASessionsCookie(): void
     {
-        $session = $this->sessions->start('ada');
+        $session = $this->sessions->start(TestUser::id('ada')->asString());
 
         $signedIn = ($this->signedIn)(
             Requests::matched(Requests::to('DELETE', '/session')->withHeader('Cookie', "session=$session->id")),
@@ -56,6 +59,17 @@ final class SignedInTest extends TestCase
 
         self::assertInstanceOf(Authenticated::class, $signedIn);
         self::assertSame('ada', $signedIn->user->name->asString());
+    }
+
+    public function testASessionFromBeforeUsersHadIdsHasEnded(): void
+    {
+        $session = $this->sessions->start('ada');
+
+        $refused = ($this->signedIn)(
+            Requests::matched(Requests::to('DELETE', '/session')->withHeader('Cookie', "session=$session->id")),
+        );
+
+        self::assertEquals(new Unauthenticated('The session has ended: sign in again.'), $refused);
     }
 
     public function testOtherwiseWhyNot(): void

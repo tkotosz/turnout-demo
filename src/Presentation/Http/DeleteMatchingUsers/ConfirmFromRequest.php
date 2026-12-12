@@ -25,7 +25,7 @@ final readonly class ConfirmFromRequest
                 ConfirmDeletion::class,
                 static fn (ConfirmDeletion $question): ?bool => $confirm === null
                     ? null
-                    : hash_equals(ConfirmationToken::of($question->names), $confirm),
+                    : hash_equals(ConfirmationToken::of($question->ids), $confirm),
             ),
         ];
     }

@@ -10,7 +10,15 @@ use RuntimeException;
 interface Users
 {
     /**
-     * Keeps a new user; one whose email address is taken is not.
+     * An id no user has yet, for a new one.
+     *
+     * @throws RuntimeException no random data to make it from
+     */
+    public function nextId(): UserId;
+
+    /**
+     * Keeps a new user; one whose email address is taken is not. A user of a name already kept
+     * replaces it, keeping its id: the user kept is given back, with that id.
      *
      * @throws RuntimeException the store is down
      */
@@ -42,9 +50,20 @@ interface Users
      */
     public function count(): int;
 
-    /** @throws RuntimeException the store is down */
+    /**
+     * The user of this name: how a request names one.
+     *
+     * @throws RuntimeException the store is down
+     */
     public function find(string $name): User|UserNotFound;
 
+    /**
+     * The user of this id; none when it was removed.
+     *
+     * @throws RuntimeException the store is down
+     */
+    public function get(UserId $id): ?User;
+
     /** @throws RuntimeException the store is down */
-    public function remove(string $name): void;
+    public function remove(UserId $id): void;
 }

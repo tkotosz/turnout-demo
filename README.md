@@ -33,8 +33,8 @@ case, step and handler their pipelines name by class.
 
 ```
 src/
-  Domain/           User and its values (UserName, EmailAddress: made valid or not at all), the ports
-                    (Users, Passwords, Tokens, Log) and the errors they give
+  Domain/           User and its values (UserId, UserName, EmailAddress: made valid or not at all),
+                    the ports (Users, Passwords, Tokens, Log) and the errors they give
   Application/<UseCase>/
     <UseCase>.php   makes its pipeline: a command in, a domain result or domain errors out
     Component/      its steps and handlers, each a small class
@@ -136,14 +136,16 @@ Pipeline::for(SignUpInput::class, 'Sign up command')   // users:sign-up <name> <
 | `db:seed` | none | the sample users added: ada and alan |
 | `users:delete-matching <prefix> [--yes]` | `DeleteMatchingUsers` | a step that asks in the middle of its work (`#[Effects]`): the users that match listed, then confirmed on the terminal (`AnswersQuestions`) or by `--yes`; its progress drawn as a bar; without a terminal and `--yes`, nothing deleted (exit code 2) |
 
-`DeleteMatchingUsers` asks its question as a value (`yield from Ask::for(new ConfirmDeletion($names))`)
-and knows nothing of who answers. Over HTTP the answer comes with the request: the first
-`POST /users/delete-matching` gets 428 with the users that match and a token for them; the same
-request sending the token back (`"confirm": "…"`) deletes them. The endpoint reads `confirm` with
-the rest of its input and runs the use case in
-`Pipeline::answering(ConfirmFromRequest::class, DeleteWhatTheRequestConfirms::class)`: the answers
-made from the request (yes only for the token of exactly the users found), for the part of the
-endpoint that makes the use case's command and runs it.
+`DeleteMatchingUsers` asks its question as a value
+(`yield from Ask::for(new ConfirmDeletion($names, $ids))`) and knows nothing of who answers. Over
+HTTP the answer comes with the request: the first `POST /users/delete-matching` gets 428 with the
+users that match and a token for them; the same request sending the token back (`"confirm": "…"`)
+deletes them. The token is of the users' ids, not their names: users deleted and made again under
+the same names are asked about again. The endpoint reads `confirm` with the rest of its input and
+runs the use case in `Pipeline::answering(ConfirmFromRequest::class,
+DeleteWhatTheRequestConfirms::class)`: the answers made from the request (yes only for the token of
+exactly the users found), for the part of the endpoint that makes the use case's command and runs
+it.
 
 The one typing a command runs the application: no one signs in, and something broken is told
 with what broke.
@@ -220,9 +222,9 @@ curl -b jar -X DELETE http://127.0.0.1:8000/users/alan      # 403: ada's own acc
 curl -H 'Authorization: Bearer demo-token-alan' -H 'Content-Type: application/json' \
      -d '{"rows": [{"name": "grace", "email": "grace@example.com"}]}' http://127.0.0.1:8000/users/import
 curl -H 'Authorization: Bearer demo-token-alan' -H 'Content-Type: application/json' \
-     -d '{"prefix": "a"}' http://127.0.0.1:8000/users/delete-matching       # 428: users ["ada", "alan"], confirm "9834f0af…"
+     -d '{"prefix": "a"}' http://127.0.0.1:8000/users/delete-matching       # 428: users ["ada", "alan"], confirm "a38edff9…"
 curl -H 'Authorization: Bearer demo-token-alan' -H 'Content-Type: application/json' \
-     -d '{"prefix": "a", "confirm": "9834f0af05e51b9ec6696635ac31e4f0f2afaf8b92b454d94a0553ad4818083a"}' \
+     -d '{"prefix": "a", "confirm": "a38edff91c87c01e5f2f0d88f35977491b81882e67529aa9c48b694ae4e81ba3"}' \
      http://127.0.0.1:8000/users/delete-matching                            # 200: deleted
 ```
 

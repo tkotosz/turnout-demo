@@ -12,6 +12,7 @@ use PHPat\Selector\Selector;
 use PHPat\Selector\SelectorInterface;
 use PHPat\Test\Builder\Rule;
 use PHPat\Test\PHPat;
+use Random\RandomException;
 use RuntimeException;
 use Stringable;
 use Throwable;
@@ -72,6 +73,8 @@ final class Layers
                 Selector::classname(PDOStatement::class),
                 Selector::inNamespace('Safe\Exceptions'),
                 Selector::classname(RuntimeException::class),
+                // random data, for an id
+                Selector::classname(RandomException::class),
             )
             ->because('an adapter implements a domain interface; the ways in call the application');
     }

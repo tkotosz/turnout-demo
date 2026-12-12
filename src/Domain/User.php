@@ -6,11 +6,11 @@ namespace Turnout\Demo\Domain;
 
 use Tkotosz\NoThrow\NoThrow;
 
-/** A user: a name, unique, and an email address, unique too. */
+/** A user: an id, a name, unique, and an email address, unique too. */
 final readonly class User
 {
     #[NoThrow]
-    public function __construct(public UserName $name, public EmailAddress $email)
+    public function __construct(public UserId $id, public UserName $name, public EmailAddress $email)
     {
     }
 }

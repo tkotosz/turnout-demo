@@ -64,14 +64,40 @@ final class UsersTest extends TestCase
 
     /** @param Closure(): Users $adapter */
     #[DataProvider('adapters')]
-    public function testTheSameNameAgainReplacesTheUser(Closure $adapter): void
+    public function testTheSameNameAgainReplacesTheUserKeepingItsId(Closure $adapter): void
     {
         $users = $adapter();
-        $users->add(TestUser::of('ada', 'ada@example.com'));
-        $users->add(TestUser::of('ada', 'ada@other.com'));
+        $ada = TestUser::of('ada', 'ada@example.com');
+        $users->add($ada);
+        $again = TestUser::of('ada', 'ada@other.com');
 
-        self::assertEquals(TestUser::of('ada', 'ada@other.com'), $users->find('ada'));
+        $kept = $users->add(new User($users->nextId(), $again->name, $again->email));
+
+        self::assertEquals($again, $kept, 'ada\'s id, the new email address');
+        self::assertEquals($again, $users->find('ada'));
         self::assertSame(1, $users->count());
+    }
+
+    /** @param Closure(): Users $adapter */
+    #[DataProvider('adapters')]
+    public function testEachIdGivenIsNew(Closure $adapter): void
+    {
+        $users = $adapter();
+
+        self::assertFalse($users->nextId()->equals($users->nextId()));
+    }
+
+    /** @param Closure(): Users $adapter */
+    #[DataProvider('adapters')]
+    public function testAUserKeptIsGotById(Closure $adapter): void
+    {
+        $users = $adapter();
+        $ada = TestUser::of('ada', 'ada@example.com');
+        $users->add($ada);
+        $users->add(TestUser::of('alan', 'alan@example.org'));
+
+        self::assertEquals($ada, $users->get(TestUser::id('ada')));
+        self::assertNull($users->get(TestUser::id('bob')));
     }
 
     /** @param Closure(): Users $adapter */
@@ -97,8 +123,8 @@ final class UsersTest extends TestCase
         $users = $adapter();
         $users->add(TestUser::of('ada', 'ada@example.com'));
         $users->add(TestUser::of('alan', 'alan@example.org'));
-        $users->remove('ada');
-        $users->remove('bob'); // nobody: nothing happens
+        $users->remove(TestUser::id('ada'));
+        $users->remove(TestUser::id('bob')); // nobody: nothing happens
 
         self::assertEquals(new UserNotFound('ada'), $users->find('ada'));
         self::assertSame(['alan'], self::names($users->all()));

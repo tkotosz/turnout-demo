@@ -30,7 +30,7 @@ final class AdaToken
     {
         return TestContainer::create([
             Users::class => new InMemoryUsers([self::user()]),
-            Tokens::class => new FixedTokens(['t-ada' => 'ada']),
+            Tokens::class => new FixedTokens(['t-ada' => TestUser::id('ada')->asString()]),
         ]);
     }
 

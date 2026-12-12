@@ -7,6 +7,7 @@ namespace Turnout\Demo\Tests\Unit\Infrastructure;
 use PHPUnit\Framework\TestCase;
 use Turnout\Demo\Infrastructure\FixedTokens;
 use Turnout\Demo\Infrastructure\InMemoryLog;
+use Turnout\Demo\Tests\TestUser;
 
 /**
  * The in-memory adapters that have no real one beside them: tokens, the log. Users and passwords
@@ -16,9 +17,10 @@ final class AdaptersTest extends TestCase
 {
     public function testATokenIsOfItsUser(): void
     {
-        $tokens = new FixedTokens(['t-ada' => 'ada']);
+        $ada = TestUser::id('ada');
+        $tokens = new FixedTokens(['t-ada' => $ada->asString()]);
 
-        self::assertSame(['ada', null], [$tokens->user('t-ada'), $tokens->user('t-bob')]);
+        self::assertEquals([$ada, null], [$tokens->user('t-ada'), $tokens->user('t-bob')]);
     }
 
     public function testALogThatIsDownThrows(): void
