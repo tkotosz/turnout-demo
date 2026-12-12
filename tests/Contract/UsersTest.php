@@ -79,6 +79,18 @@ final class UsersTest extends TestCase
 
     /** @param Closure(): Users $adapter */
     #[DataProvider('adapters')]
+    public function testTheSameUserAgainIsKeptOnce(Closure $adapter): void
+    {
+        $users = $adapter();
+        $ada = TestUser::of('ada', 'ada@example.com');
+        $users->add($ada);
+
+        self::assertEquals($ada, $users->add($ada), 'db:seed run again: not a conflict');
+        self::assertEquals([$ada], $users->all());
+    }
+
+    /** @param Closure(): Users $adapter */
+    #[DataProvider('adapters')]
     public function testEachIdGivenIsNew(Closure $adapter): void
     {
         $users = $adapter();
