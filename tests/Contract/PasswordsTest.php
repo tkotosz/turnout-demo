@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Turnout\Demo\Tests\Contract;
 
+use Closure;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Turnout\Demo\Domain\Passwords;
@@ -21,7 +22,7 @@ use Turnout\Demo\Infrastructure\Sqlite\SqliteUsers;
  */
 final class PasswordsTest extends TestCase
 {
-    /** @return iterable<string, array{\Closure(): Passwords}> */
+    /** @return iterable<string, array{Closure(): Passwords}> */
     public static function adapters(): iterable
     {
         yield 'in memory' => [static fn (): Passwords => new InMemoryPasswords()];
@@ -36,9 +37,9 @@ final class PasswordsTest extends TestCase
         }];
     }
 
-    /** @param \Closure(): Passwords $adapter */
+    /** @param Closure(): Passwords $adapter */
     #[DataProvider('adapters')]
-    public function testThePasswordKeptMatchesAndNoOtherDoes(\Closure $adapter): void
+    public function testThePasswordKeptMatchesAndNoOtherDoes(Closure $adapter): void
     {
         $passwords = $adapter();
         $passwords->keep('ada', 'analytical engine');
@@ -49,9 +50,9 @@ final class PasswordsTest extends TestCase
         self::assertFalse($passwords->matches('bob', 'analytical engine'), 'nobody\'s');
     }
 
-    /** @param \Closure(): Passwords $adapter */
+    /** @param Closure(): Passwords $adapter */
     #[DataProvider('adapters')]
-    public function testAPasswordKeptAgainReplacesTheOldOne(\Closure $adapter): void
+    public function testAPasswordKeptAgainReplacesTheOldOne(Closure $adapter): void
     {
         $passwords = $adapter();
         $passwords->keep('ada', 'analytical engine');

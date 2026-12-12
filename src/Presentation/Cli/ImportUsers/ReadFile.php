@@ -6,9 +6,10 @@ namespace Turnout\Demo\Presentation\Cli\ImportUsers;
 
 use CuyZ\Valinor\Mapper\MappingError;
 use CuyZ\Valinor\MapperBuilder;
+use JsonException;
+use Safe\Exceptions\SafeExceptionInterface;
 use Turnout\Demo\Application\ImportUsers\Data\Import;
 use Turnout\Mapping\Problems;
-use Safe\Exceptions\SafeExceptionInterface;
 
 use function Safe\file_get_contents;
 
@@ -31,7 +32,7 @@ final readonly class ReadFile
         }
         try {
             $data = json_decode($text, true, 64, JSON_THROW_ON_ERROR);
-        } catch (\JsonException $e) {
+        } catch (JsonException $e) {
             return new UnreadableFile(['the file is not JSON: ' . $e->getMessage()]);
         }
         try {

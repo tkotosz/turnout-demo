@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Turnout\Demo\Tests\Ports\Cli;
 
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use Turnout\Console\NoInput;
 use Turnout\Console\Outcome;
 use Turnout\Demo\Application\ListUsers\Data\Listing;
@@ -37,7 +38,7 @@ final class ListUsersCommandTest extends TestCase
 
     public function testSomethingBrokeIsSaidWhereAndWhat(): void
     {
-        $broke = new BrokenPipe(new \RuntimeException('the store is down'), 'FindPage');
+        $broke = new BrokenPipe(new RuntimeException('the store is down'), 'FindPage');
 
         $outcome = self::command(new NoInput(), StandIn::giving($broke));
 

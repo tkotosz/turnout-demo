@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace Turnout\Demo\Application\Shared\Component;
 
+use Throwable;
 use Tkotosz\NoThrow\NoThrow;
+use Turnout\Demo\Application\Shared\Error\LogUnavailable;
 use Turnout\Demo\Domain\Log;
 use Turnout\Demo\Domain\UserAlreadyExists;
-use Turnout\Demo\Application\Shared\Error\LogUnavailable;
 
 /**
  * Logs an email address already taken: a dead end, the error goes on unchanged. Writing a log can
@@ -24,7 +25,7 @@ final readonly class LogConflict
     {
         try {
             $this->log->write("$e->email given again, already taken");
-        } catch (\Throwable $failure) {
+        } catch (Throwable $failure) {
             return new LogUnavailable($e, $failure->getMessage());
         }
 

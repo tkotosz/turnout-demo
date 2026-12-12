@@ -40,6 +40,7 @@
         "phpstan/phpstan-strict-rules": "^2.1",
         "phpstan/phpstan-webmozart-assert": "^2.0",
         "phpunit/phpunit": "^13.5",
+        "slevomat/coding-standard": "^8.32",
         "squizlabs/php_codesniffer": "^4.0",
         "thecodingmachine/phpstan-safe-rule": "^1.5",
         "tkotosz/container": "^1.0",
@@ -62,7 +63,8 @@
     "config": {
         "sort-packages": true,
         "allow-plugins": {
-            "php-http/discovery": false
+            "php-http/discovery": false,
+            "dealerdirect/phpcodesniffer-composer-installer": false
         }
     }
 }

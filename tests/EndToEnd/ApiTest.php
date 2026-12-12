@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Turnout\Demo\Tests\EndToEnd;
 
+use PDO;
 use PHPUnit\Framework\TestCase;
 use Turnout\Demo\Tests\TestDatabase;
 use Turnout\Http\Auth\InMemorySessions;
@@ -74,7 +75,7 @@ final class ApiTest extends TestCase
         return Kernel::boot(dirname(__DIR__, 2), [
             Traces::class => null,
             Sessions::class => new InMemorySessions(),
-            \PDO::class => TestDatabase::pdo(),
+            PDO::class => TestDatabase::pdo(),
             ...$services,
         ]);
     }

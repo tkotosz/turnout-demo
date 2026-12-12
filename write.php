@@ -10,22 +10,22 @@ declare(strict_types=1);
 // runs.
 //   php write.php [folder]          var/traces by default
 
+use Nyholm\Psr7\Factory\Psr17Factory;
+use Psr\Http\Message\ServerRequestInterface;
+use Symfony\Component\Console\Application;
+use Symfony\Component\Console\Input\StringInput;
+use Symfony\Component\Console\Output\BufferedOutput;
 use Turnout\Console\NoInput;
+use Turnout\Demo\Domain\Log;
+use Turnout\Demo\Domain\Users;
+use Turnout\Demo\Infrastructure\InMemoryLog;
+use Turnout\Demo\Infrastructure\InMemoryUsers;
 use Turnout\Demo\Infrastructure\Sqlite\Database;
 use Turnout\Demo\Infrastructure\Sqlite\Migrations;
 use Turnout\Demo\Infrastructure\Sqlite\SqlitePasswords;
 use Turnout\Demo\Infrastructure\Sqlite\SqliteUsers;
 use Turnout\Demo\Presentation\Cli\Database\AddSampleUsers;
 use Turnout\Demo\Presentation\Http\DeleteMatchingUsers\ConfirmationToken;
-use Nyholm\Psr7\Factory\Psr17Factory;
-use Psr\Http\Message\ServerRequestInterface;
-use Symfony\Component\Console\Application;
-use Symfony\Component\Console\Input\StringInput;
-use Symfony\Component\Console\Output\BufferedOutput;
-use Turnout\Demo\Domain\Log;
-use Turnout\Demo\Domain\Users;
-use Turnout\Demo\Infrastructure\InMemoryLog;
-use Turnout\Demo\Infrastructure\InMemoryUsers;
 use Turnout\Http\Auth\InMemorySessions;
 use Turnout\Http\Auth\Sessions;
 use Turnout\Kernel;

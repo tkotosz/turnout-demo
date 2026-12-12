@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Turnout\Demo\Infrastructure;
 
+use RuntimeException;
 use Turnout\Demo\Domain\User;
 use Turnout\Demo\Domain\UserAlreadyExists;
 use Turnout\Demo\Domain\UserNotFound;
@@ -74,11 +75,11 @@ final class InMemoryUsers implements Users
         unset($this->byName[$name]);
     }
 
-    /** @throws \RuntimeException when down */
+    /** @throws RuntimeException when down */
     private function check(): void
     {
         if (!$this->up) {
-            throw new \RuntimeException('the user store is down');
+            throw new RuntimeException('the user store is down');
         }
     }
 }

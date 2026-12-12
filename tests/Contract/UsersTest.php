@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Turnout\Demo\Tests\Contract;
 
+use Closure;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Turnout\Demo\Domain\User;
@@ -22,7 +23,7 @@ use Turnout\Demo\Infrastructure\Sqlite\SqliteUsers;
  */
 final class UsersTest extends TestCase
 {
-    /** @return iterable<string, array{\Closure(): Users}> */
+    /** @return iterable<string, array{Closure(): Users}> */
     public static function adapters(): iterable
     {
         yield 'in memory' => [static fn (): Users => new InMemoryUsers()];
@@ -34,9 +35,9 @@ final class UsersTest extends TestCase
         }];
     }
 
-    /** @param \Closure(): Users $adapter */
+    /** @param Closure(): Users $adapter */
     #[DataProvider('adapters')]
-    public function testAUserKeptIsFoundByName(\Closure $adapter): void
+    public function testAUserKeptIsFoundByName(Closure $adapter): void
     {
         $users = $adapter();
         $ada = new User('ada', 'ada@example.com');
@@ -46,9 +47,9 @@ final class UsersTest extends TestCase
         self::assertEquals(new UserNotFound('bob'), $users->find('bob'));
     }
 
-    /** @param \Closure(): Users $adapter */
+    /** @param Closure(): Users $adapter */
     #[DataProvider('adapters')]
-    public function testAnEmailAddressTakenIsNotKept(\Closure $adapter): void
+    public function testAnEmailAddressTakenIsNotKept(Closure $adapter): void
     {
         $users = $adapter();
         $users->add(new User('ada', 'ada@example.com'));
@@ -57,9 +58,9 @@ final class UsersTest extends TestCase
         self::assertEquals(new UserNotFound('ada2'), $users->find('ada2'));
     }
 
-    /** @param \Closure(): Users $adapter */
+    /** @param Closure(): Users $adapter */
     #[DataProvider('adapters')]
-    public function testTheSameNameAgainReplacesTheUser(\Closure $adapter): void
+    public function testTheSameNameAgainReplacesTheUser(Closure $adapter): void
     {
         $users = $adapter();
         $users->add(new User('ada', 'ada@example.com'));
@@ -69,9 +70,9 @@ final class UsersTest extends TestCase
         self::assertSame(1, $users->count());
     }
 
-    /** @param \Closure(): Users $adapter */
+    /** @param Closure(): Users $adapter */
     #[DataProvider('adapters')]
-    public function testUsersAreListedAndPagedByName(\Closure $adapter): void
+    public function testUsersAreListedAndPagedByName(Closure $adapter): void
     {
         $users = $adapter();
         foreach (['grace', 'ada', 'alan'] as $name) {
@@ -85,9 +86,9 @@ final class UsersTest extends TestCase
         self::assertSame(3, $users->count());
     }
 
-    /** @param \Closure(): Users $adapter */
+    /** @param Closure(): Users $adapter */
     #[DataProvider('adapters')]
-    public function testAUserRemovedIsNotFound(\Closure $adapter): void
+    public function testAUserRemovedIsNotFound(Closure $adapter): void
     {
         $users = $adapter();
         $users->add(new User('ada', 'ada@example.com'));

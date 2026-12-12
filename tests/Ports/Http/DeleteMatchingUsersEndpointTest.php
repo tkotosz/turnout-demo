@@ -6,8 +6,8 @@ namespace Turnout\Demo\Tests\Ports\Http;
 
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ServerRequestInterface;
-use Turnout\Demo\Application\DeleteMatchingUsers\Data\DeleteMatching;
 use Turnout\Demo\Application\DeleteMatchingUsers\Data\DeletedUsers;
+use Turnout\Demo\Application\DeleteMatchingUsers\Data\DeleteMatching;
 use Turnout\Demo\Application\DeleteMatchingUsers\DeleteMatchingUsers;
 use Turnout\Demo\Application\DeleteMatchingUsers\Error\DeletionNotConfirmed;
 use Turnout\Demo\Application\DeleteMatchingUsers\Error\NoMatches;

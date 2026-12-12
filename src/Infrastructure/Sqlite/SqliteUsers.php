@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Turnout\Demo\Infrastructure\Sqlite;
 
+use PDO;
+use PDOStatement;
 use Turnout\Demo\Domain\User;
 use Turnout\Demo\Domain\UserAlreadyExists;
 use Turnout\Demo\Domain\UserNotFound;
@@ -12,7 +14,7 @@ use Turnout\Demo\Domain\Users;
 /** The users, kept in the database's `users` table. A database that fails throws (`PDOException`). */
 final readonly class SqliteUsers implements Users
 {
-    public function __construct(private \PDO $pdo)
+    public function __construct(private PDO $pdo)
     {
     }
 
@@ -44,8 +46,8 @@ final readonly class SqliteUsers implements Users
     public function page(int $offset, int $limit): array
     {
         $page = $this->pdo->prepare('SELECT name, email FROM users ORDER BY name LIMIT ? OFFSET ?');
-        $page->bindValue(1, $limit, \PDO::PARAM_INT);
-        $page->bindValue(2, $offset, \PDO::PARAM_INT);
+        $page->bindValue(1, $limit, PDO::PARAM_INT);
+        $page->bindValue(2, $offset, PDO::PARAM_INT);
         $page->execute();
 
         return $this->users($page);
@@ -73,7 +75,7 @@ final readonly class SqliteUsers implements Users
     }
 
     /** @return list<User> */
-    private function users(\PDOStatement $rows): array
+    private function users(PDOStatement $rows): array
     {
         $users = [];
         foreach ($rows as $row) {

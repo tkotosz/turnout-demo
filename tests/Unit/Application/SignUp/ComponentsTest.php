@@ -5,21 +5,21 @@ declare(strict_types=1);
 namespace Turnout\Demo\Tests\Unit\Application\SignUp;
 
 use PHPUnit\Framework\TestCase;
-use Turnout\Demo\Domain\User;
-use Turnout\Demo\Domain\UserAlreadyExists;
-use Turnout\Demo\Infrastructure\InMemoryPasswords;
-use Turnout\Demo\Infrastructure\InMemoryUsers;
 use Turnout\Demo\Application\SignUp\Component\CheckConfirmation;
 use Turnout\Demo\Application\SignUp\Component\CheckEmail;
 use Turnout\Demo\Application\SignUp\Component\CheckName;
 use Turnout\Demo\Application\SignUp\Component\CheckPassword;
 use Turnout\Demo\Application\SignUp\Component\CheckTerms;
 use Turnout\Demo\Application\SignUp\Component\NewAccount;
-use Turnout\Demo\Application\SignUp\Data\ValidSignUp;
 use Turnout\Demo\Application\SignUp\Component\SaveAccount;
 use Turnout\Demo\Application\SignUp\Data\Account;
 use Turnout\Demo\Application\SignUp\Data\NewUser;
+use Turnout\Demo\Application\SignUp\Data\ValidSignUp;
 use Turnout\Demo\Application\SignUp\Error\Problem;
+use Turnout\Demo\Domain\User;
+use Turnout\Demo\Domain\UserAlreadyExists;
+use Turnout\Demo\Infrastructure\InMemoryPasswords;
+use Turnout\Demo\Infrastructure\InMemoryUsers;
 
 /** The sign-up's components, each on its own: no pipeline, no request. */
 final class ComponentsTest extends TestCase

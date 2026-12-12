@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Turnout\Demo\Application\CompareUsers\Component;
 
+use Turnout\Demo\Application\CompareUsers\Data\Pair;
 use Turnout\Demo\Domain\User;
 use Turnout\Demo\Domain\UserNotFound;
 use Turnout\Demo\Domain\Users;
-use Turnout\Demo\Application\CompareUsers\Data\Pair;
 
 /** One of the two users a pair names. The store can be down: that throws. */
 final readonly class FindCompared

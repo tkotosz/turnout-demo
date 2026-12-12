@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace Turnout\Demo\Tests\Unit\Infrastructure;
 
+use Closure;
+use PDO;
+use PDOException;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use Turnout\Demo\Domain\User;
 use Turnout\Demo\Infrastructure\Sqlite\Database;
 use Turnout\Demo\Infrastructure\Sqlite\Migrations;
@@ -24,7 +28,7 @@ use function Safe\unlink;
  */
 final class SqliteTest extends TestCase
 {
-    private \PDO $pdo;
+    private PDO $pdo;
 
     protected function setUp(): void
     {
@@ -43,9 +47,9 @@ final class SqliteTest extends TestCase
 
     public function testADatabaseWhoseFolderCannotBeMadeIsNotOpened(): void
     {
-        $this->expectException(\PDOException::class);
+        $this->expectException(PDOException::class);
 
-        self::withPhpsWarning(static fn (): \PDO => Database::open('/dev/null/data/demo.sqlite'));
+        self::withPhpsWarning(static fn (): PDO => Database::open('/dev/null/data/demo.sqlite'));
     }
 
     public function testAMigrationThatCannotBeReadIsAnError(): void
@@ -55,7 +59,7 @@ final class SqliteTest extends TestCase
         touch("$folder/001-users.sql");
         chmod("$folder/001-users.sql", 0o000);
         try {
-            $this->expectException(\RuntimeException::class);
+            $this->expectException(RuntimeException::class);
 
             self::withPhpsWarning(static fn (): array => new Migrations(Database::open(':memory:'), $folder)->run());
         } finally {
@@ -89,7 +93,7 @@ final class SqliteTest extends TestCase
      * Runs what fails on purpose here: Safe throws, but PHP's warning comes first (`mkdir(): Not a
      * directory`), and is expected, not a problem of the test.
      */
-    private static function withPhpsWarning(\Closure $failing): mixed
+    private static function withPhpsWarning(Closure $failing): mixed
     {
         set_error_handler(static fn (): bool => true, E_WARNING);
         try {

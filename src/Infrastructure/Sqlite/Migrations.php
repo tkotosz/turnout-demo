@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Turnout\Demo\Infrastructure\Sqlite;
 
+use PDO;
+use PDOException;
+use RuntimeException;
 use Safe\Exceptions\SafeExceptionInterface;
 
 use function Safe\file_get_contents;
@@ -15,7 +18,7 @@ use function Safe\glob;
  */
 final readonly class Migrations
 {
-    public function __construct(private \PDO $pdo, private string $folder)
+    public function __construct(private PDO $pdo, private string $folder)
     {
     }
 
@@ -23,15 +26,15 @@ final readonly class Migrations
      * Runs the files not run yet, each in a transaction of its own.
      *
      * @return list<string> the names of those it ran, in order
-     * @throws \PDOException when one fails: it is rolled back, and the ones after it are not run
-     * @throws \RuntimeException when a file cannot be read
+     * @throws PDOException when one fails: it is rolled back, and the ones after it are not run
+     * @throws RuntimeException when a file cannot be read
      */
     public function run(): array
     {
         $this->pdo->exec('CREATE TABLE IF NOT EXISTS migrations (name TEXT PRIMARY KEY, ran_at TEXT NOT NULL)');
         $names = $this->pdo->prepare('SELECT name FROM migrations');
         $names->execute();
-        $done = $names->fetchAll(\PDO::FETCH_COLUMN);
+        $done = $names->fetchAll(PDO::FETCH_COLUMN);
         $ran = [];
         foreach ($this->files() as $name => $file) {
             if (in_array($name, $done, true)) {
@@ -40,7 +43,7 @@ final readonly class Migrations
             try {
                 $sql = file_get_contents($file);
             } catch (SafeExceptionInterface $e) {
-                throw new \RuntimeException("Cannot read the migration $file", 0, $e);
+                throw new RuntimeException("Cannot read the migration $file", 0, $e);
             }
             $this->pdo->beginTransaction();
             try {
@@ -48,7 +51,7 @@ final readonly class Migrations
                 $this->pdo->prepare('INSERT INTO migrations (name, ran_at) VALUES (?, ?)')
                     ->execute([$name, date(DATE_ATOM)]);
                 $this->pdo->commit();
-            } catch (\PDOException $exception) {
+            } catch (PDOException $exception) {
                 $this->pdo->rollBack();
                 throw $exception;
             }
@@ -65,7 +68,7 @@ final readonly class Migrations
         try {
             $found = glob("$this->folder/*.sql");
         } catch (SafeExceptionInterface $e) {
-            throw new \RuntimeException("Cannot list the migrations in $this->folder", 0, $e);
+            throw new RuntimeException("Cannot list the migrations in $this->folder", 0, $e);
         }
         foreach ($found as $file) {
             $files[basename($file, '.sql')] = $file;

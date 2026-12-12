@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Turnout\Demo\Application\DeleteMatchingUsers\Component;
 
+use Generator;
 use Turnout\Demo\Application\DeleteMatchingUsers\Data\ConfirmDeletion;
 use Turnout\Demo\Application\DeleteMatchingUsers\Data\DeletedUsers;
 use Turnout\Demo\Application\DeleteMatchingUsers\Data\Matches;
@@ -24,9 +25,9 @@ final readonly class DeleteMatches
     {
     }
 
-    /** @return \Generator<int, ConfirmDeletion|Progress, mixed, DeletedUsers|DeletionNotConfirmed> */
+    /** @return Generator<int, ConfirmDeletion|Progress, mixed, DeletedUsers|DeletionNotConfirmed> */
     #[Effects]
-    public function __invoke(Matches $matches): \Generator
+    public function __invoke(Matches $matches): Generator
     {
         $names = $matches->names();
         $confirmed = yield from Ask::for(new ConfirmDeletion($names));

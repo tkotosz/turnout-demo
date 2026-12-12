@@ -6,8 +6,8 @@ namespace Turnout\Demo\Application\DeleteMatchingUsers;
 
 use Turnout\Demo\Application\DeleteMatchingUsers\Component\DeleteMatches;
 use Turnout\Demo\Application\DeleteMatchingUsers\Component\FindMatches;
-use Turnout\Demo\Application\DeleteMatchingUsers\Data\DeleteMatching;
 use Turnout\Demo\Application\DeleteMatchingUsers\Data\DeletedUsers;
+use Turnout\Demo\Application\DeleteMatchingUsers\Data\DeleteMatching;
 use Turnout\Demo\Application\DeleteMatchingUsers\Error\DeletionNotConfirmed;
 use Turnout\Demo\Application\DeleteMatchingUsers\Error\NoMatches;
 use Turnout\Pipeline\BrokenPipe;

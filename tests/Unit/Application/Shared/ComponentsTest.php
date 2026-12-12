@@ -5,16 +5,16 @@ declare(strict_types=1);
 namespace Turnout\Demo\Tests\Unit\Application\Shared;
 
 use PHPUnit\Framework\TestCase;
-use Turnout\Demo\Domain\User;
-use Turnout\Demo\Domain\UserAlreadyExists;
-use Turnout\Demo\Infrastructure\InMemoryLog;
-use Turnout\Demo\Infrastructure\InMemoryUsers;
 use Turnout\Demo\Application\Shared\Component\ConflictWithoutLog;
 use Turnout\Demo\Application\Shared\Component\LogConflict;
 use Turnout\Demo\Application\Shared\Component\NoteConflict;
 use Turnout\Demo\Application\Shared\Component\SaveUser;
 use Turnout\Demo\Application\Shared\Error\LogUnavailable;
 use Turnout\Demo\Domain\Log;
+use Turnout\Demo\Domain\User;
+use Turnout\Demo\Domain\UserAlreadyExists;
+use Turnout\Demo\Infrastructure\InMemoryLog;
+use Turnout\Demo\Infrastructure\InMemoryUsers;
 use Turnout\Demo\Tests\TestContainer;
 use Turnout\Pipelines;
 

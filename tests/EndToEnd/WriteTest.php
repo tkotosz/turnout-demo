@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Turnout\Demo\Tests\EndToEnd;
 
 use PHPUnit\Framework\TestCase;
-use Webmozart\Assert\Assert;
 use Turnout\Demo\Tests\Documents;
+use Webmozart\Assert\Assert;
 
 use function Safe\exec;
 use function Safe\file_get_contents;

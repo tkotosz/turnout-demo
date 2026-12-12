@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Turnout\Demo\Tests;
 
+use PDO;
+use Turnout\Console\NoInput;
 use Turnout\Demo\Infrastructure\Sqlite\Database;
 use Turnout\Demo\Infrastructure\Sqlite\Migrations;
 use Turnout\Demo\Infrastructure\Sqlite\SqlitePasswords;
 use Turnout\Demo\Infrastructure\Sqlite\SqliteUsers;
 use Turnout\Demo\Presentation\Cli\Database\AddSampleUsers;
-use Turnout\Console\NoInput;
 
 /**
  * The database the end-to-end tests run on: SQLite in memory, its tables made and the sample
@@ -18,13 +19,13 @@ use Turnout\Console\NoInput;
  */
 final class TestDatabase
 {
-    private static ?\PDO $pdo = null;
+    private static ?PDO $pdo = null;
 
     private function __construct()
     {
     }
 
-    public static function pdo(): \PDO
+    public static function pdo(): PDO
     {
         if (self::$pdo === null) {
             self::$pdo = Database::open(':memory:');

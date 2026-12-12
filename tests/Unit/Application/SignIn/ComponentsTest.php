@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Turnout\Demo\Tests\Unit\Application\SignIn;
 
 use PHPUnit\Framework\TestCase;
-use Turnout\Demo\Domain\User;
-use Turnout\Demo\Infrastructure\InMemoryPasswords;
-use Turnout\Demo\Infrastructure\InMemoryUsers;
 use Turnout\Demo\Application\SignIn\Component\CheckCredentials;
 use Turnout\Demo\Application\SignIn\Data\NameAndPassword;
 use Turnout\Demo\Application\SignIn\Error\WrongCredentials;
+use Turnout\Demo\Domain\User;
+use Turnout\Demo\Infrastructure\InMemoryPasswords;
+use Turnout\Demo\Infrastructure\InMemoryUsers;
 
 /** Signing in's component on its own. */
 final class ComponentsTest extends TestCase

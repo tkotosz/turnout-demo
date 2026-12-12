@@ -8,8 +8,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ResponseInterface;
 use Turnout\Demo\Application\CompareUsers\Data\Comparison;
 use Turnout\Demo\Application\ImportUsers\Error\InvalidField;
-use Turnout\Demo\Application\SignUp\Error\Problem;
 use Turnout\Demo\Application\ListUsers\Data\Listing;
+use Turnout\Demo\Application\SignUp\Error\Problem;
 use Turnout\Demo\Domain\User;
 use Turnout\Demo\Domain\UserAlreadyExists;
 use Turnout\Demo\Domain\UserNotFound;
@@ -18,11 +18,11 @@ use Turnout\Demo\Presentation\Http\Answer\AnswerNoSuchUser;
 use Turnout\Demo\Presentation\Http\CompareUsers\RespondWithComparison;
 use Turnout\Demo\Presentation\Http\DeleteUser\RespondDeleted;
 use Turnout\Demo\Presentation\Http\GetUser\RespondWithUser;
-use Turnout\Demo\Presentation\Http\ImportUsers\RespondImported;
 use Turnout\Demo\Presentation\Http\ImportUsers\ReportInvalidRows;
+use Turnout\Demo\Presentation\Http\ImportUsers\RespondImported;
 use Turnout\Demo\Presentation\Http\ListUsers\RespondWithUsers;
-use Turnout\Demo\Presentation\Http\SignUp\RespondCreated;
 use Turnout\Demo\Presentation\Http\SignUp\ReportInvalid;
+use Turnout\Demo\Presentation\Http\SignUp\RespondCreated;
 use Turnout\Pipeline\Invalid;
 
 /** The HTTP presentation's answers, each on its own: what a use case gave, as a response. */

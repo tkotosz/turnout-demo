@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Turnout\Demo\Infrastructure\Sqlite;
 
+use PDO;
 use Turnout\Demo\Domain\Passwords;
 
 /** The users' passwords, as hashes, in the database's `passwords` table. */
 final readonly class SqlitePasswords implements Passwords
 {
-    public function __construct(private \PDO $pdo)
+    public function __construct(private PDO $pdo)
     {
     }
 

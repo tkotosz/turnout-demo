@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Turnout\Demo\Application\SignUp\Component;
 
+use Turnout\Demo\Application\SignUp\Data\Account;
 use Turnout\Demo\Domain\Passwords;
 use Turnout\Demo\Domain\User;
 use Turnout\Demo\Domain\UserAlreadyExists;
 use Turnout\Demo\Domain\Users;
-use Turnout\Demo\Application\SignUp\Data\Account;
 
 /** Keeps the user, then their password; an email address taken keeps neither. The stores can be down: that throws. */
 final readonly class SaveAccount

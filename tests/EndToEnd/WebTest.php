@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Turnout\Demo\Tests\EndToEnd;
 
+use PHPUnit\Framework\TestCase;
 use Turnout\Console\NoInput;
 use Turnout\Demo\Infrastructure\Sqlite\Database;
 use Turnout\Demo\Infrastructure\Sqlite\Migrations;
 use Turnout\Demo\Infrastructure\Sqlite\SqlitePasswords;
 use Turnout\Demo\Infrastructure\Sqlite\SqliteUsers;
 use Turnout\Demo\Presentation\Cli\Database\AddSampleUsers;
-use PHPUnit\Framework\TestCase;
 use Turnout\Demo\Tests\Documents;
 use Turnout\Trace\Traces;
 
