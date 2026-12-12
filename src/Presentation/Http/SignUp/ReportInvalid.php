@@ -12,7 +12,7 @@ use Turnout\Pipeline\Invalid;
 /** 422: every problem of a sign-up at once, by field. */
 final readonly class ReportInvalid
 {
-    public function __construct(private Respond $respond = new Respond())
+    public function __construct(private Respond $respond)
     {
     }
 

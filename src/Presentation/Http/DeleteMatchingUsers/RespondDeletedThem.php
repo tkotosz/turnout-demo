@@ -11,7 +11,7 @@ use Turnout\Http\Respond;
 /** The users deleted, by name (200). */
 final readonly class RespondDeletedThem
 {
-    public function __construct(private Respond $respond = new Respond())
+    public function __construct(private Respond $respond)
     {
     }
 

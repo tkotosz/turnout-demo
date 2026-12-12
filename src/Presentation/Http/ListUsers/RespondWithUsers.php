@@ -12,7 +12,7 @@ use Turnout\Http\Respond;
 /** 200: the users, each with where it is (`GET /users/{name}`): JSON, or CSV. */
 final readonly class RespondWithUsers
 {
-    public function __construct(private Respond $respond = new Respond())
+    public function __construct(private Respond $respond)
     {
     }
 

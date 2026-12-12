@@ -11,7 +11,7 @@ use Turnout\Http\Respond;
 /** No user matches the prefix (404). */
 final readonly class AnswerNothingMatches
 {
-    public function __construct(private Respond $respond = new Respond())
+    public function __construct(private Respond $respond)
     {
     }
 

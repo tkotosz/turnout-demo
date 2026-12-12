@@ -11,7 +11,7 @@ use Turnout\Http\Respond;
 /** 409: the email address is taken. */
 final readonly class AnswerConflict
 {
-    public function __construct(private Respond $respond = new Respond())
+    public function __construct(private Respond $respond)
     {
     }
 

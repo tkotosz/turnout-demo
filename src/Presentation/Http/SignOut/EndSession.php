@@ -17,7 +17,7 @@ final readonly class EndSession
     public function __construct(
         private Sessions $sessions,
         private SessionCookie $cookie,
-        private Respond $respond = new Respond(),
+        private Respond $respond,
     ) {
     }
 

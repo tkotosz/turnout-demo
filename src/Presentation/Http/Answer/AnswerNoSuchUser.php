@@ -11,7 +11,7 @@ use Turnout\Http\Respond;
 /** 404: the user a route names is not kept. */
 final readonly class AnswerNoSuchUser
 {
-    public function __construct(private Respond $respond = new Respond())
+    public function __construct(private Respond $respond)
     {
     }
 
