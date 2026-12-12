@@ -18,7 +18,7 @@ use Turnout\Demo\Application\SignUp\Data\NewUser;
 use Turnout\Demo\Domain\InvalidValue;
 use Turnout\Demo\Domain\User;
 use Turnout\Demo\Domain\UserAlreadyExists;
-use Turnout\Demo\Presentation\Cli\Answer\AnswerEmailTaken;
+use Turnout\Demo\Presentation\Cli\Answer\AnswerTaken;
 use Turnout\Demo\Presentation\Cli\ImportUsers\ImportUsersInput;
 use Turnout\Demo\Presentation\Cli\ImportUsers\ReadFile;
 use Turnout\Demo\Presentation\Cli\ImportUsers\ReportInvalidRows;
@@ -92,7 +92,7 @@ final class StepsTest extends TestCase
         self::assertSame([Outcome::INVALID, ['no file x.json']], [$unreadable->code, $unreadable->messages[0]->lines]);
         self::assertEquals(
             Outcome::failure('ada@example.com is taken.'),
-            new AnswerEmailTaken()(new UserAlreadyExists('ada@example.com')),
+            new AnswerTaken()(UserAlreadyExists::email('ada@example.com')),
         );
     }
 

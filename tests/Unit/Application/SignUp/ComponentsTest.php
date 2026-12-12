@@ -95,7 +95,7 @@ final class ComponentsTest extends TestCase
         $ada2 = TestUser::of('ada2', 'ada@example.com');
         $taken = new SaveAccount($users, $passwords)(new Account($ada2, 'correct horse'));
 
-        self::assertEquals(new UserAlreadyExists('ada@example.com'), $taken);
+        self::assertEquals(UserAlreadyExists::email('ada@example.com'), $taken);
         self::assertFalse($passwords->matches(TestUser::id('ada2'), 'correct horse'));
     }
 

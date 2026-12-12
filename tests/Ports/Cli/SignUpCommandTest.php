@@ -54,7 +54,7 @@ final class SignUpCommandTest extends TestCase
     {
         $outcome = self::command(
             new SignUpInput('grace', 'ada@example.com', 'correct horse', terms: true),
-            StandIn::giving(new UserAlreadyExists('ada@example.com')),
+            StandIn::giving(UserAlreadyExists::email('ada@example.com')),
         );
 
         self::assertEquals(Outcome::failure('ada@example.com is taken.'), $outcome);

@@ -47,15 +47,17 @@ final class InMemoryUsers implements Users
     {
         $this->check();
         $name = $user->name->asString();
-        foreach ($this->byName as $knownName => $known) {
-            if ($knownName !== $name && $known->email->equals($user->email)) {
-                return new UserAlreadyExists($user->email->asString());
+        if (isset($this->byName[$name])) {
+            return UserAlreadyExists::name($name);
+        }
+        foreach ($this->byName as $known) {
+            if ($known->email->equals($user->email)) {
+                return UserAlreadyExists::email($user->email->asString());
             }
         }
-        $kept = isset($this->byName[$name]) ? new User($this->byName[$name]->id, $user->name, $user->email) : $user;
-        $this->byName[$name] = $kept;
+        $this->byName[$name] = $user;
 
-        return $kept;
+        return $user;
     }
 
     public function all(): array

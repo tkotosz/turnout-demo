@@ -28,20 +28,20 @@ final class ComponentsTest extends TestCase
 
         $grace = TestUser::of('grace', 'grace@example.com');
         self::assertEquals($grace, $save($grace));
-        self::assertEquals(new UserAlreadyExists('ada@example.com'), $save(TestUser::of('ada2', 'ada@example.com')));
+        self::assertEquals(UserAlreadyExists::email('ada@example.com'), $save(TestUser::of('ada2', 'ada@example.com')));
     }
 
     public function testAConflictIsLogged(): void
     {
         $log = new InMemoryLog();
 
-        self::assertNull(new LogConflict($log)(new UserAlreadyExists('ada@example.com')));
+        self::assertNull(new LogConflict($log)(UserAlreadyExists::email('ada@example.com')));
         self::assertSame(['ada@example.com given again, already taken'], $log->lines);
     }
 
     public function testALogThatIsDownGivesLogUnavailableHoldingTheConflict(): void
     {
-        $conflict = new UserAlreadyExists('ada@example.com');
+        $conflict = UserAlreadyExists::email('ada@example.com');
 
         self::assertEquals(
             new LogUnavailable($conflict, 'the log is unavailable'),
@@ -51,7 +51,7 @@ final class ComponentsTest extends TestCase
 
     public function testAConflictNotLoggedGoesOnAllTheSame(): void
     {
-        $conflict = new UserAlreadyExists('ada@example.com');
+        $conflict = UserAlreadyExists::email('ada@example.com');
 
         self::assertSame($conflict, new ConflictWithoutLog()(new LogUnavailable($conflict, 'down')));
     }
@@ -59,7 +59,7 @@ final class ComponentsTest extends TestCase
     public function testAConflictNotedIsLoggedAndGivenBack(): void
     {
         $log = new InMemoryLog();
-        $conflict = new UserAlreadyExists('ada@example.com');
+        $conflict = UserAlreadyExists::email('ada@example.com');
 
         $noted = TestContainer::create([Log::class => $log])
             ->get(Pipelines::class)
@@ -71,7 +71,7 @@ final class ComponentsTest extends TestCase
 
     public function testAConflictNotedWithTheLogDownIsGivenBackAllTheSame(): void
     {
-        $conflict = new UserAlreadyExists('ada@example.com');
+        $conflict = UserAlreadyExists::email('ada@example.com');
 
         $noted = TestContainer::create([Log::class => new InMemoryLog(working: false)])
             ->get(Pipelines::class)

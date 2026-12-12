@@ -8,7 +8,7 @@ use Psr\Http\Message\ResponseInterface;
 use Turnout\Demo\Domain\UserAlreadyExists;
 use Turnout\Http\Respond;
 
-/** 409: the email address is taken. */
+/** 409: the name or the email address is taken. */
 final readonly class AnswerConflict
 {
     public function __construct(private Respond $respond)
@@ -17,6 +17,6 @@ final readonly class AnswerConflict
 
     public function __invoke(UserAlreadyExists $e): ResponseInterface
     {
-        return $this->respond->problem(409, 'Email taken', "$e->email is taken.");
+        return $this->respond->problem(409, $e->field === 'name' ? 'Name taken' : 'Email taken', "$e->value is taken.");
     }
 }

@@ -47,9 +47,15 @@ final class ImportUsersContext implements Context
         Assert::eq($refused->errors, $expected);
     }
 
+    #[Then('the import is stopped: the name :name is taken')]
+    public function theImportIsStoppedByAName(string $name): void
+    {
+        Assert::eq($this->lastResult->value, UserAlreadyExists::name($name));
+    }
+
     #[Then('the import is stopped: :email is taken')]
     public function theImportIsStopped(string $email): void
     {
-        Assert::eq($this->lastResult->value, new UserAlreadyExists($email));
+        Assert::eq($this->lastResult->value, UserAlreadyExists::email($email));
     }
 }

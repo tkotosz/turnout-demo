@@ -65,7 +65,7 @@ final class ImportUsersEndpointTest extends TestCase
     {
         $answer = self::send(
             AdaToken::on(Requests::json('/users/import', ['rows' => []])),
-            StandIn::giving(new UserAlreadyExists('ada@example.com')),
+            StandIn::giving(UserAlreadyExists::email('ada@example.com')),
         );
 
         self::assertSame(

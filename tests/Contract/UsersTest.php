@@ -56,7 +56,7 @@ final class UsersTest extends TestCase
         $users->add(TestUser::of('ada', 'ada@example.com'));
 
         self::assertEquals(
-            new UserAlreadyExists('ada@example.com'),
+            UserAlreadyExists::email('ada@example.com'),
             $users->add(TestUser::of('ada2', 'ada@example.com')),
         );
         self::assertEquals(new UserNotFound('ada2'), $users->find('ada2'));
@@ -64,29 +64,19 @@ final class UsersTest extends TestCase
 
     /** @param Closure(): Users $adapter */
     #[DataProvider('adapters')]
-    public function testTheSameNameAgainReplacesTheUserKeepingItsId(Closure $adapter): void
+    public function testANameTakenIsNotKept(Closure $adapter): void
     {
         $users = $adapter();
         $ada = TestUser::of('ada', 'ada@example.com');
         $users->add($ada);
         $again = TestUser::of('ada', 'ada@other.com');
 
-        $kept = $users->add(new User($users->nextId(), $again->name, $again->email));
-
-        self::assertEquals($again, $kept, 'ada\'s id, the new email address');
-        self::assertEquals([$again], $users->all());
-    }
-
-    /** @param Closure(): Users $adapter */
-    #[DataProvider('adapters')]
-    public function testTheSameUserAgainIsKeptOnce(Closure $adapter): void
-    {
-        $users = $adapter();
-        $ada = TestUser::of('ada', 'ada@example.com');
-        $users->add($ada);
-
-        self::assertEquals($ada, $users->add($ada), 'db:seed run again: not a conflict');
-        self::assertEquals([$ada], $users->all());
+        self::assertEquals(
+            UserAlreadyExists::name('ada'),
+            $users->add(new User($users->nextId(), $again->name, $again->email)),
+        );
+        self::assertEquals(UserAlreadyExists::name('ada'), $users->add($ada), 'the same user again: db:seed run again');
+        self::assertEquals([$ada], $users->all(), 'ada unchanged');
     }
 
     /** @param Closure(): Users $adapter */

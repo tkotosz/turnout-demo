@@ -72,7 +72,7 @@ final class SignUpEndpointTest extends TestCase
     {
         $answer = self::send(
             Requests::form('/users', self::FIELDS),
-            StandIn::giving(new UserAlreadyExists('ada@example.com')),
+            StandIn::giving(UserAlreadyExists::email('ada@example.com')),
         );
 
         self::assertSame(
