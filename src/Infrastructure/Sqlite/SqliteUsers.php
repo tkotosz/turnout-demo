@@ -48,18 +48,13 @@ final readonly class SqliteUsers implements Users
 
     public function add(User $user): User|UserAlreadyExists
     {
-        $taken = $this->pdo->prepare('SELECT 1 FROM users WHERE email = ? AND name <> ?');
-        $taken->execute([$user->email->asString(), $user->name->asString()]);
-        if ($taken->fetchColumn() !== false) {
-            return new UserAlreadyExists($user->email->asString());
+        if ($this->find($user->name->asString()) instanceof User) {
+            return UserAlreadyExists::name($user->name->asString());
         }
-        // a user of the same name is replaced, keeping its id, as the in-memory store does
-        $kept = $this->find($user->name->asString());
-        if ($kept instanceof User) {
-            $this->pdo->prepare('UPDATE users SET email = ? WHERE id = ?')
-                ->execute([$user->email->asString(), $kept->id->asString()]);
-
-            return new User($kept->id, $user->name, $user->email);
+        $taken = $this->pdo->prepare('SELECT 1 FROM users WHERE email = ?');
+        $taken->execute([$user->email->asString()]);
+        if ($taken->fetchColumn() !== false) {
+            return UserAlreadyExists::email($user->email->asString());
         }
         $this->pdo->prepare('INSERT INTO users (id, name, email) VALUES (?, ?, ?)')
             ->execute([$user->id->asString(), $user->name->asString(), $user->email->asString()]);

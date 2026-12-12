@@ -20,8 +20,8 @@ interface Users
     public function nextId(): UserId;
 
     /**
-     * Keeps a new user; one whose email address is taken is not. A user of a name already kept
-     * replaces it, keeping its id: the user kept is given back, with that id.
+     * Keeps a new user; one whose name or email address is taken is not: the name is checked
+     * first.
      *
      * @throws RuntimeException the store is down
      */

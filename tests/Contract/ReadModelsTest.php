@@ -107,13 +107,16 @@ final class ReadModelsTest extends TestCase
         [$users, $listed, $profiles, $compared] = $adapters();
         $users->add(TestUser::of('ada', 'ada@example.com'));
         $users->add(TestUser::of('alan', 'alan@example.org'));
-        $users->add(TestUser::of('ada', 'ada@other.org'));
+        $users->add(TestUser::of('grace', 'grace@other.org'));
         $users->remove(TestUser::id('alan'));
 
-        self::assertEquals([new ListedUser('ada', 'ada@other.org')], $listed->page(0, 10));
-        self::assertSame(1, $listed->count());
-        self::assertEquals(new UserProfile('ada', 'ada@other.org'), $profiles->find('ada'));
-        self::assertEquals(new ComparedUser('ada', 'other.org'), $compared->find('ada'));
+        self::assertEquals(
+            [new ListedUser('ada', 'ada@example.com'), new ListedUser('grace', 'grace@other.org')],
+            $listed->page(0, 10),
+        );
+        self::assertSame(2, $listed->count());
+        self::assertEquals(new UserProfile('grace', 'grace@other.org'), $profiles->find('grace'));
+        self::assertEquals(new ComparedUser('grace', 'other.org'), $compared->find('grace'));
         self::assertEquals(new UserNotFound('alan'), $profiles->find('alan'));
         self::assertEquals(new UserNotFound('alan'), $compared->find('alan'));
     }

@@ -8,7 +8,7 @@ use Turnout\Console\Command;
 use Turnout\Console\Outcome;
 use Turnout\Console\SomethingBroke;
 use Turnout\Demo\Application\ImportUsers\ImportUsers;
-use Turnout\Demo\Presentation\Cli\Answer\AnswerEmailTaken;
+use Turnout\Demo\Presentation\Cli\Answer\AnswerTaken;
 use Turnout\Pipeline\Pipeline;
 
 /**
@@ -27,7 +27,7 @@ final readonly class ImportUsersCommand
             ->pipe(SayImported::class)
             ->pipeError(ReportUnreadable::class)
             ->pipeError(ReportInvalidRows::class)
-            ->pipeError(AnswerEmailTaken::class)
+            ->pipeError(AnswerTaken::class)
             ->pipeError(SomethingBroke::class);
     }
 }

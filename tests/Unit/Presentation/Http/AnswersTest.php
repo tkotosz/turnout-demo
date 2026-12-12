@@ -108,7 +108,11 @@ final class AnswersTest extends TestCase
         ], self::read(new ReportInvalidRows(new Respond())($invalidRow)));
         self::assertSame(
             [409, '{"title":"Email taken","status":409,"detail":"ada@example.com is taken."}'],
-            self::read(new AnswerConflict(new Respond())(new UserAlreadyExists('ada@example.com'))),
+            self::read(new AnswerConflict(new Respond())(UserAlreadyExists::email('ada@example.com'))),
+        );
+        self::assertSame(
+            [409, '{"title":"Name taken","status":409,"detail":"ada is taken."}'],
+            self::read(new AnswerConflict(new Respond())(UserAlreadyExists::name('ada'))),
         );
         self::assertSame(
             [404, '{"title":"No such user","status":404,"detail":"There is no user named bob."}'],

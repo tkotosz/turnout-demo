@@ -45,7 +45,13 @@ final class SignUpContext implements Context
     #[Then('the sign-up is refused: :email is taken')]
     public function theSignUpIsRefusedAsTaken(string $email): void
     {
-        Assert::eq($this->lastResult->value, new UserAlreadyExists($email));
+        Assert::eq($this->lastResult->value, UserAlreadyExists::email($email));
+    }
+
+    #[Then('the sign-up is refused: the name :name is taken')]
+    public function theSignUpIsRefusedAsNameTaken(string $name): void
+    {
+        Assert::eq($this->lastResult->value, UserAlreadyExists::name($name));
     }
 
     #[Then('the sign-up is refused with these problems:')]

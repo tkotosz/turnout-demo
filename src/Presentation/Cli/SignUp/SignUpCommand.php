@@ -8,7 +8,7 @@ use Turnout\Console\Command;
 use Turnout\Console\Outcome;
 use Turnout\Console\SomethingBroke;
 use Turnout\Demo\Application\SignUp\SignUp;
-use Turnout\Demo\Presentation\Cli\Answer\AnswerEmailTaken;
+use Turnout\Demo\Presentation\Cli\Answer\AnswerTaken;
 use Turnout\Pipeline\Pipeline;
 
 /**
@@ -26,7 +26,7 @@ final readonly class SignUpCommand
             ->pipe(SignUp::class)
             ->pipe(SaySignedUp::class)
             ->pipeError(ReportProblems::class)
-            ->pipeError(AnswerEmailTaken::class)
+            ->pipeError(AnswerTaken::class)
             ->pipeError(SomethingBroke::class);
     }
 }

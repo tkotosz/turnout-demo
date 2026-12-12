@@ -126,7 +126,7 @@ Pipeline::for(SignUpInput::class, 'Sign up command')   // users:sign-up <name> <
     ->pipe(SignUp::class)                              // the same use case
     ->pipe(SaySignedUp::class)                         // [OK] Signed up grace …
     ->pipeError(ReportProblems::class)                 // by field, exit code 2
-    ->pipeError(AnswerEmailTaken::class)               // exit code 1
+    ->pipeError(AnswerTaken::class)               // exit code 1
     ->pipeError(SomethingBroke::class);                // exit code 1, saying where and what
 ```
 

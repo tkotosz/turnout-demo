@@ -8,12 +8,12 @@ use Tkotosz\NoThrow\NoThrow;
 use Turnout\Console\Outcome;
 use Turnout\Demo\Domain\UserAlreadyExists;
 
-/** The email address is taken: the command fails (exit code 1). */
-final readonly class AnswerEmailTaken
+/** The name or the email address is taken: the command fails (exit code 1). */
+final readonly class AnswerTaken
 {
     #[NoThrow]
     public function __invoke(UserAlreadyExists $e): Outcome
     {
-        return Outcome::failure("$e->email is taken.");
+        return Outcome::failure("$e->value is taken.");
     }
 }

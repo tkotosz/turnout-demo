@@ -6,8 +6,8 @@ Feature: Import users
   Rules:
     - An import checks every row first: a name of at least 2 characters, and an email address
       with an @ in it. Every problem is told at once, by row, and then nothing is kept.
-    - The rows are then kept in their order. An email address already taken stops the import
-      there: the rows before it are kept, the rest are not.
+    - The rows are then kept in their order. A name or an email address already taken stops the
+      import there: the rows before it are kept, the rest are not.
 
   Background:
     Given these users have accounts:
@@ -42,5 +42,16 @@ Feature: Import users
       | ada2  | ada@example.com   |
       | linus | linus@example.com |
     Then the import is stopped: "ada@example.com" is taken
+    And grace has an account with the email "grace@example.com"
+    And linus has no account
+
+  Scenario: A name already taken stops the import there, its account untouched
+    When these users are imported:
+      | name  | email             |
+      | grace | grace@example.com |
+      | ada   | ada@other.org     |
+      | linus | linus@example.com |
+    Then the import is stopped: the name "ada" is taken
+    And ada has an account with the email "ada@example.com"
     And grace has an account with the email "grace@example.com"
     And linus has no account
