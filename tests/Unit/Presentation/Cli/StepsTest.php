@@ -13,6 +13,7 @@ use Turnout\Demo\Application\ImportUsers\Data\Row;
 use Turnout\Demo\Application\ImportUsers\Error\InvalidField;
 use Turnout\Demo\Application\ListUsers\Data\Listing;
 use Turnout\Demo\Application\ListUsers\Data\PageOfUsers;
+use Turnout\Demo\Application\ListUsers\ReadModel\ListedUser;
 use Turnout\Demo\Application\SignUp\Data\NewUser;
 use Turnout\Demo\Domain\InvalidValue;
 use Turnout\Demo\Domain\User;
@@ -62,11 +63,15 @@ final class StepsTest extends TestCase
         self::assertEquals(Outcome::success('Signed up ada <ada@example.com>.'), new SaySignedUp()($ada));
         self::assertEquals(
             Outcome::text('ada <ada@example.com>', 'alan <alan@example.org>'),
-            new PrintUsers()(new Listing([$ada, $alan], 1, 1)),
+            new PrintUsers()(new Listing(
+                [new ListedUser('ada', 'ada@example.com'), new ListedUser('alan', 'alan@example.org')],
+                1,
+                1,
+            )),
         );
         self::assertEquals(
             Outcome::text('ada <ada@example.com>')->with(Tone::Note, 'Page 1 of 2: more users are kept.'),
-            new PrintUsers()(new Listing([$ada], 1, 2)),
+            new PrintUsers()(new Listing([new ListedUser('ada', 'ada@example.com')], 1, 2)),
         );
         self::assertEquals(Outcome::success('Imported 2 users: ada, alan.'), new SayImported()([$ada, $alan]));
         self::assertEquals(Outcome::success('Imported 1 user: ada.'), new SayImported()([$ada]));

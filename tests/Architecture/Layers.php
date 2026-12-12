@@ -51,6 +51,8 @@ final class Layers
             ->classes(
                 Selector::inNamespace('Turnout\Demo\Domain'),
                 Selector::inNamespace('Turnout\Demo\Application'),
+                // a read model's store can be down, as the domain's
+                Selector::classname(RuntimeException::class),
                 Selector::classname(Generator::class),
                 Selector::classname(Stringable::class),
                 Selector::classname(Throwable::class),
@@ -68,6 +70,8 @@ final class Layers
             ->classes(
                 Selector::inNamespace('Turnout\Demo\Domain'),
                 Selector::inNamespace('Turnout\Demo\Infrastructure'),
+                // the read models of the use cases that only read: the interfaces and what they give
+                Selector::classname('/^Turnout\\\\Demo\\\\Application\\\\\\w+\\\\ReadModel\\\\/', true),
                 Selector::classname(PDO::class),
                 Selector::classname(PDOException::class),
                 Selector::classname(PDOStatement::class),
@@ -76,7 +80,7 @@ final class Layers
                 // random data, for an id
                 Selector::classname(RandomException::class),
             )
-            ->because('an adapter implements a domain interface; the ways in call the application');
+            ->because('an adapter implements a domain interface or a read model\'s; the ways in call the application');
     }
 
     public function testTheHttpWayInKnowsNothingOfTheConsole(): Rule

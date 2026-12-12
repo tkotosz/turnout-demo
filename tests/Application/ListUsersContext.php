@@ -39,7 +39,7 @@ final class ListUsersContext implements Context
     public function theySeeAPageOf(int $page, int $pages, string $names): void
     {
         $listing = $this->listing($page, $pages);
-        Assert::same(Names::of($listing->users), Names::listed($names));
+        Assert::same(array_column($listing->users, 'name'), Names::listed($names));
     }
 
     #[Then('they see page :page of :pages, with :count users on it')]

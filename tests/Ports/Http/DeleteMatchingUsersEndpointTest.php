@@ -74,10 +74,10 @@ final class DeleteMatchingUsersEndpointTest extends TestCase
 
     public function testTheQuestionIsAnsweredByTheTokenTheRequestSendsBack(): void
     {
-        $container = TestContainer::create([
-            Users::class => new InMemoryUsers([AdaToken::user(), TestUser::of('alan', 'alan@example.org')]),
-            Tokens::class => new FixedTokens(['t-ada' => TestUser::id('ada')->asString()]),
-        ]);
+        $container = TestContainer::create(
+            [Tokens::class => new FixedTokens(['t-ada' => TestUser::id('ada')->asString()])],
+            new InMemoryUsers([AdaToken::user(), TestUser::of('alan', 'alan@example.org')]),
+        );
         $delete = $container->get(Pipelines::class)->resolve(DeleteMatchingUsersEndpoint::class);
         $token = ConfirmationToken::of(TestUser::ids('ada', 'alan'));
 

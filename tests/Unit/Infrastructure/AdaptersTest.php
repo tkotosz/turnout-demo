@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Turnout\Demo\Tests\Unit\Infrastructure;
 
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use Turnout\Demo\Infrastructure\FixedTokens;
 use Turnout\Demo\Infrastructure\InMemoryLog;
 use Turnout\Demo\Tests\TestUser;
@@ -21,6 +22,13 @@ final class AdaptersTest extends TestCase
         $tokens = new FixedTokens(['t-ada' => $ada->asString()]);
 
         self::assertEquals([$ada, null], [$tokens->user('t-ada'), $tokens->user('t-bob')]);
+    }
+
+    public function testATokenOfSomethingNotAUserIdIsAMistake(): void
+    {
+        $this->expectExceptionObject(new RuntimeException("A token's user is not a user id: ada"));
+
+        new FixedTokens(['t-ada' => 'ada']);
     }
 
     public function testALogThatIsDownThrows(): void

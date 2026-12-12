@@ -8,15 +8,15 @@ use Turnout\Demo\Application\CompareUsers\Component\Compare;
 use Turnout\Demo\Application\CompareUsers\Component\FindCompared;
 use Turnout\Demo\Application\CompareUsers\Data\Comparison;
 use Turnout\Demo\Application\CompareUsers\Data\Pair;
+use Turnout\Demo\Application\CompareUsers\ReadModel\ComparedUsers;
 use Turnout\Demo\Domain\UserNotFound;
-use Turnout\Demo\Domain\Users;
 use Turnout\Pipeline\BrokenPipe;
 use Turnout\Pipeline\Pipeline;
 
 /** Two users compared: both found (`all`), the first not found stopping it. */
 final readonly class CompareUsers
 {
-    public function __construct(private Users $users)
+    public function __construct(private ComparedUsers $users)
     {
     }
 

@@ -10,6 +10,7 @@ use Behat\Step\Given;
 use Behat\Step\Then;
 use Turnout\Demo\Application\GetUser\Data\UserByName;
 use Turnout\Demo\Application\GetUser\GetUser;
+use Turnout\Demo\Application\GetUser\ReadModel\UserProfile;
 use Turnout\Demo\Application\SignIn\Data\NameAndPassword;
 use Turnout\Demo\Application\SignIn\Error\WrongCredentials;
 use Turnout\Demo\Application\SignIn\SignIn;
@@ -77,9 +78,7 @@ final class UsersContext implements Context
     #[Then(':name has an account with the email :email')]
     public function hasAnAccountWithTheEmail(string $name, string $email): void
     {
-        $user = $this->user($name);
-        Assert::isInstanceOf($user, User::class, "$name has no account");
-        Assert::same($user->email->asString(), $email);
+        Assert::eq($this->user($name), new UserProfile($name, $email));
     }
 
     #[Then(':name has no account')]
@@ -106,7 +105,7 @@ final class UsersContext implements Context
         Assert::eq($this->lastResult->value, new UserNotFound($name));
     }
 
-    /** the user of this name, as the get-user use case gives them */
+    /** the profile of the user of this name, as the get-user use case gives it */
     private function user(string $name): mixed
     {
         Assert::stringNotEmpty($name);

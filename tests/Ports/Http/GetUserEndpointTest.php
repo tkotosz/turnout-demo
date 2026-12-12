@@ -8,11 +8,11 @@ use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ServerRequestInterface;
 use Turnout\Demo\Application\GetUser\Data\UserByName;
 use Turnout\Demo\Application\GetUser\GetUser;
+use Turnout\Demo\Application\GetUser\ReadModel\UserProfile;
 use Turnout\Demo\Domain\User;
 use Turnout\Demo\Domain\UserNotFound;
 use Turnout\Demo\Presentation\Http\GetUser\GetUserEndpoint;
 use Turnout\Demo\Tests\TestContainer;
-use Turnout\Demo\Tests\TestUser;
 use Turnout\Pipelines;
 use Turnout\Testing\Requests;
 use Turnout\Testing\Responses;
@@ -28,7 +28,7 @@ final class GetUserEndpointTest extends TestCase
 
     public function testTheUserFoundIsAnswered200(): void
     {
-        $getUser = StandIn::giving(TestUser::of('ada', 'ada@example.com'));
+        $getUser = StandIn::giving(new UserProfile('ada', 'ada@example.com'));
 
         $answer = self::send(Requests::get('/users/ada'), $getUser);
 

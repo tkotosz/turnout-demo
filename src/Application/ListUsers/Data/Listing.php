@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Turnout\Demo\Application\ListUsers\Data;
 
 use Tkotosz\NoThrow\NoThrow;
-use Turnout\Demo\Domain\User;
+use Turnout\Demo\Application\ListUsers\ReadModel\ListedUser;
 
 /** A page of the users: who is on it, which page it is, and how many there are. */
 final readonly class Listing
 {
     /**
-     * @param list<User> $users
+     * @param list<ListedUser> $users
      * @param int<1, max> $page
      * @param int<1, max> $pages at least one, an empty one when nobody is kept
      */

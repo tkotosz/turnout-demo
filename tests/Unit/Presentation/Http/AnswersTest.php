@@ -7,8 +7,10 @@ namespace Turnout\Demo\Tests\Unit\Presentation\Http;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ResponseInterface;
 use Turnout\Demo\Application\CompareUsers\Data\Comparison;
+use Turnout\Demo\Application\GetUser\ReadModel\UserProfile;
 use Turnout\Demo\Application\ImportUsers\Error\InvalidField;
 use Turnout\Demo\Application\ListUsers\Data\Listing;
+use Turnout\Demo\Application\ListUsers\ReadModel\ListedUser;
 use Turnout\Demo\Domain\InvalidValue;
 use Turnout\Demo\Domain\User;
 use Turnout\Demo\Domain\UserAlreadyExists;
@@ -41,18 +43,18 @@ final class AnswersTest extends TestCase
         self::assertSame([201, '{"imported":2}'], self::read(new RespondImported(new Respond())([$ada, $grace])));
         self::assertSame(
             [200, '{"name":"ada","email":"ada@example.com"}'],
-            self::read(new RespondWithUser(new Respond())($ada)),
+            self::read(new RespondWithUser(new Respond())(new UserProfile('ada', 'ada@example.com'))),
         );
         self::assertSame(
             [200, '{"first":"ada","second":"grace","sameDomain":true}'],
-            self::read(new RespondWithComparison(new Respond())(new Comparison($ada, $grace, true))),
+            self::read(new RespondWithComparison(new Respond())(new Comparison('ada', 'grace', true))),
         );
         self::assertSame([204, ''], self::read(new RespondDeleted(new Respond())($ada)));
     }
 
     public function testTheListingAsJsonOrCsv(): void
     {
-        $users = new Listing([TestUser::of('ada lovelace', 'ada@example.com')], 1, 1);
+        $users = new Listing([new ListedUser('ada lovelace', 'ada@example.com')], 1, 1);
         $json = new RespondWithUsers(new Respond())(['type' => 'application/json', 'users' => $users]);
         $csv = new RespondWithUsers(new Respond())(['type' => 'text/csv', 'users' => $users]);
 
@@ -75,7 +77,7 @@ final class AnswersTest extends TestCase
 
     public function testAPageLinksToTheNextAndThePrevious(): void
     {
-        $middle = new Listing([TestUser::of('ada', 'ada@example.com')], 2, 3);
+        $middle = new Listing([new ListedUser('ada', 'ada@example.com')], 2, 3);
 
         self::assertSame(
             '</users>; rel="prev", </users?page=3>; rel="next"',

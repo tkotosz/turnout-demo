@@ -6,15 +6,15 @@ namespace Turnout\Demo\Application\GetUser;
 
 use Turnout\Demo\Application\GetUser\Component\FindUser;
 use Turnout\Demo\Application\GetUser\Data\UserByName;
-use Turnout\Demo\Domain\User;
+use Turnout\Demo\Application\GetUser\ReadModel\UserProfile;
 use Turnout\Demo\Domain\UserNotFound;
 use Turnout\Pipeline\BrokenPipe;
 use Turnout\Pipeline\Pipeline;
 
-/** A user, by name; not found is an error the caller answers. */
+/** A user's profile, by name; not found is an error the caller answers. */
 final readonly class GetUser
 {
-    /** @return Pipeline<UserByName, User, UserNotFound|BrokenPipe> */
+    /** @return Pipeline<UserByName, UserProfile, UserNotFound|BrokenPipe> */
     public function __invoke(): Pipeline
     {
         return Pipeline::for(UserByName::class, 'Get a user')

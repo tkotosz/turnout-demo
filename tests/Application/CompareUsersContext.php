@@ -48,7 +48,7 @@ final class CompareUsersContext implements Context
     {
         $comparison = $this->lastResult->value;
         Assert::isInstanceOf($comparison, Comparison::class);
-        Assert::same([$comparison->first->name->asString(), $comparison->second->name->asString()], [$first, $second]);
+        Assert::same([$comparison->first, $comparison->second], [$first, $second]);
         Assert::same($comparison->sameDomain, $sameDomain);
     }
 }

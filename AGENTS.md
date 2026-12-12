@@ -14,16 +14,17 @@ See `README.md` for what it is and how to run and test it.
   commands in `src/Presentation/Cli/Cli.php`. A dependency goes in the
   constructor of the step that uses it, never passed along a pipeline.
 - Keep the layout: `src/Domain/`, `src/Application/<UseCase>/` (the use case's pipeline, with
-  `Component/`, `Data/`, `Error/`; what two share in `src/Application/Shared/`),
-  `src/Infrastructure/` (adapters of the domain's interfaces), and `src/Presentation/Http/`
+  `Component/`, `Data/`, `Error/`, and `ReadModel/` for one that only reads: the interface it reads
+  through and what that gives; what two share in `src/Application/Shared/`),
+  `src/Infrastructure/` (adapters of the domain's interfaces and of the read models), and `src/Presentation/Http/`
   (`Api.php`, `SignedIn.php`, `Answer/`, and `<UseCase>/` with its endpoint and the endpoint's
   own steps), and `src/Presentation/Cli/` (`Cli.php`, `Answer/`, and `<UseCase>/` with its
   command, its input class and the command's own steps).
 - `Domain/` and `Application/` never use a way in: no PSR-7 message, nothing from `Turnout\Http`,
   `Turnout\Console` or Symfony Console; and `Presentation/Http` and `Presentation/Cli` never use
   each other. Dependencies point inward, as allowlists: `Domain/` uses only itself, the pipeline
-  library and `#[NoThrow]`; `Application/` adds the domain; `Infrastructure/` only the domain, PDO
-  and Safe's exceptions; any other package or PHP class is listed there first, on purpose. PHP's
+  library and `#[NoThrow]`; `Application/` adds the domain; `Infrastructure/` only the domain, the
+  read models (`Application/*/ReadModel/`), PDO and Safe's exceptions; any other package or PHP class is listed there first, on purpose. PHP's
   functions that fail by returning `false` are called as their `Safe\` versions; an adapter catches
   Safe's exceptions and throws what it promises; where `false` is an answer, PHP's own function
   stays, the rule silenced on that line with the reason. All checked by PHPStan

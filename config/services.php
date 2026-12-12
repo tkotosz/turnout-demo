@@ -5,6 +5,9 @@ declare(strict_types=1);
 use Tkotosz\Container\Container;
 use Turnout\Application;
 use Turnout\Console\Commands;
+use Turnout\Demo\Application\CompareUsers\ReadModel\ComparedUsers;
+use Turnout\Demo\Application\GetUser\ReadModel\UserProfiles;
+use Turnout\Demo\Application\ListUsers\ReadModel\ListedUsers;
 use Turnout\Demo\Domain\Log;
 use Turnout\Demo\Domain\Passwords;
 use Turnout\Demo\Domain\Tokens;
@@ -13,7 +16,10 @@ use Turnout\Demo\Infrastructure\FixedTokens;
 use Turnout\Demo\Infrastructure\InMemoryLog;
 use Turnout\Demo\Infrastructure\Sqlite\Database;
 use Turnout\Demo\Infrastructure\Sqlite\Migrations;
+use Turnout\Demo\Infrastructure\Sqlite\SqliteComparedUsers;
+use Turnout\Demo\Infrastructure\Sqlite\SqliteListedUsers;
 use Turnout\Demo\Infrastructure\Sqlite\SqlitePasswords;
+use Turnout\Demo\Infrastructure\Sqlite\SqliteUserProfiles;
 use Turnout\Demo\Infrastructure\Sqlite\SqliteUsers;
 use Turnout\Demo\Presentation\Cli\Cli;
 use Turnout\Demo\Presentation\Cli\Database\AddSampleUsers;
@@ -47,6 +53,10 @@ return [
     ),
     Users::class => SqliteUsers::class,
     Passwords::class => SqlitePasswords::class,
+    // the read models of the use cases that only read, from the same tables
+    ListedUsers::class => SqliteListedUsers::class,
+    UserProfiles::class => SqliteUserProfiles::class,
+    ComparedUsers::class => SqliteComparedUsers::class,
 
     // alan's API token, for scripts (made up: a real one comes from the environment, kept hashed)
     Tokens::class => static fn (): Tokens => new FixedTokens(['demo-token-alan' => AddSampleUsers::ALAN]),

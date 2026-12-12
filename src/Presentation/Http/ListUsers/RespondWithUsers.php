@@ -6,7 +6,7 @@ namespace Turnout\Demo\Presentation\Http\ListUsers;
 
 use Psr\Http\Message\ResponseInterface;
 use Turnout\Demo\Application\ListUsers\Data\Listing;
-use Turnout\Demo\Domain\User;
+use Turnout\Demo\Application\ListUsers\ReadModel\ListedUser;
 use Turnout\Http\Respond;
 
 /** 200: the users, each with where it is (`GET /users/{name}`): JSON, or CSV. */
@@ -26,9 +26,9 @@ final readonly class RespondWithUsers
     {
         $page = $listing['users'];
         $rows = array_map(
-            static fn (User $user): array => [
-                'name' => $user->name->asString(),
-                'url' => '/users/' . rawurlencode($user->name->asString()),
+            static fn (ListedUser $user): array => [
+                'name' => $user->name,
+                'url' => '/users/' . rawurlencode($user->name),
             ],
             $page->users,
         );

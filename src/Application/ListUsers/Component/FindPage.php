@@ -6,12 +6,12 @@ namespace Turnout\Demo\Application\ListUsers\Component;
 
 use Turnout\Demo\Application\ListUsers\Data\Listing;
 use Turnout\Demo\Application\ListUsers\Data\PageOfUsers;
-use Turnout\Demo\Domain\Users;
+use Turnout\Demo\Application\ListUsers\ReadModel\ListedUsers;
 
 /** The page of users asked for, by name, and how many pages there are. The store can be down: that throws. */
 final readonly class FindPage
 {
-    public function __construct(private Users $users)
+    public function __construct(private ListedUsers $users)
     {
     }
 

@@ -9,8 +9,7 @@ use Behat\Step\Then;
 use Behat\Step\When;
 use Turnout\Demo\Application\GetUser\Data\UserByName;
 use Turnout\Demo\Application\GetUser\GetUser;
-use Turnout\Demo\Domain\User;
-use Turnout\Demo\Tests\TestUser;
+use Turnout\Demo\Application\GetUser\ReadModel\UserProfile;
 use Turnout\Pipelines;
 use Webmozart\Assert\Assert;
 
@@ -35,6 +34,6 @@ final class GetUserContext implements Context
     #[Then('they find :name with the email :email')]
     public function theyFind(string $name, string $email): void
     {
-        Assert::eq($this->lastResult->value, TestUser::of($name, $email));
+        Assert::eq($this->lastResult->value, new UserProfile($name, $email));
     }
 }
