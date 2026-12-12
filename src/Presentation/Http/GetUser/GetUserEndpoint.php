@@ -6,7 +6,7 @@ namespace Turnout\Demo\Presentation\Http\GetUser;
 
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
-use Turnout\Demo\Application\GetUser\Data\UserName;
+use Turnout\Demo\Application\GetUser\Data\UserByName;
 use Turnout\Demo\Application\GetUser\GetUser;
 use Turnout\Demo\Presentation\Http\Answer\AnswerNoSuchUser;
 use Turnout\Http\Input\BadRequest;
@@ -25,7 +25,7 @@ final readonly class GetUserEndpoint
     {
         return Pipeline::for(ServerRequestInterface::class, 'Get a user endpoint')
             ->pipe(Route::get('/users/{name}'))
-            ->pipe(MapRequest::to(UserName::class))
+            ->pipe(MapRequest::to(UserByName::class))
             ->pipe(GetUser::class)
             ->pipe(RespondWithUser::class)
             ->pipeError(AnswerNoSuchUser::class)

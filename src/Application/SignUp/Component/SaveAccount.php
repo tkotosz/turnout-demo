@@ -21,7 +21,7 @@ final readonly class SaveAccount
     {
         $saved = $this->users->add($account->user);
         if ($saved instanceof User) {
-            $this->passwords->keep($saved->name, $account->password);
+            $this->passwords->keep($saved->name->asString(), $account->password);
         }
 
         return $saved;

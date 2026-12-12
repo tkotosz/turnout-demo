@@ -20,6 +20,11 @@ final readonly class Matches
     #[NoThrow]
     public function names(): array
     {
-        return array_map(static fn (User $user): string => $user->name, $this->users);
+        $names = [];
+        foreach ($this->users as $user) {
+            $names[] = $user->name->asString();
+        }
+
+        return $names;
     }
 }

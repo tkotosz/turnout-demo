@@ -14,6 +14,7 @@ use Turnout\Demo\Domain\User;
 use Turnout\Demo\Presentation\Cli\ImportUsers\ImportUsersCommand;
 use Turnout\Demo\Presentation\Cli\ImportUsers\ImportUsersInput;
 use Turnout\Demo\Tests\TestContainer;
+use Turnout\Demo\Tests\TestUser;
 use Turnout\Pipeline\Invalid;
 use Turnout\Pipelines;
 use Turnout\Testing\StandIn;
@@ -30,7 +31,7 @@ final class ImportUsersCommandTest extends TestCase
 {
     public function testTheFilesRowsAreImportedAndSaid(): void
     {
-        $importUsers = StandIn::giving([new User('grace', 'grace@example.com')]);
+        $importUsers = StandIn::giving([TestUser::of('grace', 'grace@example.com')]);
 
         $outcome = self::command(
             new ImportUsersInput(self::file('{"rows": [{"name": "grace", "email": "grace@example.com"}]}')),

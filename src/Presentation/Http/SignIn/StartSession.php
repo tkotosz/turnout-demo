@@ -23,8 +23,8 @@ final readonly class StartSession
     public function __invoke(User $user): ResponseInterface
     {
         return $this->cookie->set(
-            $this->respond->json(200, ['name' => $user->name]),
-            $this->sessions->start($user->name),
+            $this->respond->json(200, ['name' => $user->name->asString()]),
+            $this->sessions->start($user->name->asString()),
         );
     }
 }

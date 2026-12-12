@@ -9,8 +9,8 @@ use Behat\Gherkin\Node\TableNode;
 use Behat\Step\Then;
 use Behat\Step\When;
 use Turnout\Demo\Application\SignUp\Data\NewUser;
-use Turnout\Demo\Application\SignUp\Error\Problem;
 use Turnout\Demo\Application\SignUp\SignUp;
+use Turnout\Demo\Domain\InvalidValue;
 use Turnout\Demo\Domain\UserAlreadyExists;
 use Turnout\Pipeline\Invalid;
 use Turnout\Pipelines;
@@ -55,7 +55,7 @@ final class SignUpContext implements Context
         Assert::isInstanceOf($refused, Invalid::class);
         $told = [];
         foreach ($refused->errors as $field => $problem) {
-            Assert::isInstanceOf($problem, Problem::class);
+            Assert::isInstanceOf($problem, InvalidValue::class);
             $told[$field] = $problem->what;
         }
         Assert::same($told, array_column($problems->getColumnsHash(), 'problem', 'field'));

@@ -15,6 +15,7 @@ use Turnout\Demo\Application\DeleteMatchingUsers\Error\DeletionNotConfirmed;
 use Turnout\Demo\Application\DeleteMatchingUsers\Error\NoMatches;
 use Turnout\Demo\Domain\User;
 use Turnout\Demo\Infrastructure\InMemoryUsers;
+use Turnout\Demo\Tests\TestUser;
 use Turnout\Pipeline\Answer;
 use Turnout\Pipeline\AnswersBy;
 use Turnout\Pipeline\Pipeline;
@@ -25,9 +26,9 @@ final class ComponentsTest extends TestCase
 {
     public function testTheUsersWhoseNameStartsWithThePrefix(): void
     {
-        $ada = new User('ada', 'ada@example.com');
-        $alan = new User('alan', 'alan@example.org');
-        $find = new FindMatches(new InMemoryUsers([$ada, $alan, new User('grace', 'grace@example.com')]));
+        $ada = TestUser::of('ada', 'ada@example.com');
+        $alan = TestUser::of('alan', 'alan@example.org');
+        $find = new FindMatches(new InMemoryUsers([$ada, $alan, TestUser::of('grace', 'grace@example.com')]));
 
         self::assertEquals(new Matches([$ada, $alan]), $find(new DeleteMatching('a')));
         self::assertEquals(new NoMatches('z'), $find(new DeleteMatching('z')));
@@ -35,8 +36,8 @@ final class ComponentsTest extends TestCase
 
     public function testTheUsersFoundAreDeletedOnceConfirmedReportingProgress(): void
     {
-        $ada = new User('ada', 'ada@example.com');
-        $alan = new User('alan', 'alan@example.org');
+        $ada = TestUser::of('ada', 'ada@example.com');
+        $alan = TestUser::of('alan', 'alan@example.org');
         $users = new InMemoryUsers([$ada, $alan]);
         $reports = [];
         $answers = new AnswersBy(
@@ -61,7 +62,7 @@ final class ComponentsTest extends TestCase
 
     public function testNothingIsDeletedUnlessConfirmed(): void
     {
-        $ada = new User('ada', 'ada@example.com');
+        $ada = TestUser::of('ada', 'ada@example.com');
         $users = new InMemoryUsers([$ada]);
         $delete = Pipeline::for(Matches::class)->pipe(new DeleteMatches($users));
         $no = new AnswersBy(Answer::to(ConfirmDeletion::class, static fn (ConfirmDeletion $q): bool => false));

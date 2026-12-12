@@ -11,13 +11,14 @@ use Turnout\Demo\Application\DeleteUser\Data\DeleteAccount;
 use Turnout\Demo\Application\DeleteUser\Error\NotYourAccount;
 use Turnout\Demo\Domain\User;
 use Turnout\Demo\Infrastructure\InMemoryUsers;
+use Turnout\Demo\Tests\TestUser;
 
 /** Deleting a user's components, each on its own. */
 final class ComponentsTest extends TestCase
 {
     public function testAUserMayDeleteTheirOwnAccountOnly(): void
     {
-        $ada = new User('ada', 'ada@example.com');
+        $ada = TestUser::of('ada', 'ada@example.com');
         $own = new DeleteAccount($ada, 'ada');
 
         self::assertSame($own, new OwnAccount()($own));
@@ -26,10 +27,10 @@ final class ComponentsTest extends TestCase
 
     public function testTheUserIsRemoved(): void
     {
-        $ada = new User('ada', 'ada@example.com');
-        $users = new InMemoryUsers([$ada, new User('alan', 'alan@example.org')]);
+        $ada = TestUser::of('ada', 'ada@example.com');
+        $users = new InMemoryUsers([$ada, TestUser::of('alan', 'alan@example.org')]);
 
         self::assertSame($ada, new RemoveUser($users)(new DeleteAccount($ada, 'ada')));
-        self::assertEquals([new User('alan', 'alan@example.org')], $users->all());
+        self::assertEquals([TestUser::of('alan', 'alan@example.org')], $users->all());
     }
 }

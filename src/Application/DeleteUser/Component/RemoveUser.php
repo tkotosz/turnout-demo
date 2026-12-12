@@ -17,7 +17,7 @@ final readonly class RemoveUser
 
     public function __invoke(DeleteAccount $request): User
     {
-        $this->users->remove($request->by->name);
+        $this->users->remove($request->by->name->asString());
 
         return $request->by;
     }

@@ -8,7 +8,7 @@ use Behat\Behat\Context\Context;
 use Behat\Gherkin\Node\TableNode;
 use Behat\Step\Given;
 use Behat\Step\Then;
-use Turnout\Demo\Application\GetUser\Data\UserName;
+use Turnout\Demo\Application\GetUser\Data\UserByName;
 use Turnout\Demo\Application\GetUser\GetUser;
 use Turnout\Demo\Application\SignIn\Data\NameAndPassword;
 use Turnout\Demo\Application\SignIn\Error\WrongCredentials;
@@ -17,6 +17,7 @@ use Turnout\Demo\Domain\Passwords;
 use Turnout\Demo\Domain\User;
 use Turnout\Demo\Domain\UserNotFound;
 use Turnout\Demo\Domain\Users;
+use Turnout\Demo\Tests\TestUser;
 use Turnout\Pipelines;
 use Webmozart\Assert\Assert;
 
@@ -43,7 +44,7 @@ final class UsersContext implements Context
     #[Given(':name has an account with the email :email and the password :password')]
     public function hasAnAccount(string $name, string $email, string $password, Passwords $passwords): void
     {
-        $this->users->add(new User($name, $email));
+        $this->users->add(TestUser::of($name, $email));
         $passwords->keep($name, $password);
         $this->passwords[$name] = $password;
     }
@@ -52,7 +53,7 @@ final class UsersContext implements Context
     public function theseUsersHaveAccounts(TableNode $accounts): void
     {
         foreach ($accounts->getColumnsHash() as $account) {
-            $this->users->add(new User($account['name'], $account['email']));
+            $this->users->add(TestUser::of($account['name'], $account['email']));
         }
     }
 
@@ -60,7 +61,7 @@ final class UsersContext implements Context
     public function moreUsersHaveAccounts(int $count): void
     {
         for ($n = 1; $n <= $count; $n++) {
-            $this->users->add(new User(sprintf('user%02d', $n), sprintf('user%02d@example.net', $n)));
+            $this->users->add(TestUser::of(sprintf('user%02d', $n), sprintf('user%02d@example.net', $n)));
         }
     }
 
@@ -76,7 +77,7 @@ final class UsersContext implements Context
     #[Then(':name has an account with the email :email')]
     public function hasAnAccountWithTheEmail(string $name, string $email): void
     {
-        Assert::eq($this->user($name), new User($name, $email));
+        Assert::eq($this->user($name), TestUser::of($name, $email));
     }
 
     #[Then(':name has no account')]
@@ -108,7 +109,7 @@ final class UsersContext implements Context
     {
         Assert::stringNotEmpty($name);
 
-        return $this->pipelines->run(GetUser::class, new UserName($name));
+        return $this->pipelines->run(GetUser::class, new UserByName($name));
     }
 
     /** what the sign-in use case gives for this name and password */

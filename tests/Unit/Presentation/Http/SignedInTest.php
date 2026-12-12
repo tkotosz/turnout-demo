@@ -9,6 +9,7 @@ use Turnout\Demo\Domain\User;
 use Turnout\Demo\Infrastructure\FixedTokens;
 use Turnout\Demo\Infrastructure\InMemoryUsers;
 use Turnout\Demo\Presentation\Http\Authenticate;
+use Turnout\Demo\Tests\TestUser;
 use Turnout\Http\Auth\Authenticated;
 use Turnout\Http\Auth\InMemorySessions;
 use Turnout\Http\Auth\SessionCookie;
@@ -26,7 +27,7 @@ final class SignedInTest extends TestCase
     {
         $this->sessions = new InMemorySessions();
         $this->signedIn = new Authenticate(
-            new InMemoryUsers([new User('ada', 'ada@example.com'), new User('alan', 'alan@example.org')]),
+            new InMemoryUsers([TestUser::of('ada', 'ada@example.com'), TestUser::of('alan', 'alan@example.org')]),
             new FixedTokens(['t-alan' => 'alan', 't-gone' => 'bob']),
             $this->sessions,
             SessionCookie::named('session'),
@@ -42,7 +43,7 @@ final class SignedInTest extends TestCase
         $signedIn = ($this->signedIn)($matched);
 
         self::assertInstanceOf(Authenticated::class, $signedIn);
-        self::assertEquals(new User('alan', 'alan@example.org'), $signedIn->user);
+        self::assertEquals(TestUser::of('alan', 'alan@example.org'), $signedIn->user);
     }
 
     public function testByASessionsCookie(): void
@@ -54,7 +55,7 @@ final class SignedInTest extends TestCase
         );
 
         self::assertInstanceOf(Authenticated::class, $signedIn);
-        self::assertSame('ada', $signedIn->user->name);
+        self::assertSame('ada', $signedIn->user->name->asString());
     }
 
     public function testOtherwiseWhyNot(): void

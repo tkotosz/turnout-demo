@@ -14,6 +14,6 @@ final readonly class OwnAccount
     #[NoThrow]
     public function __invoke(DeleteAccount $request): DeleteAccount|NotYourAccount
     {
-        return $request->by->name === $request->name ? $request : new NotYourAccount($request->name);
+        return $request->by->name->asString() === $request->name ? $request : new NotYourAccount($request->name);
     }
 }

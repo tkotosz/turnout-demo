@@ -13,6 +13,7 @@ use Turnout\Demo\Application\ImportUsers\ImportUsers;
 use Turnout\Demo\Domain\User;
 use Turnout\Demo\Domain\UserAlreadyExists;
 use Turnout\Demo\Presentation\Http\ImportUsers\ImportUsersEndpoint;
+use Turnout\Demo\Tests\TestUser;
 use Turnout\Pipeline\Invalid;
 use Turnout\Pipelines;
 use Turnout\Testing\Requests;
@@ -30,8 +31,8 @@ final class ImportUsersEndpointTest extends TestCase
     public function testTheRowsAreReadIntoTheImportAndCounted(): void
     {
         $importUsers = StandIn::giving([
-            new User('grace', 'grace@example.com'),
-            new User('linus', 'linus@example.com'),
+            TestUser::of('grace', 'grace@example.com'),
+            TestUser::of('linus', 'linus@example.com'),
         ]);
 
         $answer = self::send(AdaToken::on(Requests::json('/users/import', ['rows' => [

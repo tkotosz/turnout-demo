@@ -32,7 +32,7 @@ final class DeleteUserContext implements Context
     {
         $user = $this->signedIn->user;
         Assert::notNull($user, "$name has not signed in");
-        Assert::same($user->name, $name);
+        Assert::same($user->name->asString(), $name);
         $this->lastResult->value = $this->pipelines->run(DeleteUser::class, new DeleteAccount($user, $account));
     }
 

@@ -14,6 +14,7 @@ use Turnout\Demo\Infrastructure\Sqlite\Database;
 use Turnout\Demo\Infrastructure\Sqlite\Migrations;
 use Turnout\Demo\Infrastructure\Sqlite\SqlitePasswords;
 use Turnout\Demo\Infrastructure\Sqlite\SqliteUsers;
+use Turnout\Demo\Tests\TestUser;
 
 /**
  * A contract test: the same cases for every adapter of `Passwords`, the in-memory one the
@@ -30,8 +31,8 @@ final class PasswordsTest extends TestCase
             $pdo = Database::open(':memory:');
             new Migrations($pdo, dirname(__DIR__, 2) . '/migrations')->run();
             $users = new SqliteUsers($pdo);
-            $users->add(new User('ada', 'ada@example.com'));
-            $users->add(new User('alan', 'alan@example.org'));
+            $users->add(TestUser::of('ada', 'ada@example.com'));
+            $users->add(TestUser::of('alan', 'alan@example.org'));
 
             return new SqlitePasswords($pdo);
         }];

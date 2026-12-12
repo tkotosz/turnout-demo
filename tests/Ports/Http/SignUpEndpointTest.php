@@ -7,12 +7,13 @@ namespace Turnout\Demo\Tests\Ports\Http;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ServerRequestInterface;
 use Turnout\Demo\Application\SignUp\Data\NewUser;
-use Turnout\Demo\Application\SignUp\Error\Problem;
 use Turnout\Demo\Application\SignUp\SignUp;
+use Turnout\Demo\Domain\InvalidValue;
 use Turnout\Demo\Domain\User;
 use Turnout\Demo\Domain\UserAlreadyExists;
 use Turnout\Demo\Presentation\Http\SignUp\SignUpEndpoint;
 use Turnout\Demo\Tests\TestContainer;
+use Turnout\Demo\Tests\TestUser;
 use Turnout\Pipeline\Invalid;
 use Turnout\Pipeline\NotAccepted;
 use Turnout\Pipelines;
@@ -39,7 +40,7 @@ final class SignUpEndpointTest extends TestCase
     public function testAFormAndJsonAreReadAlikeAndTheUserMadeIsAnswered201(): void
     {
         foreach ([Requests::form('/users', self::FIELDS), Requests::json('/users', self::FIELDS)] as $request) {
-            $signUp = StandIn::giving(new User('grace', 'grace@example.com'));
+            $signUp = StandIn::giving(TestUser::of('grace', 'grace@example.com'));
 
             $answer = self::send($request, $signUp);
 
@@ -57,8 +58,8 @@ final class SignUpEndpointTest extends TestCase
     public function testEveryProblemIsAnswered422ByField(): void
     {
         $problems = new Invalid([
-            'name' => new Problem('at least 2 characters'),
-            'email' => new Problem('an email address, with an @'),
+            'name' => new InvalidValue('at least 2 characters'),
+            'email' => new InvalidValue('an email address, with an @'),
         ]);
 
         $answer = self::send(Requests::form('/users', self::FIELDS), StandIn::giving($problems));
@@ -82,7 +83,7 @@ final class SignUpEndpointTest extends TestCase
 
     public function testARequestThatIsNotOneIsAnsweredWithoutTheUseCase(): void
     {
-        $signUp = StandIn::giving(new User('grace', 'grace@example.com'));
+        $signUp = StandIn::giving(TestUser::of('grace', 'grace@example.com'));
 
         self::assertSame(
             [400, self::PROBLEM, '{"title":"Bad Request","status":400,"detail":"the body is JSON, but not an object"}'],

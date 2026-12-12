@@ -15,6 +15,7 @@ use Turnout\Demo\Infrastructure\InMemoryUsers;
 use Turnout\Demo\Infrastructure\Sqlite\Database;
 use Turnout\Demo\Infrastructure\Sqlite\Migrations;
 use Turnout\Demo\Infrastructure\Sqlite\SqliteUsers;
+use Turnout\Demo\Tests\TestUser;
 
 /**
  * A contract test: the same cases for every adapter of `Users`, the in-memory one the application
@@ -40,7 +41,7 @@ final class UsersTest extends TestCase
     public function testAUserKeptIsFoundByName(Closure $adapter): void
     {
         $users = $adapter();
-        $ada = new User('ada', 'ada@example.com');
+        $ada = TestUser::of('ada', 'ada@example.com');
 
         self::assertEquals($ada, $users->add($ada));
         self::assertEquals($ada, $users->find('ada'));
@@ -52,9 +53,12 @@ final class UsersTest extends TestCase
     public function testAnEmailAddressTakenIsNotKept(Closure $adapter): void
     {
         $users = $adapter();
-        $users->add(new User('ada', 'ada@example.com'));
+        $users->add(TestUser::of('ada', 'ada@example.com'));
 
-        self::assertEquals(new UserAlreadyExists('ada@example.com'), $users->add(new User('ada2', 'ada@example.com')));
+        self::assertEquals(
+            new UserAlreadyExists('ada@example.com'),
+            $users->add(TestUser::of('ada2', 'ada@example.com')),
+        );
         self::assertEquals(new UserNotFound('ada2'), $users->find('ada2'));
     }
 
@@ -63,10 +67,10 @@ final class UsersTest extends TestCase
     public function testTheSameNameAgainReplacesTheUser(Closure $adapter): void
     {
         $users = $adapter();
-        $users->add(new User('ada', 'ada@example.com'));
-        $users->add(new User('ada', 'ada@other.com'));
+        $users->add(TestUser::of('ada', 'ada@example.com'));
+        $users->add(TestUser::of('ada', 'ada@other.com'));
 
-        self::assertEquals(new User('ada', 'ada@other.com'), $users->find('ada'));
+        self::assertEquals(TestUser::of('ada', 'ada@other.com'), $users->find('ada'));
         self::assertSame(1, $users->count());
     }
 
@@ -76,7 +80,7 @@ final class UsersTest extends TestCase
     {
         $users = $adapter();
         foreach (['grace', 'ada', 'alan'] as $name) {
-            $users->add(new User($name, "$name@example.com"));
+            $users->add(TestUser::of($name, "$name@example.com"));
         }
 
         self::assertSame(['ada', 'alan', 'grace'], self::names($users->all()));
@@ -91,8 +95,8 @@ final class UsersTest extends TestCase
     public function testAUserRemovedIsNotFound(Closure $adapter): void
     {
         $users = $adapter();
-        $users->add(new User('ada', 'ada@example.com'));
-        $users->add(new User('alan', 'alan@example.org'));
+        $users->add(TestUser::of('ada', 'ada@example.com'));
+        $users->add(TestUser::of('alan', 'alan@example.org'));
         $users->remove('ada');
         $users->remove('bob'); // nobody: nothing happens
 
@@ -106,6 +110,11 @@ final class UsersTest extends TestCase
      */
     private static function names(array $users): array
     {
-        return array_map(static fn (User $user): string => $user->name, $users);
+        $names = [];
+        foreach ($users as $user) {
+            $names[] = $user->name->asString();
+        }
+
+        return $names;
     }
 }

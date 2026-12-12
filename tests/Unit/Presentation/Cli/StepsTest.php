@@ -14,7 +14,7 @@ use Turnout\Demo\Application\ImportUsers\Error\InvalidField;
 use Turnout\Demo\Application\ListUsers\Data\Listing;
 use Turnout\Demo\Application\ListUsers\Data\PageOfUsers;
 use Turnout\Demo\Application\SignUp\Data\NewUser;
-use Turnout\Demo\Application\SignUp\Error\Problem;
+use Turnout\Demo\Domain\InvalidValue;
 use Turnout\Demo\Domain\User;
 use Turnout\Demo\Domain\UserAlreadyExists;
 use Turnout\Demo\Presentation\Cli\Answer\AnswerEmailTaken;
@@ -30,6 +30,7 @@ use Turnout\Demo\Presentation\Cli\SignUp\ReportProblems;
 use Turnout\Demo\Presentation\Cli\SignUp\SaySignedUp;
 use Turnout\Demo\Presentation\Cli\SignUp\SignUpInput;
 use Turnout\Demo\Presentation\Cli\SignUp\ToNewUser;
+use Turnout\Demo\Tests\TestUser;
 use Turnout\Pipeline\Invalid;
 
 use function Safe\file_put_contents;
@@ -55,8 +56,8 @@ final class StepsTest extends TestCase
 
     public function testResultsSaid(): void
     {
-        $ada = new User('ada', 'ada@example.com');
-        $alan = new User('alan', 'alan@example.org');
+        $ada = TestUser::of('ada', 'ada@example.com');
+        $alan = TestUser::of('alan', 'alan@example.org');
 
         self::assertEquals(Outcome::success('Signed up ada <ada@example.com>.'), new SaySignedUp()($ada));
         self::assertEquals(
@@ -76,7 +77,7 @@ final class StepsTest extends TestCase
     {
         self::assertEquals(
             Outcome::invalid(['name' => 'at least 2 characters']),
-            new ReportProblems()(new Invalid(['name' => new Problem('at least 2 characters')])),
+            new ReportProblems()(new Invalid(['name' => new InvalidValue('at least 2 characters')])),
         );
         self::assertEquals(
             Outcome::invalid(['row 2 email' => 'an email address, with an @']),

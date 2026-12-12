@@ -6,16 +6,16 @@ namespace Turnout\Demo\Application\SignUp\Component;
 
 use Tkotosz\NoThrow\NoThrow;
 use Turnout\Demo\Application\SignUp\Data\NewUser;
-use Turnout\Demo\Application\SignUp\Error\Problem;
+use Turnout\Demo\Domain\InvalidValue;
 
 /** The password typed again: the same. */
 final readonly class CheckConfirmation
 {
     #[NoThrow]
-    public function __invoke(NewUser $form): string|Problem
+    public function __invoke(NewUser $form): string|InvalidValue
     {
         return $form->confirmPassword === $form->password
             ? $form->confirmPassword
-            : new Problem('the same password, typed again');
+            : new InvalidValue('the same password, typed again');
     }
 }

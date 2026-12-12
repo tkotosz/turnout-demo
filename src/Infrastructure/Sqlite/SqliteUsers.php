@@ -6,12 +6,19 @@ namespace Turnout\Demo\Infrastructure\Sqlite;
 
 use PDO;
 use PDOStatement;
+use RuntimeException;
+use Turnout\Demo\Domain\EmailAddress;
+use Turnout\Demo\Domain\InvalidValue;
 use Turnout\Demo\Domain\User;
 use Turnout\Demo\Domain\UserAlreadyExists;
+use Turnout\Demo\Domain\UserName;
 use Turnout\Demo\Domain\UserNotFound;
 use Turnout\Demo\Domain\Users;
 
-/** The users, kept in the database's `users` table. A database that fails throws (`PDOException`). */
+/**
+ * The users, kept in the database's `users` table. A database that fails throws (`PDOException`), and
+ * so does a row that is not a valid user (`RuntimeException`): the table was changed by hand.
+ */
 final readonly class SqliteUsers implements Users
 {
     public function __construct(private PDO $pdo)
@@ -21,16 +28,16 @@ final readonly class SqliteUsers implements Users
     public function add(User $user): User|UserAlreadyExists
     {
         $taken = $this->pdo->prepare('SELECT 1 FROM users WHERE email = ? AND name <> ?');
-        $taken->execute([$user->email, $user->name]);
+        $taken->execute([$user->email->asString(), $user->name->asString()]);
         if ($taken->fetchColumn() !== false) {
-            return new UserAlreadyExists($user->email);
+            return new UserAlreadyExists($user->email->asString());
         }
         // a user of the same name is replaced, as the in-memory store does
         $sql = <<<'SQL'
             INSERT INTO users (name, email) VALUES (?, ?)
             ON CONFLICT (name) DO UPDATE SET email = excluded.email
             SQL;
-        $this->pdo->prepare($sql)->execute([$user->name, $user->email]);
+        $this->pdo->prepare($sql)->execute([$user->name->asString(), $user->email->asString()]);
 
         return $user;
     }
@@ -74,16 +81,31 @@ final readonly class SqliteUsers implements Users
         $this->pdo->prepare('DELETE FROM users WHERE name = ?')->execute([$name]);
     }
 
-    /** @return list<User> */
+    /**
+     * @return list<User>
+     * @throws RuntimeException a row is not a valid user
+     */
     private function users(PDOStatement $rows): array
     {
         $users = [];
         foreach ($rows as $row) {
             if (is_array($row) && is_string($row['name'] ?? null) && is_string($row['email'] ?? null)) {
-                $users[] = new User($row['name'], $row['email']);
+                $users[] = self::user($row['name'], $row['email']);
             }
         }
 
         return $users;
+    }
+
+    /** @throws RuntimeException the name or the email address is not valid */
+    private static function user(string $name, string $email): User
+    {
+        $userName = UserName::from($name);
+        $address = EmailAddress::from($email);
+        if ($userName instanceof InvalidValue || $address instanceof InvalidValue) {
+            throw new RuntimeException("The stored user \"$name\" is not valid.");
+        }
+
+        return new User($userName, $address);
     }
 }
