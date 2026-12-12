@@ -104,7 +104,7 @@ broken (500).
 
 | Endpoint | Route | Use case | What it shows |
 |---|---|---|---|
-| `SignUpEndpoint` | `POST /users` | `SignUp` | the request (a form or JSON) read into `NewUser` (`MapRequest`); every field checked at once (`validateAll`); a conflict noted by a pipeline of its own (`tee` to a log that can be down) |
+| `SignUpEndpoint` | `POST /users` | `SignUp` | the request (a form or JSON) read into `NewUser` (`MapRequest`); every field checked at once (`validateAll`), the checked fields made into a `ValidSignUp` (`into`); a conflict noted by a pipeline of its own (`tee` to a log that can be down) |
 | `ImportUsersEndpoint` | `POST /users/import` | `ImportUsers` | signed in (`Authenticate`); rows read from JSON; every row checked at once (`validateEach`); each saved (`each`), the first conflict stopping it |
 | `ListUsersEndpoint` | `GET /users?page=2` | `ListUsers` | JSON or CSV by `Accept` (`Negotiate`, 406 otherwise), the type and a page of users side by side (`all`), `Link` to the next and the previous page; the listing audited on the way (`tee`) |
 | `GetUserEndpoint` | `GET /users/{name}` | `GetUser` | the route's parameter read into `UserName`; not found, 404; the answer cached (`ETag`: a client that has it gets 304) |
@@ -112,6 +112,7 @@ broken (500).
 | `DeleteUserEndpoint` | `DELETE /users/{name}` | `DeleteUser` | signed in; authorization in the use case: one's own account only (`NotYourAccount`, 403) |
 | `SignInEndpoint` | `POST /session` | `SignIn` | a name and password checked by the use case; a session started, its id in a cookie |
 | `SignOutEndpoint` | `DELETE /session` | none | signed in; the session ended, its cookie cleared |
+| `DeleteMatchingUsersEndpoint` | `POST /users/delete-matching` | `DeleteMatchingUsers` | signed in; the use case asks to confirm in the middle of its work, answered from the request (`Pipeline::answering()`, below): 428 with the users that match and a token, then deleted once the token comes back |
 
 A console command wraps the same use case for the command line:
 
@@ -130,6 +131,8 @@ Pipeline::for(SignUpInput::class, 'Sign up command')   // users:sign-up <name> <
 | `users:sign-up <name> <email> <password> [--terms]` | `SignUp` | the input object read by the framework (`#[Argument]`, `#[Option]`; the password asked for, hidden, when not typed: `#[Ask]`), made the use case's `NewUser`; the same problems as the endpoint's, by field |
 | `users:list` | `ListUsers` | no input (`NoInput`); the users as plain lines |
 | `users:import <file>` | `ImportUsers` | a JSON file read into `Import` as the endpoint reads the body (`{"rows": [...]}`); a file it cannot read, the invalid rows |
+| `db:migrate` | none | the database's tables made, the migrations not run yet run in order |
+| `db:seed` | none | the sample users added: ada and alan |
 | `users:delete-matching <prefix> [--yes]` | `DeleteMatchingUsers` | a step that asks in the middle of its work (`#[Effects]`): the users that match listed, then confirmed on the terminal (`AnswersQuestions`) or by `--yes`; its progress drawn as a bar; without a terminal and `--yes`, nothing deleted (exit code 2) |
 
 `DeleteMatchingUsers` asks its question as a value (`yield from Ask::for(new ConfirmDeletion($names))`)
@@ -201,7 +204,7 @@ whether imported, written out in full or named in PHPDoc.
 PHP's functions that fail by returning `false` are called as their `Safe\` versions
 ([thecodingmachine/safe](https://github.com/thecodingmachine/safe)), which throw; PHPStan reports
 one that isn't. An adapter turns Safe's exceptions into what it promises (`Database::open()`: a
-`\PDOException`; `Migrations`: a `\RuntimeException` naming the file), and a step turns them into
+`PDOException`; `Migrations`: a `RuntimeException` naming the file), and a step turns them into
 its domain error (`ReadFile`: `UnreadableFile`). Where `false` is an answer rather than a failure,
 PHP's own function stays, the reason said beside it (the end-to-end test waiting for its server).
 
@@ -256,9 +259,9 @@ requests', and `vendor/bin/turnout view` draws each command's pipeline beside th
 
 ## Running it
 
-Until the packages are published, it takes them from the folders beside it (composer path
-repositories): `pipeline`, `turnout`, `types`, `phpstan-extension`, `phpstan-utility-types`,
-`phpstan-no-throw`, `schemas`, `no-throw`, `container`.
+Until the framework is published, it takes Turnout's packages from the folders beside it (composer
+path repositories): `pipeline`, `turnout`, `phpstan-extension`, `schemas`. The general packages
+(`tkotosz/types`, `no-throw`, `container`, the PHPStan extensions) come from Packagist.
 
 It needs PHP's SQLite driver (`pdo_sqlite`: the `php-sqlite` package on Arch and Manjaro,
 `php-sqlite3` on Debian and Ubuntu, then `extension=pdo_sqlite` in `php.ini` where the
