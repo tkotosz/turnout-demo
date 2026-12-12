@@ -42,7 +42,6 @@ src/
   Application/Shared/  what two use cases share (saving a user, noting a conflict)
   Infrastructure/   the adapters: in memory, each able to be "down" to show what a failure does;
                     Sqlite/ the database's (users, passwords), its connection and its migrations
-migrations/         the database's tables, one SQL file each, run in order (db:migrate)
   Presentation/Http/   the way in over HTTP
     Api.php         the whole application over HTTP
     Authenticate.php  who makes a request
@@ -54,6 +53,13 @@ migrations/         the database's tables, one SQL file each, run in order (db:m
     Answer/         answers the commands share (an email address taken)
     <UseCase>/      <UseCase>Command.php, its input class and its own steps: the command line read
                     into the use case's command, the use case, its result and errors answered
+migrations/         the database's tables, one SQL file each, run in order (db:migrate)
+features/           the business rules, one feature per use case (Behat)
+tests/              the five kinds of tests (see Tests)
+config/services.php how to build what the container can't: the adapters, the sessions, the runs kept
+public/index.php    the front controller: boots the project, answers the request (not edited)
+write.php           a few runs kept, and the pipeline's document, for the viewer and its tests
+.env                where it runs (APP_ENV=dev), the database's file; .env.local for a machine's own
 ```
 
 The four layers of a layered (domain-driven) design: the domain, the application's use cases, the
