@@ -225,6 +225,11 @@ curl -H 'Authorization: Bearer demo-token-alan' -H 'Content-Type: application/js
      http://127.0.0.1:8000/users/delete-matching                            # 200: deleted
 ```
 
+`postman/turnout-demo.postman_collection.json` has every endpoint for Postman (File → Import),
+each request testing the status it should answer with; its "Delete matching users" folder keeps
+the token the first request gets and sends it back in the second. `npx newman run` on the file
+runs the whole collection.
+
 The users and passwords are kept in the database: `db:seed` adds ada (password
 `analytical engine`) and alan (`universal machine`, token `demo-token-alan`). Sessions are kept in
 `var/sessions` (or the folder `TURNOUT_SESSIONS` names). A listing comes a page at a time
