@@ -13,6 +13,7 @@ use Turnout\Demo\Application\SignUp\Component\CheckTerms;
 use Turnout\Demo\Application\SignUp\Component\NewAccount;
 use Turnout\Demo\Application\SignUp\Component\SaveAccount;
 use Turnout\Demo\Application\SignUp\Data\NewUser;
+use Turnout\Demo\Application\SignUp\Data\ValidSignUp;
 use Turnout\Demo\Application\SignUp\Error\Problem;
 use Turnout\Demo\Domain\User;
 use Turnout\Demo\Domain\UserAlreadyExists;
@@ -36,7 +37,7 @@ final readonly class SignUp
                 'password' => Pipeline::for(NewUser::class)->pipe(CheckPassword::class),
                 'confirmPassword' => Pipeline::for(NewUser::class)->pipe(CheckConfirmation::class),
                 'terms' => Pipeline::for(NewUser::class)->pipe(CheckTerms::class),
-            ]))
+            ], into: ValidSignUp::class))
             ->pipe(NewAccount::class)
             ->pipe(SaveAccount::class)
             ->pipeError(NoteConflict::class);

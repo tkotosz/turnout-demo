@@ -15,6 +15,7 @@ use Turnout\Demo\Application\SignUp\Component\CheckName;
 use Turnout\Demo\Application\SignUp\Component\CheckPassword;
 use Turnout\Demo\Application\SignUp\Component\CheckTerms;
 use Turnout\Demo\Application\SignUp\Component\NewAccount;
+use Turnout\Demo\Application\SignUp\Data\ValidSignUp;
 use Turnout\Demo\Application\SignUp\Component\SaveAccount;
 use Turnout\Demo\Application\SignUp\Data\Account;
 use Turnout\Demo\Application\SignUp\Data\NewUser;
@@ -52,13 +53,9 @@ final class ComponentsTest extends TestCase
 
     public function testTheCheckedFieldsMakeAnAccount(): void
     {
-        $account = new NewAccount()([
-            'name' => 'grace',
-            'email' => 'grace@example.com',
-            'password' => 'correct horse',
-            'confirmPassword' => 'correct horse',
-            'terms' => true,
-        ]);
+        $account = new NewAccount()(
+            new ValidSignUp('grace', 'grace@example.com', 'correct horse', 'correct horse', terms: true),
+        );
 
         self::assertEquals(new Account(new User('grace', 'grace@example.com'), 'correct horse'), $account);
     }
