@@ -5,7 +5,8 @@ See `README.md` for what it is and how to run and test it.
 - It shows Turnout as an application uses it: code people copy from. Keep it plain, each step a
   small class, and check it with PHPStan at level max (with PHPStan's deprecation rules, PHPUnit
   extension and strict rules, `?:` allowed) and PHP_CodeSniffer with PSR-12
-  (`phpcs.xml.dist`, style rules only; `vendor/bin/phpcbf` fixes, long lines are wrapped by hand).
+  (`phpcs.xml.dist`, style rules only: classes imported with `use`, root-namespace ones too, never
+  `\RuntimeException`; `vendor/bin/phpcbf` fixes, long lines are wrapped by hand).
 - Keep it shaped as a project the skeleton starts: `public/index.php` as the skeleton has it,
   `config/services.php` defining only what autowiring can't handle, endpoints and use cases as
   classes making their pipelines (their flow returned by `__invoke()`, steps named by class, made
