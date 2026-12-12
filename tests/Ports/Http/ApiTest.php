@@ -54,7 +54,7 @@ final class ApiTest extends TestCase
 
     public function testAStoreThatIsDownIsAnswered500(): void
     {
-        $kernel = TestContainer::kernel([Users::class => new InMemoryUsers(up: false)]);
+        $kernel = TestContainer::kernel(users: new InMemoryUsers(up: false));
 
         $response = $kernel->handle(Requests::get('/users/ada'));
 

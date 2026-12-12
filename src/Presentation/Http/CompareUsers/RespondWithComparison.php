@@ -18,8 +18,8 @@ final readonly class RespondWithComparison
     public function __invoke(Comparison $comparison): ResponseInterface
     {
         return $this->respond->json(200, [
-            'first' => $comparison->first->name->asString(),
-            'second' => $comparison->second->name->asString(),
+            'first' => $comparison->first,
+            'second' => $comparison->second,
             'sameDomain' => $comparison->sameDomain,
         ]);
     }

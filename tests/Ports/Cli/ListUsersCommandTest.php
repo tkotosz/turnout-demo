@@ -11,6 +11,7 @@ use Turnout\Console\Outcome;
 use Turnout\Demo\Application\ListUsers\Data\Listing;
 use Turnout\Demo\Application\ListUsers\Data\PageOfUsers;
 use Turnout\Demo\Application\ListUsers\ListUsers;
+use Turnout\Demo\Application\ListUsers\ReadModel\ListedUser;
 use Turnout\Demo\Domain\User;
 use Turnout\Demo\Presentation\Cli\ListUsers\ListUsersCommand;
 use Turnout\Demo\Tests\TestContainer;
@@ -28,7 +29,7 @@ final class ListUsersCommandTest extends TestCase
     public function testTheUsersArePrintedOneALine(): void
     {
         $listUsers = StandIn::giving(
-            new Listing([TestUser::of('ada', 'ada@example.com'), TestUser::of('alan', 'alan@example.org')], 1, 1),
+            new Listing([new ListedUser('ada', 'ada@example.com'), new ListedUser('alan', 'alan@example.org')], 1, 1),
         );
 
         $outcome = self::command(new NoInput(), $listUsers);

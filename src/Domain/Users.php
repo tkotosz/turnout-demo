@@ -6,7 +6,10 @@ namespace Turnout\Demo\Domain;
 
 use RuntimeException;
 
-/** Where users are kept. It can be down, as a database can: that throws. */
+/**
+ * Where users are kept, for the use cases that change them; those that only read have read models
+ * of their own. It can be down, as a database can: that throws.
+ */
 interface Users
 {
     /**
@@ -31,24 +34,6 @@ interface Users
      * @throws RuntimeException the store is down
      */
     public function all(): array;
-
-    /**
-     * The users from an offset, at most so many, by name.
-     *
-     * @param int<0, max> $offset
-     * @param int<1, max> $limit
-     * @return list<User>
-     * @throws RuntimeException the store is down
-     */
-    public function page(int $offset, int $limit): array;
-
-    /**
-     * How many users are kept.
-     *
-     * @return int<0, max>
-     * @throws RuntimeException the store is down
-     */
-    public function count(): int;
 
     /**
      * The user of this name: how a request names one.

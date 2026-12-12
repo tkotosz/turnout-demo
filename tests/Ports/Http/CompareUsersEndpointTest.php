@@ -30,7 +30,7 @@ final class CompareUsersEndpointTest extends TestCase
     public function testTheComparisonIsAnswered200(): void
     {
         $compareUsers = StandIn::giving(
-            new Comparison(TestUser::of('ada', 'ada@example.com'), TestUser::of('alan', 'alan@example.org'), false),
+            new Comparison('ada', 'alan', false),
         );
 
         $answer = self::send(Requests::get('/compare/ada/alan'), $compareUsers);

@@ -75,24 +75,6 @@ final readonly class SqliteUsers implements Users
         return $this->users($all);
     }
 
-    public function page(int $offset, int $limit): array
-    {
-        $page = $this->pdo->prepare('SELECT id, name, email FROM users ORDER BY name LIMIT ? OFFSET ?');
-        $page->bindValue(1, $limit, PDO::PARAM_INT);
-        $page->bindValue(2, $offset, PDO::PARAM_INT);
-        $page->execute();
-
-        return $this->users($page);
-    }
-
-    public function count(): int
-    {
-        $count = $this->pdo->prepare('SELECT COUNT(*) FROM users');
-        $count->execute();
-
-        return max(0, (int) $count->fetchColumn());
-    }
-
     public function find(string $name): User|UserNotFound
     {
         $found = $this->pdo->prepare('SELECT id, name, email FROM users WHERE name = ?');

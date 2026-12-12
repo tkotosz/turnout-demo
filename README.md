@@ -40,9 +40,12 @@ src/
     Component/      its steps and handlers, each a small class
     Data/           its values: the command it takes, what goes between steps
     Error/          its domain errors
+    ReadModel/      a use case that only reads: the interface it reads through, and what that gives
+                    (a ListedUser, a UserProfile: made for what it shows, not the entity)
   Application/Shared/  what two use cases share (saving a user, noting a conflict)
-  Infrastructure/   the adapters: in memory, each able to be "down" to show what a failure does;
-                    Sqlite/ the database's (users, passwords), its connection and its migrations
+  Infrastructure/   the adapters, of the domain's ports and of the read models: in memory, each able
+                    to be "down" to show what a failure does; Sqlite/ the database's (users,
+                    passwords, the read models from the same tables), its connection and migrations
   Presentation/Http/   the way in over HTTP
     Api.php         the whole application over HTTP
     Authenticate.php  who makes a request

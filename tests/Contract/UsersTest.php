@@ -74,8 +74,7 @@ final class UsersTest extends TestCase
         $kept = $users->add(new User($users->nextId(), $again->name, $again->email));
 
         self::assertEquals($again, $kept, 'ada\'s id, the new email address');
-        self::assertEquals($again, $users->find('ada'));
-        self::assertSame(1, $users->count());
+        self::assertEquals([$again], $users->all());
     }
 
     /** @param Closure(): Users $adapter */
@@ -102,7 +101,7 @@ final class UsersTest extends TestCase
 
     /** @param Closure(): Users $adapter */
     #[DataProvider('adapters')]
-    public function testUsersAreListedAndPagedByName(Closure $adapter): void
+    public function testEveryUserIsGivenByName(Closure $adapter): void
     {
         $users = $adapter();
         foreach (['grace', 'ada', 'alan'] as $name) {
@@ -110,10 +109,6 @@ final class UsersTest extends TestCase
         }
 
         self::assertSame(['ada', 'alan', 'grace'], self::names($users->all()));
-        self::assertSame(['ada', 'alan'], self::names($users->page(0, 2)));
-        self::assertSame(['grace'], self::names($users->page(2, 2)));
-        self::assertSame([], self::names($users->page(4, 2)));
-        self::assertSame(3, $users->count());
     }
 
     /** @param Closure(): Users $adapter */

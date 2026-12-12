@@ -28,10 +28,10 @@ final class AdaToken
 
     public static function container(): Container
     {
-        return TestContainer::create([
-            Users::class => new InMemoryUsers([self::user()]),
-            Tokens::class => new FixedTokens(['t-ada' => TestUser::id('ada')->asString()]),
-        ]);
+        return TestContainer::create(
+            [Tokens::class => new FixedTokens(['t-ada' => TestUser::id('ada')->asString()])],
+            new InMemoryUsers([self::user()]),
+        );
     }
 
     public static function on(ServerRequestInterface $request): ServerRequestInterface

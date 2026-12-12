@@ -9,6 +9,7 @@ use Psr\Http\Message\ServerRequestInterface;
 use Turnout\Demo\Application\ListUsers\Data\Listing;
 use Turnout\Demo\Application\ListUsers\Data\PageOfUsers;
 use Turnout\Demo\Application\ListUsers\ListUsers;
+use Turnout\Demo\Application\ListUsers\ReadModel\ListedUser;
 use Turnout\Demo\Domain\User;
 use Turnout\Demo\Presentation\Http\ListUsers\ListUsersEndpoint;
 use Turnout\Demo\Tests\TestContainer;
@@ -29,7 +30,7 @@ final class ListUsersEndpointTest extends TestCase
     public function testTheListingIsAnsweredInTheTypeAskedFor(): void
     {
         $listUsers = StandIn::giving(
-            new Listing([TestUser::of('ada', 'ada@example.com'), TestUser::of('alan', 'alan@example.org')], 1, 1),
+            new Listing([new ListedUser('ada', 'ada@example.com'), new ListedUser('alan', 'alan@example.org')], 1, 1),
         );
 
         $json = self::send(Requests::get('/users'), $listUsers);
