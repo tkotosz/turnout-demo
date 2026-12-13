@@ -52,6 +52,7 @@ See `README.md` for what it is and how to run and test it.
 - A field holding a secret is named so the trace recorder masks it (`password`,
   `confirmPassword`, `token`, …: see the library's tracing docs).
 - The viewer's end-to-end run is started on the documents `php write.php <folder>` writes (the
-  pipeline and a few runs), and draws the `example-*` pictures from them. A change here
-  that changes what the viewer shows needs the viewer's fixture re-exported (see the viewer's
+  pipeline and a few runs), committed in the viewer (`npm run e2e:documents` there writes them
+  again), and draws the `example-*` pictures from them. A change here that changes what the viewer
+  shows needs those documents and the viewer's unit-test fixture written again (see the viewer's
   README) and those pictures redrawn (`npm run e2e -- --docs` in the viewer).

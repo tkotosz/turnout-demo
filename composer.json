@@ -18,7 +18,7 @@
         },
         {
             "type": "path",
-            "url": "../schemas"
+            "url": "../viewer"
         }
     ],
     "require": {
@@ -45,7 +45,8 @@
         "thecodingmachine/phpstan-safe-rule": "^1.5",
         "tkotosz/container": "^1.0",
         "tkotosz/turnout-phpstan": "dev-main",
-        "tkotosz/turnout-schemas": "dev-main",
+        "tkotosz/turnout-schemas": "^0.2",
+        "tkotosz/turnout-viewer": "dev-main",
         "webmozart/assert": "^2.0"
     },
     "minimum-stability": "dev",

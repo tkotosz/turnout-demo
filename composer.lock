@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "9b3dc7a5cf8aa751163e7b57df7ed6a5",
+    "content-hash": "06019a808b556b5179f4b5beb89d8ea3",
     "packages": [
         {
             "name": "cuyz/valinor",
@@ -1675,7 +1675,7 @@
             "dist": {
                 "type": "path",
                 "url": "../turnout",
-                "reference": "c053d762912b1f6c5f9db6e99396a38f1a7b5f8f"
+                "reference": "a1d8d328dc204fdacdb015561a77d505d2722a5b"
             },
             "require": {
                 "cuyz/valinor": "^2.8",
@@ -1701,12 +1701,15 @@
                 "opis/json-schema": "^2.6",
                 "phpstan/phpstan": "^2.4",
                 "phpunit/phpunit": "^13.5",
+                "slevomat/coding-standard": "^8.32",
                 "squizlabs/php_codesniffer": "^4.0",
                 "tkotosz/turnout-phpstan": "dev-main",
-                "tkotosz/turnout-schemas": "dev-main"
+                "tkotosz/turnout-schemas": "^0.2",
+                "tkotosz/turnout-viewer": "dev-main"
             },
             "suggest": {
-                "nyholm/psr7": "A PSR-7/17 implementation, found by php-http/discovery (or guzzlehttp/psr7, laminas/laminas-diactoros)"
+                "nyholm/psr7": "A PSR-7/17 implementation, found by php-http/discovery (or guzzlehttp/psr7, laminas/laminas-diactoros)",
+                "tkotosz/turnout-viewer": "The viewer of the pipelines and their runs, which `turnout view` starts (for development: composer require --dev)"
             },
             "bin": [
                 "bin/turnout"
@@ -1732,7 +1735,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "A web framework on Turnout's typed two-track pipelines: an application as one pipeline from request to response, console commands as pipelines (Symfony Console), a kernel and a container for projects, the viewer of pipelines and their runs",
+            "description": "A web framework on Turnout's typed two-track pipelines: an application as one pipeline from request to response, console commands as pipelines (Symfony Console), a kernel and a container for projects, and its tools: serve, export, and view (with tkotosz/turnout-viewer)",
             "transport-options": {
                 "relative": true
             }
@@ -1743,7 +1746,7 @@
             "dist": {
                 "type": "path",
                 "url": "../pipeline",
-                "reference": "591daaca3ffad38190e6f89e84ca69817fc73571"
+                "reference": "7eb646b888c7b67af00d9c4b2c0b6527cd9d07d5"
             },
             "require": {
                 "php": ">=8.4",
@@ -1754,6 +1757,7 @@
                 "opis/json-schema": "^2.6",
                 "phpstan/phpstan": "^2.4",
                 "phpunit/phpunit": "^13.5",
+                "slevomat/coding-standard": "^8.32",
                 "squizlabs/php_codesniffer": "^4.0",
                 "tkotosz/turnout-phpstan": "dev-main",
                 "tkotosz/turnout-schemas": "dev-main"
@@ -6063,7 +6067,7 @@
             "dist": {
                 "type": "path",
                 "url": "../phpstan-extension",
-                "reference": "d40cf5834b8d86481a5bd9226599a734762bc528"
+                "reference": "406183966ab8ab337a490c45c86085be5e663981"
             },
             "require": {
                 "php": ">=8.4",
@@ -6073,6 +6077,7 @@
             },
             "require-dev": {
                 "phpunit/phpunit": "^13.5",
+                "slevomat/coding-standard": "^8.32",
                 "squizlabs/php_codesniffer": "^4.0",
                 "tkotosz/turnout": "dev-main",
                 "tkotosz/turnout-pipeline": "dev-main"
@@ -6114,11 +6119,17 @@
         },
         {
             "name": "tkotosz/turnout-schemas",
-            "version": "dev-main",
+            "version": "0.2.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/tkotosz/turnout-schemas.git",
+                "reference": "640c5c955ffbf558048570c9c75e7bcf1faff2a2"
+            },
             "dist": {
-                "type": "path",
-                "url": "../schemas",
-                "reference": "b338c3212bbdfc076053dbc0f0a108936947fd41"
+                "type": "zip",
+                "url": "https://api.github.com/repos/tkotosz/turnout-schemas/zipball/640c5c955ffbf558048570c9c75e7bcf1faff2a2",
+                "reference": "640c5c955ffbf558048570c9c75e7bcf1faff2a2",
+                "shasum": ""
             },
             "require": {
                 "php": ">=8.4"
@@ -6127,6 +6138,7 @@
                 "opis/json-schema": "^2.6",
                 "phpstan/phpstan": "^2.4",
                 "phpunit/phpunit": "^13.5",
+                "slevomat/coding-standard": "^8.32",
                 "squizlabs/php_codesniffer": "^4.0"
             },
             "type": "library",
@@ -6135,11 +6147,7 @@
                     "Turnout\\Schemas\\": "src/"
                 }
             },
-            "autoload-dev": {
-                "psr-4": {
-                    "Turnout\\Schemas\\Tests\\": "tests/"
-                }
-            },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -6149,6 +6157,62 @@
                 "pipeline",
                 "railway-oriented programming",
                 "trace"
+            ],
+            "support": {
+                "issues": "https://github.com/tkotosz/turnout-schemas/issues",
+                "source": "https://github.com/tkotosz/turnout-schemas/tree/0.2.2"
+            },
+            "time": "2026-12-13T14:56:08+00:00",
+            "published-time": "2026-12-13T14:56:15+00:00"
+        },
+        {
+            "name": "tkotosz/turnout-viewer",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "../viewer",
+                "reference": "87faa8f49b4237051be4e55b960cd1b7074be728"
+            },
+            "require": {
+                "opis/json-schema": "^2.6",
+                "php": ">=8.4",
+                "thecodingmachine/safe": "^3.5",
+                "tkotosz/turnout-schemas": "^0.2"
+            },
+            "require-dev": {
+                "phpstan/phpstan": "^2.4",
+                "phpstan/phpstan-deprecation-rules": "^2.0",
+                "phpstan/phpstan-phpunit": "^2.1",
+                "phpstan/phpstan-strict-rules": "^2.1",
+                "phpunit/phpunit": "^13.5",
+                "slevomat/coding-standard": "^8.32",
+                "squizlabs/php_codesniffer": "^4.0",
+                "thecodingmachine/phpstan-safe-rule": "^1.5"
+            },
+            "bin": [
+                "bin/turnout-viewer"
+            ],
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Turnout\\Viewer\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Turnout\\Viewer\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "A read-only viewer for Turnout's typed two-track pipelines: each drawn as a railway, its recorded runs replayed on it",
+            "keywords": [
+                "pipeline",
+                "railway-oriented-programming",
+                "tracing",
+                "turnout",
+                "viewer"
             ],
             "transport-options": {
                 "relative": true
@@ -6228,7 +6292,7 @@
         "tkotosz/turnout": 20,
         "tkotosz/turnout-phpstan": 20,
         "tkotosz/turnout-pipeline": 20,
-        "tkotosz/turnout-schemas": 20
+        "tkotosz/turnout-viewer": 20
     },
     "prefer-stable": true,
     "prefer-lowest": false,
