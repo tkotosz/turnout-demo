@@ -3,27 +3,13 @@
     "description": "A small users API built with Turnout: use cases as pipelines, request input, sign-in with sessions and tokens, content negotiation, a log that can fail",
     "type": "project",
     "license": "MIT",
-    "repositories": [
-        {
-            "type": "path",
-            "url": "../pipeline"
-        },
-        {
-            "type": "path",
-            "url": "../turnout"
-        },
-        {
-            "type": "path",
-            "url": "../phpstan-extension"
-        }
-    ],
     "require": {
         "php": ">=8.4",
         "nyholm/psr7": "^1.8",
         "thecodingmachine/safe": "^3.5",
         "tkotosz/no-throw": "^1.0",
-        "tkotosz/turnout": "dev-main",
-        "tkotosz/turnout-pipeline": "dev-main",
+        "tkotosz/turnout": "^0.1",
+        "tkotosz/turnout-pipeline": "^0.4",
         "tkotosz/types": "^1.0"
     },
     "require-dev": {
@@ -40,13 +26,11 @@
         "squizlabs/php_codesniffer": "^4.0",
         "thecodingmachine/phpstan-safe-rule": "^1.5",
         "tkotosz/container": "^1.0",
-        "tkotosz/turnout-phpstan": "dev-main",
+        "tkotosz/turnout-phpstan": "^0.4",
         "tkotosz/turnout-schemas": "^0.2",
         "tkotosz/turnout-viewer": "^0.1",
         "webmozart/assert": "^2.0"
     },
-    "minimum-stability": "dev",
-    "prefer-stable": true,
     "autoload": {
         "psr-4": {
             "Turnout\\Demo\\": "src/"

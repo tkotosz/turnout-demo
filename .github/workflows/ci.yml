@@ -28,31 +28,8 @@ jobs:
       matrix:
         # every PHP version composer.json allows (>=8.4)
         php: ['8.4', '8.5', '8.6']
-    # the demo and, beside it, the packages it takes: composer.json's path repositories, until
-    # they are published
-    defaults:
-      run:
-        working-directory: demo
     steps:
       - uses: actions/checkout@v7
-        with:
-          path: demo
-
-      - uses: actions/checkout@v7
-        with:
-          repository: ${{ github.repository_owner }}/turnout-pipeline
-          path: pipeline
-
-      - uses: actions/checkout@v7
-        with:
-          repository: ${{ github.repository_owner }}/turnout
-          path: turnout
-
-
-      - uses: actions/checkout@v7
-        with:
-          repository: ${{ github.repository_owner }}/turnout-phpstan
-          path: phpstan-extension
 
       - uses: shivammathur/setup-php@v2
         with:
@@ -86,30 +63,8 @@ jobs:
     name: Code style
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    # as the tests: the demo beside the packages it takes
-    defaults:
-      run:
-        working-directory: demo
     steps:
       - uses: actions/checkout@v7
-        with:
-          path: demo
-
-      - uses: actions/checkout@v7
-        with:
-          repository: ${{ github.repository_owner }}/turnout-pipeline
-          path: pipeline
-
-      - uses: actions/checkout@v7
-        with:
-          repository: ${{ github.repository_owner }}/turnout
-          path: turnout
-
-
-      - uses: actions/checkout@v7
-        with:
-          repository: ${{ github.repository_owner }}/turnout-phpstan
-          path: phpstan-extension
 
       - uses: shivammathur/setup-php@v2
         with:

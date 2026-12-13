@@ -1,5 +1,7 @@
 # Turnout demo
 
+[![CI](https://github.com/tkotosz/turnout-demo/actions/workflows/ci.yml/badge.svg)](https://github.com/tkotosz/turnout-demo/actions/workflows/ci.yml)
+
 A small users API built with Turnout: the web framework (`tkotosz/turnout`) on the typed
 two-track pipelines (`tkotosz/turnout-pipeline`), values on one track and domain errors on the other,
 checked by PHPStan. It is a project as the skeleton (`tkotosz/turnout-skeleton`) starts one, grown to
@@ -269,16 +271,16 @@ requests', and `vendor/bin/turnout view` draws each command's pipeline beside th
 
 ## Running it
 
-Until the framework is published, it takes Turnout's packages from the folders beside it (composer
-path repositories): `pipeline`, `turnout`, `phpstan-extension`, `schemas`. The general packages
-(`tkotosz/types`, `no-throw`, `container`, the PHPStan extensions) come from Packagist.
+```sh
+composer create-project tkotosz/turnout-demo turnout-demo
+```
 
 It needs PHP's SQLite driver (`pdo_sqlite`: the `php-sqlite` package on Arch and Manjaro,
 `php-sqlite3` on Debian and Ubuntu, then `extension=pdo_sqlite` in `php.ini` where the
 distribution leaves it commented).
 
 ```sh
-composer install
+composer install                           # in a clone of the repository (create-project installs them)
 vendor/bin/turnout db:migrate              # the database's tables, in var/demo.sqlite (DATABASE_PATH)
 vendor/bin/turnout db:seed                 # the sample users: ada and alan
 vendor/bin/phpunit                         # components, use cases, endpoints and commands, end to end (on a real server too)

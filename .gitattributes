@@ -1,0 +1,5 @@
+# Left out of the project `composer create-project tkotosz/turnout-demo` makes: this repository's own
+# automation (its Dependabot pull requests merged when green, the owner told when they fail).
+/.github/workflows/dependabot-auto-merge.yml   export-ignore
+/.github/workflows/dependabot-checks-failed.yml export-ignore
+/.gitattributes                                export-ignore
