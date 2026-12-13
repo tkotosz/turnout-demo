@@ -245,8 +245,7 @@ second time when the client sends its `ETag` back (`If-None-Match`).
 Every request's run is kept in `var/traces` (or the folder `TURNOUT_TRACES` names), labeled with
 its route, with the pipeline's document beside them; passwords, tokens and cookies are masked.
 `vendor/bin/turnout view` (on http://127.0.0.1:8070) draws the application and replays the runs.
-The viewer's own project, started on the folder, does the same: `npm start -- ../demo/var/traces`
-in the viewer.
+The viewer alone, started on the folder, replays them too: `vendor/bin/turnout-viewer var/traces`.
 
 ## On the command line
 
