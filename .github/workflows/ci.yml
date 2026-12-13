@@ -48,10 +48,6 @@ jobs:
           repository: ${{ github.repository_owner }}/turnout
           path: turnout
 
-      - uses: actions/checkout@v7
-        with:
-          repository: ${{ github.repository_owner }}/turnout-viewer
-          path: viewer
 
       - uses: actions/checkout@v7
         with:
@@ -109,10 +105,6 @@ jobs:
           repository: ${{ github.repository_owner }}/turnout
           path: turnout
 
-      - uses: actions/checkout@v7
-        with:
-          repository: ${{ github.repository_owner }}/turnout-viewer
-          path: viewer
 
       - uses: actions/checkout@v7
         with:

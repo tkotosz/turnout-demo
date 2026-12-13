@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "06019a808b556b5179f4b5beb89d8ea3",
+    "content-hash": "25e76c741b16225f60dc70c70dc0de41",
     "packages": [
         {
             "name": "cuyz/valinor",
@@ -1675,7 +1675,7 @@
             "dist": {
                 "type": "path",
                 "url": "../turnout",
-                "reference": "a1d8d328dc204fdacdb015561a77d505d2722a5b"
+                "reference": "3372c9ef04a1986bb449621757f329b86a16b28e"
             },
             "require": {
                 "cuyz/valinor": "^2.8",
@@ -1705,7 +1705,7 @@
                 "squizlabs/php_codesniffer": "^4.0",
                 "tkotosz/turnout-phpstan": "dev-main",
                 "tkotosz/turnout-schemas": "^0.2",
-                "tkotosz/turnout-viewer": "dev-main"
+                "tkotosz/turnout-viewer": "^0.1"
             },
             "suggest": {
                 "nyholm/psr7": "A PSR-7/17 implementation, found by php-http/discovery (or guzzlehttp/psr7, laminas/laminas-diactoros)",
@@ -6167,11 +6167,17 @@
         },
         {
             "name": "tkotosz/turnout-viewer",
-            "version": "dev-main",
+            "version": "0.1.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/tkotosz/turnout-viewer.git",
+                "reference": "9f253b3aa7fb277f1c8d6a06015926314bfe94c9"
+            },
             "dist": {
-                "type": "path",
-                "url": "../viewer",
-                "reference": "87faa8f49b4237051be4e55b960cd1b7074be728"
+                "type": "zip",
+                "url": "https://api.github.com/repos/tkotosz/turnout-viewer/zipball/9f253b3aa7fb277f1c8d6a06015926314bfe94c9",
+                "reference": "9f253b3aa7fb277f1c8d6a06015926314bfe94c9",
+                "shasum": ""
             },
             "require": {
                 "opis/json-schema": "^2.6",
@@ -6198,25 +6204,24 @@
                     "Turnout\\Viewer\\": "src/"
                 }
             },
-            "autoload-dev": {
-                "psr-4": {
-                    "Turnout\\Viewer\\Tests\\": "tests/"
-                }
-            },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
             "description": "A read-only viewer for Turnout's typed two-track pipelines: each drawn as a railway, its recorded runs replayed on it",
             "keywords": [
+                "Viewer",
                 "pipeline",
                 "railway-oriented-programming",
                 "tracing",
-                "turnout",
-                "viewer"
+                "turnout"
             ],
-            "transport-options": {
-                "relative": true
-            }
+            "support": {
+                "issues": "https://github.com/tkotosz/turnout-viewer/issues",
+                "source": "https://github.com/tkotosz/turnout-viewer/tree/0.1.0"
+            },
+            "time": "2026-12-13T15:12:47+00:00",
+            "published-time": "2026-12-13T15:37:18+00:00"
         },
         {
             "name": "webmozart/assert",
@@ -6291,8 +6296,7 @@
     "stability-flags": {
         "tkotosz/turnout": 20,
         "tkotosz/turnout-phpstan": 20,
-        "tkotosz/turnout-pipeline": 20,
-        "tkotosz/turnout-viewer": 20
+        "tkotosz/turnout-pipeline": 20
     },
     "prefer-stable": true,
     "prefer-lowest": false,

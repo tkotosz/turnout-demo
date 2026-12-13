@@ -15,10 +15,6 @@
         {
             "type": "path",
             "url": "../phpstan-extension"
-        },
-        {
-            "type": "path",
-            "url": "../viewer"
         }
     ],
     "require": {
@@ -46,7 +42,7 @@
         "tkotosz/container": "^1.0",
         "tkotosz/turnout-phpstan": "dev-main",
         "tkotosz/turnout-schemas": "^0.2",
-        "tkotosz/turnout-viewer": "dev-main",
+        "tkotosz/turnout-viewer": "^0.1",
         "webmozart/assert": "^2.0"
     },
     "minimum-stability": "dev",
