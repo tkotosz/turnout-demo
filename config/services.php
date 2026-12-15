@@ -2,6 +2,10 @@
 
 declare(strict_types=1);
 
+use OpenTelemetry\SDK\Common\Export\Stream\StreamTransportFactory;
+use OpenTelemetry\SDK\Trace\SpanExporter\ConsoleSpanExporter;
+use OpenTelemetry\SDK\Trace\SpanProcessor\BatchSpanProcessor;
+use OpenTelemetry\SDK\Trace\TracerProvider;
 use Tkotosz\Container\Container;
 use Turnout\Application;
 use Turnout\Console\Commands;
@@ -28,6 +32,8 @@ use Turnout\Environment;
 use Turnout\Http\Auth\FileSessions;
 use Turnout\Http\Auth\SessionCookie;
 use Turnout\Http\Auth\Sessions;
+use Turnout\OpenTelemetry\Spans;
+use Turnout\Pipeline\Observer;
 use Turnout\Trace\Keep;
 use Turnout\Trace\Traces;
 
@@ -76,4 +82,22 @@ return [
         values: true,
         root: dirname(__DIR__),
     ),
+
+    // the runs as OpenTelemetry spans (tkotosz/turnout-opentelemetry): one for every run and each of
+    // its stages, written as JSON on the error output, where `turnout serve` and the commands show
+    // them. For development: the SDK is one of the demo's development packages, so without them
+    // (composer install --no-dev) there are no spans; the tests leave them out. An application
+    // sends them to its monitoring instead, its provider made from the OTEL_* variables (see
+    // turnout-opentelemetry's docs, "Setting it up")
+    ...class_exists(TracerProvider::class) ? [
+        Observer::class => static function (): Observer {
+            $provider = new TracerProvider(BatchSpanProcessor::builder(new ConsoleSpanExporter(
+                new StreamTransportFactory()->create('php://stderr', 'application/json'),
+            ))->build());
+            // written in a batch: when PHP ends, after what the command or the request wrote
+            register_shutdown_function($provider->shutdown(...));
+
+            return new Spans($provider->getTracer('turnout-demo'));
+        },
+    ] : [],
 ];

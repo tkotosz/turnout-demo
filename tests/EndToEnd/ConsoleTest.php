@@ -10,6 +10,7 @@ use Symfony\Component\Console\Application;
 use Symfony\Component\Console\Tester\ApplicationTester;
 use Turnout\Demo\Tests\TestDatabase;
 use Turnout\Kernel;
+use Turnout\Pipeline\Observer;
 use Turnout\Testing\CommandLines;
 use Turnout\Trace\Traces;
 
@@ -154,7 +155,11 @@ final class ConsoleTest extends TestCase
         $console = new Application();
         $console->setAutoExit(false);
         $console->addCommands(
-            Kernel::boot(dirname(__DIR__, 2), [Traces::class => null, PDO::class => TestDatabase::pdo()])->commands(),
+            Kernel::boot(dirname(__DIR__, 2), [
+                Traces::class => null,
+                Observer::class => null,
+                PDO::class => TestDatabase::pdo(),
+            ])->commands(),
         );
 
         return new ApplicationTester($console);

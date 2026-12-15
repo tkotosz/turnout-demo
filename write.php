@@ -29,6 +29,7 @@ use Turnout\Demo\Presentation\Cli\Database\AddSampleUsers;
 use Turnout\Http\Auth\InMemorySessions;
 use Turnout\Http\Auth\Sessions;
 use Turnout\Kernel;
+use Turnout\Pipeline\Observer;
 use Turnout\Trace\Keep;
 use Turnout\Trace\Traces;
 
@@ -57,9 +58,10 @@ new AddSampleUsers(new SqliteUsers($pdo), new SqlitePasswords($pdo))(new NoInput
 $password = ['password' => 'correct horse', 'confirmPassword' => 'correct horse', 'terms' => 'yes'];
 
 // the project as config/services.php has it, on that database, the runs kept in the folder
-// given, sessions in memory; the log down, so a conflict is answered without it
+// given (no spans written), sessions in memory; the log down, so a conflict is answered without it
 $kernel = Kernel::boot(__DIR__, [
     Traces::class => $traces,
+    Observer::class => null,
     PDO::class => $pdo,
     Log::class => new InMemoryLog(working: false),
     Sessions::class => new InMemorySessions(),
@@ -124,6 +126,7 @@ foreach (
 // the user store down: saving a user throws, the exception becomes a BrokenPipe, answered with a 500
 $down = Kernel::boot(__DIR__, [
     Traces::class => $traces,
+    Observer::class => null,
     PDO::class => $pdo,
     Users::class => new InMemoryUsers(up: false),
 ]);
@@ -135,7 +138,9 @@ echo $request->getMethod(), ' ', $request->getUri(), ' (store down): ',
 // console commands, on the project as its services have it: a user signed up, and every problem
 $console = new Application();
 $console->setAutoExit(false);
-$console->addCommands(Kernel::boot(__DIR__, [Traces::class => $traces, PDO::class => $pdo])->commands());
+$console->addCommands(
+    Kernel::boot(__DIR__, [Traces::class => $traces, Observer::class => null, PDO::class => $pdo])->commands(),
+);
 // and users deleted, confirmed by --yes: the question and its answer kept, and the progress
 $commands = [
     "users:sign-up grace grace@example.com 'correct horse' --terms",

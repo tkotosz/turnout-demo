@@ -281,6 +281,29 @@ its route, with the pipeline's document beside them; passwords, tokens and cooki
 `vendor/bin/turnout view` (on http://127.0.0.1:8070) draws the application and replays the runs.
 The viewer alone, started on the folder, replays them too: `vendor/bin/turnout-viewer var/traces`.
 
+### Spans
+
+Every run is also given OpenTelemetry spans
+([tkotosz/turnout-opentelemetry](https://github.com/tkotosz/turnout-opentelemetry)): one for the
+run (`turnout Users API`, with `turnout.run_id`, the run's file), and one inside it for each stage
+it went through (`SignUp`, `CheckPassword`, …: its kind, its file and line, its outcome, the class of
+a domain error). In development they are written as JSON on the error output once the request or
+the command ends: in the terminal running `vendor/bin/turnout serve`, or after a command's output.
+
+```sh
+vendor/bin/turnout users:list                    # the users, then the spans
+vendor/bin/turnout users:list 2>/dev/null        # the users only
+vendor/bin/turnout users:list 2>&1 >/dev/null | grep '"name"'   # the spans' names only
+```
+
+The OpenTelemetry SDK is a development package here (`open-telemetry/sdk`), set up in
+`config/services.php` with its console exporter; installed without the development packages, the
+demo makes no spans. The tests leave them out (`tests/services.php`, and the end-to-end tests'
+kernels). An application sends them to its monitoring over OTLP instead, the provider made from
+the `OTEL_*` variables (`.env` sets `OTEL_SERVICE_NAME`): see turnout-opentelemetry's
+documentation, "Setting it up". Until the package is on Packagist, `composer.json` takes it from
+its GitHub repository.
+
 ## On the command line
 
 ```sh

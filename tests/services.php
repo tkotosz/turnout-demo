@@ -16,6 +16,7 @@ use Turnout\Demo\Infrastructure\InMemoryUsers;
 use Turnout\Demo\Tests\Application\CurrentExample;
 use Turnout\Http\Auth\InMemorySessions;
 use Turnout\Http\Auth\Sessions;
+use Turnout\Pipeline\Observer;
 use Turnout\Trace\Keep;
 use Turnout\Trace\Traces;
 
@@ -43,6 +44,9 @@ return [
 
     // the sessions in memory, in place of the files
     Sessions::class => InMemorySessions::class,
+
+    // no spans (config/services.php writes them in development)
+    Observer::class => null,
 
     // no runs kept, unless TURNOUT_EXAMPLES asks for the example runs: every run of a use case
     // the scenarios run, with its values (test data; secrets masked), labeled with the scenario
