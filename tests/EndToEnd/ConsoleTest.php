@@ -13,6 +13,10 @@ use Turnout\Kernel;
 use Turnout\Testing\CommandLines;
 use Turnout\Trace\Traces;
 
+use function Safe\exec;
+use function Safe\json_decode;
+use function Safe\mkdir;
+
 /** The console commands as `vendor/bin/turnout` runs them: the project booted, the command line given. */
 final class ConsoleTest extends TestCase
 {
