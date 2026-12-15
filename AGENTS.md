@@ -39,7 +39,8 @@ See `README.md` for what it is and how to run and test it.
     `config/services.php`; a new interface's in-memory adapter goes there), in the people's terms; one feature and one context per use case
     (`tests/Application/<UseCase>Context.php`), the steps several features use in `UsersContext`,
     what crosses contexts in `LastResult` and `SignedIn`, every context listed in `behat.php`, no
-    base contexts; contexts run use cases with `Pipelines` (`run(SignUp::class, ...)`), take
+    base contexts; `ExampleContext` (hooks only) labels the example runs `TURNOUT_EXAMPLES=1
+    vendor/bin/behat` keeps in `var/examples/` (README "Example runs"); contexts run use cases with `Pipelines` (`run(SignUp::class, ...)`), take
     services as typed parameters, check with `webmozart/assert`. A rule a feature covers is
     not tested again elsewhere; the edges of the component behind it are its unit test's;
   - each component on its own (`tests/Unit/`);
@@ -74,13 +75,16 @@ Read the application's shape and its runs as text before opening files:
   text (`turnout map SignUp`); `--no-files` leaves the files out.
 - `vendor/bin/turnout runs`: the runs kept in `var/traces/` (`php write.php` keeps a few), newest
   first, one line each: when, the label, the outcome (a value, which error, or broken) and the
-  stage that broke. `--failed` shows the failed runs only.
+  stage that broke. `--failed` shows the failed runs only; `--examples` the example runs the
+  tests kept in `var/examples/` (`TURNOUT_EXAMPLES=1 vendor/bin/behat` keeps them): how each use
+  case carries each scenario through, labeled with the scenario's title.
 - `vendor/bin/turnout run <id>`: one run, stage by stage, nested stages indented, each with its
   rail and its time, its values when the run kept them (long ones cut, `--full` for all), and
   where a stage threw, the exception with its file and line.
 - `runs` and `run` take `--traces <folder>` for runs kept elsewhere (the folder `TURNOUT_TRACES`
   names, a server's, a CI run's).
-- `vendor/bin/turnout view`: the same on boards, in the browser, for a person to look at.
+- `vendor/bin/turnout view`: the same on boards, in the browser, for a person to look at; the
+  example runs apart from the requests' and commands' runs.
 
 ## Pitfalls
 
