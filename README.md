@@ -62,6 +62,7 @@ src/
 migrations/         the database's tables, one SQL file each, run in order (db:migrate)
 features/           the business rules, one feature per use case (Behat)
 tests/              the five kinds of tests (see Tests)
+tests/services.php  the test container: what differs from config/services.php (the in-memory adapters)
 config/services.php how to build what the container can't: the adapters, the sessions, the runs kept
 public/index.php    the front controller: boots the project, answers the request (not edited)
 write.php           a few runs kept, and the pipeline's document, for the viewer and its tests
@@ -178,7 +179,8 @@ application", explain):
 - **The features**, one per use case (`sign_up.feature`, `list_users.feature`, …), say what the
   API does in the people's words, each opening with its rules. Behat runs them in one suite
   through the use cases, on the application's own container with the in-memory adapters
-  (`tests/TestContainer.php`, made anew for each scenario). Each use case has its context
+  (`tests/TestContainer.php`, made anew for each scenario, from `config/services.php` with
+  `tests/services.php` laid over it: only what differs). Each use case has its context
   (`SignUpContext`: its `When`, running it named by class, `$this->pipelines->run(SignUp::class,
   $newUser)`, and the `Then`s about its answer). The steps several features use are in
   `UsersContext`: the accounts, set up through the adapters and checked through the use cases.

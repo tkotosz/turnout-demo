@@ -35,7 +35,8 @@ See `README.md` for what it is and how to run and test it.
 - Tests, five kinds (README "Tests"; Turnout's docs, "Testing an application"):
   - what the API does for people is a scenario in `features/` first (Behat, one `application`
     suite: the use cases on the application's container with the in-memory adapters,
-    `tests/TestContainer.php`), in the people's terms; one feature and one context per use case
+    `tests/TestContainer.php` booting it with `tests/services.php`: only what differs from
+    `config/services.php`; a new interface's in-memory adapter goes there), in the people's terms; one feature and one context per use case
     (`tests/Application/<UseCase>Context.php`), the steps several features use in `UsersContext`,
     what crosses contexts in `LastResult` and `SignedIn`, every context listed in `behat.php`, no
     base contexts; contexts run use cases with `Pipelines` (`run(SignUp::class, ...)`), take
