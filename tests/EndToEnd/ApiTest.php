@@ -10,6 +10,7 @@ use Turnout\Demo\Tests\TestDatabase;
 use Turnout\Http\Auth\InMemorySessions;
 use Turnout\Http\Auth\Sessions;
 use Turnout\Kernel;
+use Turnout\Pipeline\Observer;
 use Turnout\Testing\Requests;
 use Turnout\Trace\Traces;
 
@@ -66,7 +67,7 @@ final class ApiTest extends TestCase
 
     /**
      * The project, its services as `config/services.php` has them (ada and alan known), but for
-     * those given; sessions in memory, no runs kept.
+     * those given; sessions in memory, no runs kept, no spans written.
      *
      * @param array<string, object> $services
      */
@@ -74,6 +75,7 @@ final class ApiTest extends TestCase
     {
         return Kernel::boot(dirname(__DIR__, 2), [
             Traces::class => null,
+            Observer::class => null,
             Sessions::class => new InMemorySessions(),
             PDO::class => TestDatabase::pdo(),
             ...$services,

@@ -62,6 +62,7 @@ src/
 migrations/         the database's tables, one SQL file each, run in order (db:migrate)
 features/           the business rules, one feature per use case (Behat)
 tests/              the five kinds of tests (see Tests)
+tests/services.php  the test container: what differs from config/services.php (the in-memory adapters)
 config/services.php how to build what the container can't: the adapters, the sessions, the runs kept
 public/index.php    the front controller: boots the project, answers the request (not edited)
 write.php           a few runs kept, and the pipeline's document, for the viewer and its tests
@@ -178,7 +179,8 @@ application", explain):
 - **The features**, one per use case (`sign_up.feature`, `list_users.feature`, …), say what the
   API does in the people's words, each opening with its rules. Behat runs them in one suite
   through the use cases, on the application's own container with the in-memory adapters
-  (`tests/TestContainer.php`, made anew for each scenario). Each use case has its context
+  (`tests/TestContainer.php`, made anew for each scenario, from `config/services.php` with
+  `tests/services.php` laid over it: only what differs). Each use case has its context
   (`SignUpContext`: its `When`, running it named by class, `$this->pipelines->run(SignUp::class,
   $newUser)`, and the `Then`s about its answer). The steps several features use are in
   `UsersContext`: the accounts, set up through the adapters and checked through the use cases.
@@ -201,6 +203,30 @@ application", explain):
   for, a deletion confirmed), the database commands, the front controller on PHP's web server (a
   session lasting from one request to the next), and `write.php`'s documents. On SQLite in memory
   (`TestDatabase`), each test in a transaction rolled back after it.
+
+### Example runs
+
+The application tests run every use case on chosen inputs and a known state. Kept, their runs are
+examples: one for each example of a rule, replayed in the viewer on the board of the use case they
+ran, labeled with the scenario's title (`Sign up › A new user signs up`; a scenario outline's row
+adds its values: `(name: "bob", password: "analytical engine")`). They are kept on demand only,
+never in a plain test run (CI included):
+
+```sh
+TURNOUT_EXAMPLES=1 vendor/bin/behat     # the example runs kept in var/examples/
+vendor/bin/turnout runs --examples      # listed, one line each
+vendor/bin/turnout view                 # replayed on the boards, apart from the requests' runs
+```
+
+`TURNOUT_EXAMPLES` set to anything else than `1` names the folder to keep them in, relative to the
+project unless absolute (`vendor/bin/turnout runs --traces <folder>` lists them). The test
+container's `Traces` keeps them (`tests/services.php`): every run, with its values (test data;
+passwords and tokens masked). A scenario whose steps run several use cases gives a run of each,
+under the same label (`A new user signs up`: signing up, then the `Then`s getting the user and
+signing in). `ExampleContext`, a shared
+context with no steps, empties the folder before the suite, so it holds the examples of the last
+run only, and writes each scenario's title in `CurrentExample`, which the `Traces` reads as the
+runs' label.
 
 `tests/Architecture/ConventionsTest.php` checks the conventions above, as PHPUnit tests: every use
 case has its feature and its context, every context is listed in `behat.php`, every endpoint is
@@ -255,6 +281,29 @@ its route, with the pipeline's document beside them; passwords, tokens and cooki
 `vendor/bin/turnout view` (on http://127.0.0.1:8070) draws the application and replays the runs.
 The viewer alone, started on the folder, replays them too: `vendor/bin/turnout-viewer var/traces`.
 
+### Spans
+
+Every run is also given OpenTelemetry spans
+([tkotosz/turnout-opentelemetry](https://github.com/tkotosz/turnout-opentelemetry)): one for the
+run (`turnout Users API`, with `turnout.run_id`, the run's file), and one inside it for each stage
+it went through (`SignUp`, `CheckPassword`, …: its kind, its file and line, its outcome, the class of
+a domain error). In development they are written as JSON on the error output once the request or
+the command ends: in the terminal running `vendor/bin/turnout serve`, or after a command's output.
+
+```sh
+vendor/bin/turnout users:list                    # the users, then the spans
+vendor/bin/turnout users:list 2>/dev/null        # the users only
+vendor/bin/turnout users:list 2>&1 >/dev/null | grep '"name"'   # the spans' names only
+```
+
+The OpenTelemetry SDK is a development package here (`open-telemetry/sdk`), set up in
+`config/services.php` with its console exporter; installed without the development packages, the
+demo makes no spans. The tests leave them out (`tests/services.php`, and the end-to-end tests'
+kernels). An application sends them to its monitoring over OTLP instead, the provider made from
+the `OTEL_*` variables (`.env` sets `OTEL_SERVICE_NAME`): see turnout-opentelemetry's
+documentation, "Setting it up". Until the package is on Packagist, `composer.json` takes it from
+its GitHub repository.
+
 ## On the command line
 
 ```sh
@@ -296,6 +345,11 @@ vendor/bin/phpcs                           # code style: PSR-12, classes importe
 
 php write.php                              # a few requests' runs, kept in var/traces, for the viewer (on a database in memory)
 ```
+
+`vendor/bin/turnout shell` (Turnout's next release; PsySH, `psy/psysh`, is required for
+development) opens a prompt on the booted application, its services at hand: on its own
+container, `config/services.php` with the database; with `--services tests/services.php`, on the
+test container's definitions laid over it (the in-memory adapters).
 
 ## License
 
