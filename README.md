@@ -346,6 +346,11 @@ vendor/bin/phpcs                           # code style: PSR-12, classes importe
 php write.php                              # a few requests' runs, kept in var/traces, for the viewer (on a database in memory)
 ```
 
+`vendor/bin/turnout shell` (Turnout's next release; PsySH, `psy/psysh`, is required for
+development) opens a prompt on the booted application, its services at hand: on its own
+container, `config/services.php` with the database; with `--services tests/services.php`, on the
+test container's definitions laid over it (the in-memory adapters).
+
 ## License
 
 MIT, see `LICENSE`.
