@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "8273e4bdc231f7e8f148f411c5f8d52e",
+    "content-hash": "4a031ace56e4dd59c25d46d93b9151c1",
     "packages": [
         {
             "name": "cuyz/valinor",
@@ -1683,16 +1683,16 @@
         },
         {
             "name": "tkotosz/turnout",
-            "version": "0.4.0",
+            "version": "0.5.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/tkotosz/turnout.git",
-                "reference": "0cbb91a9b6a3680430edfbf7d1d79827b42d7c70"
+                "reference": "724f3f32bffa301cb3b5d4f0031d0f2acf8e664a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/tkotosz/turnout/zipball/0cbb91a9b6a3680430edfbf7d1d79827b42d7c70",
-                "reference": "0cbb91a9b6a3680430edfbf7d1d79827b42d7c70",
+                "url": "https://api.github.com/repos/tkotosz/turnout/zipball/724f3f32bffa301cb3b5d4f0031d0f2acf8e664a",
+                "reference": "724f3f32bffa301cb3b5d4f0031d0f2acf8e664a",
                 "shasum": ""
             },
             "require": {
@@ -1742,13 +1742,13 @@
             "license": [
                 "MIT"
             ],
-            "description": "A web framework on Turnout's typed two-track pipelines: an application as one pipeline from request to response, console commands as pipelines (Symfony Console) and command-line applications of their own, a kernel and a container for projects, and its tools: serve, export, and view (with tkotosz/turnout-viewer)",
+            "description": "A web framework on Turnout's typed two-track pipelines: an application as one pipeline from request to response, console commands as pipelines (Symfony Console) and command-line applications of their own, a kernel and a container for projects, and its tools: serve, export, view (with tkotosz/turnout-viewer), and map, runs and run, the application and its runs as text",
             "support": {
                 "issues": "https://github.com/tkotosz/turnout/issues",
-                "source": "https://github.com/tkotosz/turnout/tree/0.4.0"
+                "source": "https://github.com/tkotosz/turnout/tree/0.5.0"
             },
-            "time": "2026-12-15T14:02:39+00:00",
-            "published-time": "2026-12-15T14:02:58+00:00"
+            "time": "2026-12-15T22:52:10+00:00",
+            "published-time": "2026-12-15T22:52:26+00:00"
         },
         {
             "name": "tkotosz/turnout-pipeline",
