@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "f2032fdb50324667ee0dc1e7d7395c6f",
+    "content-hash": "a1c6c9e60306db330aff23d427a9405b",
     "packages": [
         {
             "name": "cuyz/valinor",
@@ -1683,16 +1683,16 @@
         },
         {
             "name": "tkotosz/turnout",
-            "version": "0.6.0",
+            "version": "0.7.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/tkotosz/turnout.git",
-                "reference": "f97c33bd25f7cf39b005d8d64b8311c2bb90f022"
+                "reference": "275c025e9507dd79a003e592cce95a75af877a78"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/tkotosz/turnout/zipball/f97c33bd25f7cf39b005d8d64b8311c2bb90f022",
-                "reference": "f97c33bd25f7cf39b005d8d64b8311c2bb90f022",
+                "url": "https://api.github.com/repos/tkotosz/turnout/zipball/275c025e9507dd79a003e592cce95a75af877a78",
+                "reference": "275c025e9507dd79a003e592cce95a75af877a78",
                 "shasum": ""
             },
             "require": {
@@ -1719,14 +1719,17 @@
                 "opis/json-schema": "^2.6",
                 "phpstan/phpstan": "^2.4",
                 "phpunit/phpunit": "^13.5",
+                "psy/psysh": "^0.12.24",
                 "slevomat/coding-standard": "^8.32",
                 "squizlabs/php_codesniffer": "^4.0",
+                "symfony/var-dumper": "^5.4.40 || ^6.4.8 || ^7.0.8 || ^8.0",
                 "tkotosz/turnout-phpstan": "^0.4",
                 "tkotosz/turnout-schemas": "^0.2",
                 "tkotosz/turnout-viewer": "^0.2"
             },
             "suggest": {
                 "nyholm/psr7": "A PSR-7/17 implementation, found by php-http/discovery (or guzzlehttp/psr7, laminas/laminas-diactoros)",
+                "psy/psysh": "The PHP prompt `turnout shell` opens in a project (for development: composer require --dev), with symfony/var-dumper 5.4.40, 6.4.8, 7.0.8 or later on PHP 8.4",
                 "tkotosz/turnout-viewer": "The viewer of the pipelines and their runs, which `turnout view` starts (for development: composer require --dev)"
             },
             "bin": [
@@ -1742,13 +1745,13 @@
             "license": [
                 "MIT"
             ],
-            "description": "A web framework on Turnout's typed two-track pipelines: an application as one pipeline from request to response, console commands as pipelines (Symfony Console) and command-line applications of their own, a kernel and a container for projects, and its tools: serve, export, view (with tkotosz/turnout-viewer), and map, runs and run, the application and its runs as text",
+            "description": "A web framework on Turnout's typed two-track pipelines: an application as one pipeline from request to response, console commands as pipelines (Symfony Console) and command-line applications of their own, a kernel and a container for projects, and its tools: serve, export, view (with tkotosz/turnout-viewer), map, runs and run, the application and its runs as text, and shell, a PHP prompt in the project (with psy/psysh)",
             "support": {
                 "issues": "https://github.com/tkotosz/turnout/issues",
-                "source": "https://github.com/tkotosz/turnout/tree/0.6.0"
+                "source": "https://github.com/tkotosz/turnout/tree/0.7.0"
             },
-            "time": "2026-12-15T23:12:39+00:00",
-            "published-time": "2026-12-15T23:12:44+00:00"
+            "time": "2026-12-15T23:42:22+00:00",
+            "published-time": "2026-12-15T23:42:27+00:00"
         },
         {
             "name": "tkotosz/turnout-pipeline",

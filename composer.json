@@ -8,7 +8,7 @@
         "nyholm/psr7": "^1.8",
         "thecodingmachine/safe": "^3.5",
         "tkotosz/no-throw": "^1.0",
-        "tkotosz/turnout": "^0.6",
+        "tkotosz/turnout": "^0.7",
         "tkotosz/turnout-pipeline": "^0.5",
         "tkotosz/types": "^1.0"
     },
