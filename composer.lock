@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "4a031ace56e4dd59c25d46d93b9151c1",
+    "content-hash": "00854b3274394825d5dc8e39adde33b6",
     "packages": [
         {
             "name": "cuyz/valinor",
@@ -1683,16 +1683,16 @@
         },
         {
             "name": "tkotosz/turnout",
-            "version": "0.5.0",
+            "version": "0.6.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/tkotosz/turnout.git",
-                "reference": "724f3f32bffa301cb3b5d4f0031d0f2acf8e664a"
+                "reference": "f97c33bd25f7cf39b005d8d64b8311c2bb90f022"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/tkotosz/turnout/zipball/724f3f32bffa301cb3b5d4f0031d0f2acf8e664a",
-                "reference": "724f3f32bffa301cb3b5d4f0031d0f2acf8e664a",
+                "url": "https://api.github.com/repos/tkotosz/turnout/zipball/f97c33bd25f7cf39b005d8d64b8311c2bb90f022",
+                "reference": "f97c33bd25f7cf39b005d8d64b8311c2bb90f022",
                 "shasum": ""
             },
             "require": {
@@ -1711,7 +1711,7 @@
                 "symfony/dotenv": "^8.0",
                 "tkotosz/container": "^1.0",
                 "tkotosz/no-throw": "^1.0",
-                "tkotosz/turnout-pipeline": "^0.4",
+                "tkotosz/turnout-pipeline": "^0.5",
                 "tkotosz/types": "^1.0"
             },
             "require-dev": {
@@ -1723,7 +1723,7 @@
                 "squizlabs/php_codesniffer": "^4.0",
                 "tkotosz/turnout-phpstan": "^0.4",
                 "tkotosz/turnout-schemas": "^0.2",
-                "tkotosz/turnout-viewer": "^0.1"
+                "tkotosz/turnout-viewer": "^0.2"
             },
             "suggest": {
                 "nyholm/psr7": "A PSR-7/17 implementation, found by php-http/discovery (or guzzlehttp/psr7, laminas/laminas-diactoros)",
@@ -1745,23 +1745,23 @@
             "description": "A web framework on Turnout's typed two-track pipelines: an application as one pipeline from request to response, console commands as pipelines (Symfony Console) and command-line applications of their own, a kernel and a container for projects, and its tools: serve, export, view (with tkotosz/turnout-viewer), and map, runs and run, the application and its runs as text",
             "support": {
                 "issues": "https://github.com/tkotosz/turnout/issues",
-                "source": "https://github.com/tkotosz/turnout/tree/0.5.0"
+                "source": "https://github.com/tkotosz/turnout/tree/0.6.0"
             },
-            "time": "2026-12-15T22:52:10+00:00",
-            "published-time": "2026-12-15T22:52:26+00:00"
+            "time": "2026-12-15T23:12:39+00:00",
+            "published-time": "2026-12-15T23:12:44+00:00"
         },
         {
             "name": "tkotosz/turnout-pipeline",
-            "version": "0.4.4",
+            "version": "0.5.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/tkotosz/turnout-pipeline.git",
-                "reference": "13e70f14c05ba244f60829bedf3f4fb2511e6666"
+                "reference": "4b8917b730239700a459beeb7831d5302710f2e3"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/tkotosz/turnout-pipeline/zipball/13e70f14c05ba244f60829bedf3f4fb2511e6666",
-                "reference": "13e70f14c05ba244f60829bedf3f4fb2511e6666",
+                "url": "https://api.github.com/repos/tkotosz/turnout-pipeline/zipball/4b8917b730239700a459beeb7831d5302710f2e3",
+                "reference": "4b8917b730239700a459beeb7831d5302710f2e3",
                 "shasum": ""
             },
             "require": {
@@ -1775,8 +1775,8 @@
                 "phpunit/phpunit": "^13.5",
                 "slevomat/coding-standard": "^8.32",
                 "squizlabs/php_codesniffer": "^4.0",
-                "tkotosz/turnout-phpstan": "dev-main",
-                "tkotosz/turnout-schemas": "dev-main"
+                "tkotosz/turnout-phpstan": "^0.4",
+                "tkotosz/turnout-schemas": "^0.2"
             },
             "type": "library",
             "autoload": {
@@ -1798,10 +1798,10 @@
             ],
             "support": {
                 "issues": "https://github.com/tkotosz/turnout-pipeline/issues",
-                "source": "https://github.com/tkotosz/turnout-pipeline/tree/0.4.4"
+                "source": "https://github.com/tkotosz/turnout-pipeline/tree/0.5.0"
             },
-            "time": "2026-12-12T09:54:27+00:00",
-            "published-time": "2026-12-12T10:10:52+00:00"
+            "time": "2026-12-15T22:55:45+00:00",
+            "published-time": "2026-12-15T22:55:49+00:00"
         },
         {
             "name": "tkotosz/types",
@@ -2127,16 +2127,16 @@
         },
         {
             "name": "composer/xdebug-handler",
-            "version": "3.1.0",
+            "version": "3.1.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/composer/xdebug-handler.git",
-                "reference": "9ade436e94b5a869a88b8306d993c25538d3b478"
+                "reference": "8a9661d2e7868e86a1f1233bbfee5808ca69505a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/composer/xdebug-handler/zipball/9ade436e94b5a869a88b8306d993c25538d3b478",
-                "reference": "9ade436e94b5a869a88b8306d993c25538d3b478",
+                "url": "https://api.github.com/repos/composer/xdebug-handler/zipball/8a9661d2e7868e86a1f1233bbfee5808ca69505a",
+                "reference": "8a9661d2e7868e86a1f1233bbfee5808ca69505a",
                 "shasum": ""
             },
             "require": {
@@ -2173,7 +2173,7 @@
             "support": {
                 "irc": "ircs://irc.libera.chat:6697/composer",
                 "issues": "https://github.com/composer/xdebug-handler/issues",
-                "source": "https://github.com/composer/xdebug-handler/tree/3.1.0"
+                "source": "https://github.com/composer/xdebug-handler/tree/3.1.1"
             },
             "funding": [
                 {
@@ -2185,8 +2185,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-25T19:20:28+00:00",
-            "published-time": "2026-11-25T19:31:20+00:00"
+            "time": "2026-12-15T11:02:00+00:00",
+            "published-time": "2026-12-15T11:27:50+00:00"
         },
         {
             "name": "cucumber/tag-expressions",
@@ -3681,6 +3681,86 @@
             "published-time": "2019-03-25T15:31:44+00:00"
         },
         {
+            "name": "psy/psysh",
+            "version": "v0.12.24",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/bobthecow/psysh.git",
+                "reference": "ca0fdcf8a7617afa3adfdf1b5fef573dffb69ca1"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/bobthecow/psysh/zipball/ca0fdcf8a7617afa3adfdf1b5fef573dffb69ca1",
+                "reference": "ca0fdcf8a7617afa3adfdf1b5fef573dffb69ca1",
+                "shasum": ""
+            },
+            "require": {
+                "ext-json": "*",
+                "ext-tokenizer": "*",
+                "nikic/php-parser": "^5.0 || ^4.0",
+                "php": "^8.0 || ^7.4",
+                "symfony/console": "^8.0 || ^7.0 || ^6.0 || ^5.0 || ^4.0 || ^3.4",
+                "symfony/var-dumper": "^8.0 || ^7.0 || ^6.0 || ^5.0 || ^4.0 || ^3.4"
+            },
+            "conflict": {
+                "symfony/console": "4.4.37 || 5.3.14 || 5.3.15 || 5.4.3 || 5.4.4 || 6.0.3 || 6.0.4"
+            },
+            "require-dev": {
+                "bamarni/composer-bin-plugin": "^1.2",
+                "composer/class-map-generator": "^1.6"
+            },
+            "suggest": {
+                "composer/class-map-generator": "Improved tab completion performance with better class discovery.",
+                "ext-pcntl": "Enabling the PCNTL extension makes PsySH a lot happier :)",
+                "ext-posix": "If you have PCNTL, you'll want the POSIX extension as well."
+            },
+            "bin": [
+                "bin/psysh"
+            ],
+            "type": "library",
+            "extra": {
+                "bamarni-bin": {
+                    "bin-links": false,
+                    "forward-command": false
+                },
+                "branch-alias": {
+                    "dev-main": "0.12.x-dev"
+                }
+            },
+            "autoload": {
+                "files": [
+                    "src/functions.php"
+                ],
+                "psr-4": {
+                    "Psy\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Justin Hileman",
+                    "email": "justin@justinhileman.info"
+                }
+            ],
+            "description": "An interactive shell for modern PHP.",
+            "homepage": "https://psysh.org",
+            "keywords": [
+                "REPL",
+                "console",
+                "interactive",
+                "shell"
+            ],
+            "support": {
+                "issues": "https://github.com/bobthecow/psysh/issues",
+                "source": "https://github.com/bobthecow/psysh/tree/v0.12.24"
+            },
+            "time": "2026-06-29T15:41:09+00:00",
+            "published-time": "2026-06-29T15:41:53+00:00"
+        },
+        {
             "name": "sebastian/cli-parser",
             "version": "5.0.1",
             "source": {
@@ -3752,27 +3832,27 @@
         },
         {
             "name": "sebastian/comparator",
-            "version": "8.4.0",
+            "version": "8.4.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/sebastianbergmann/comparator.git",
-                "reference": "3b070e608146cba00fd6fd1f0ffba89e5a8897fb"
+                "reference": "30c8991bd39dfa61c4d6b55ea520441cd900c475"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sebastianbergmann/comparator/zipball/3b070e608146cba00fd6fd1f0ffba89e5a8897fb",
-                "reference": "3b070e608146cba00fd6fd1f0ffba89e5a8897fb",
+                "url": "https://api.github.com/repos/sebastianbergmann/comparator/zipball/30c8991bd39dfa61c4d6b55ea520441cd900c475",
+                "reference": "30c8991bd39dfa61c4d6b55ea520441cd900c475",
                 "shasum": ""
             },
             "require": {
                 "ext-dom": "*",
                 "ext-mbstring": "*",
                 "php": ">=8.4",
-                "sebastian/diff": "^9.0",
-                "sebastian/exporter": "^8.2"
+                "sebastian/diff": "^9.0.1",
+                "sebastian/exporter": "^8.2.1"
             },
             "require-dev": {
-                "phpunit/phpunit": "^13.3"
+                "phpunit/phpunit": "^13.5.2"
             },
             "suggest": {
                 "ext-bcmath": "For comparing BcMath\\Number objects"
@@ -3820,7 +3900,7 @@
             "support": {
                 "issues": "https://github.com/sebastianbergmann/comparator/issues",
                 "security": "https://github.com/sebastianbergmann/comparator/security/policy",
-                "source": "https://github.com/sebastianbergmann/comparator/tree/8.4.0"
+                "source": "https://github.com/sebastianbergmann/comparator/tree/8.4.1"
             },
             "funding": [
                 {
@@ -3834,35 +3914,31 @@
                 {
                     "url": "https://thanks.dev/u/gh/sebastianbergmann",
                     "type": "thanks_dev"
-                },
-                {
-                    "url": "https://tidelift.com/funding/github/packagist/sebastian/comparator",
-                    "type": "tidelift"
                 }
             ],
-            "time": "2026-08-07T07:23:13+00:00",
-            "published-time": "2026-08-07T07:23:29+00:00"
+            "time": "2026-12-14T09:38:14+00:00",
+            "published-time": "2026-12-14T09:40:00+00:00"
         },
         {
             "name": "sebastian/complexity",
-            "version": "6.0.0",
+            "version": "6.0.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/sebastianbergmann/complexity.git",
-                "reference": "c5651c795c98093480df79350cb050813fc7a2f3"
+                "reference": "d05bccb05f67b04812d6a3194f7c9c839075c931"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sebastianbergmann/complexity/zipball/c5651c795c98093480df79350cb050813fc7a2f3",
-                "reference": "c5651c795c98093480df79350cb050813fc7a2f3",
+                "url": "https://api.github.com/repos/sebastianbergmann/complexity/zipball/d05bccb05f67b04812d6a3194f7c9c839075c931",
+                "reference": "d05bccb05f67b04812d6a3194f7c9c839075c931",
                 "shasum": ""
             },
             "require": {
-                "nikic/php-parser": "^5.0",
+                "nikic/php-parser": "^5.10.0",
                 "php": ">=8.4"
             },
             "require-dev": {
-                "phpunit/phpunit": "^13.0"
+                "phpunit/phpunit": "^13.5.2"
             },
             "type": "library",
             "extra": {
@@ -3891,7 +3967,7 @@
             "support": {
                 "issues": "https://github.com/sebastianbergmann/complexity/issues",
                 "security": "https://github.com/sebastianbergmann/complexity/security/policy",
-                "source": "https://github.com/sebastianbergmann/complexity/tree/6.0.0"
+                "source": "https://github.com/sebastianbergmann/complexity/tree/6.0.1"
             },
             "funding": [
                 {
@@ -3905,14 +3981,10 @@
                 {
                     "url": "https://thanks.dev/u/gh/sebastianbergmann",
                     "type": "thanks_dev"
-                },
-                {
-                    "url": "https://tidelift.com/funding/github/packagist/sebastian/complexity",
-                    "type": "tidelift"
                 }
             ],
-            "time": "2026-02-06T04:41:32+00:00",
-            "published-time": "2026-02-06T04:41:49+00:00"
+            "time": "2026-12-15T13:30:35+00:00",
+            "published-time": "2026-12-15T13:31:08+00:00"
         },
         {
             "name": "sebastian/diff",
@@ -5753,6 +5825,95 @@
             "published-time": "2026-11-04T11:25:31+00:00"
         },
         {
+            "name": "symfony/var-dumper",
+            "version": "v8.2.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/symfony/var-dumper.git",
+                "reference": "83dab7c8b27fd78a4394c5ae91411003bf9a5252"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/symfony/var-dumper/zipball/83dab7c8b27fd78a4394c5ae91411003bf9a5252",
+                "reference": "83dab7c8b27fd78a4394c5ae91411003bf9a5252",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=8.4.1",
+                "symfony/polyfill-mbstring": "^1.0"
+            },
+            "conflict": {
+                "symfony/console": "<8.2",
+                "symfony/error-handler": "<7.4"
+            },
+            "require-dev": {
+                "symfony/console": "^8.2",
+                "symfony/http-kernel": "^7.4|^8.0",
+                "symfony/messenger": "^7.4|^8.0",
+                "symfony/process": "^7.4|^8.0",
+                "symfony/uid": "^7.4|^8.0",
+                "twig/twig": "^3.12|^4.0"
+            },
+            "bin": [
+                "Resources/bin/var-dump-server"
+            ],
+            "type": "library",
+            "autoload": {
+                "files": [
+                    "Resources/functions/dump.php"
+                ],
+                "psr-4": {
+                    "Symfony\\Component\\VarDumper\\": ""
+                },
+                "exclude-from-classmap": [
+                    "/Tests/"
+                ]
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Nicolas Grekas",
+                    "email": "p@tchwork.com"
+                },
+                {
+                    "name": "Symfony Community",
+                    "homepage": "https://symfony.com/contributors"
+                }
+            ],
+            "description": "Provides mechanisms for walking through any arbitrary PHP variable",
+            "homepage": "https://symfony.com",
+            "keywords": [
+                "debug",
+                "dump"
+            ],
+            "support": {
+                "source": "https://github.com/symfony/var-dumper/tree/v8.2.1"
+            },
+            "funding": [
+                {
+                    "url": "https://symfony.com/sponsor",
+                    "type": "custom"
+                },
+                {
+                    "url": "https://github.com/fabpot",
+                    "type": "github"
+                },
+                {
+                    "url": "https://github.com/nicolas-grekas",
+                    "type": "github"
+                },
+                {
+                    "url": "https://tidelift.com/funding/github/packagist/symfony/symfony",
+                    "type": "tidelift"
+                }
+            ],
+            "time": "2026-11-28T16:34:09+00:00",
+            "published-time": "2026-12-10T12:18:55+00:00"
+        },
+        {
             "name": "symfony/var-exporter",
             "version": "v8.2.0",
             "source": {
@@ -6202,16 +6363,16 @@
         },
         {
             "name": "tkotosz/turnout-viewer",
-            "version": "0.1.0",
+            "version": "0.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/tkotosz/turnout-viewer.git",
-                "reference": "9f253b3aa7fb277f1c8d6a06015926314bfe94c9"
+                "reference": "111f1dc990f6c0581d5d040ca137b451be00396a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/tkotosz/turnout-viewer/zipball/9f253b3aa7fb277f1c8d6a06015926314bfe94c9",
-                "reference": "9f253b3aa7fb277f1c8d6a06015926314bfe94c9",
+                "url": "https://api.github.com/repos/tkotosz/turnout-viewer/zipball/111f1dc990f6c0581d5d040ca137b451be00396a",
+                "reference": "111f1dc990f6c0581d5d040ca137b451be00396a",
                 "shasum": ""
             },
             "require": {
@@ -6253,10 +6414,10 @@
             ],
             "support": {
                 "issues": "https://github.com/tkotosz/turnout-viewer/issues",
-                "source": "https://github.com/tkotosz/turnout-viewer/tree/0.1.0"
+                "source": "https://github.com/tkotosz/turnout-viewer/tree/0.2.0"
             },
-            "time": "2026-12-13T15:12:47+00:00",
-            "published-time": "2026-12-13T15:37:18+00:00"
+            "time": "2026-12-15T22:54:59+00:00",
+            "published-time": "2026-12-15T22:55:03+00:00"
         },
         {
             "name": "webmozart/assert",
