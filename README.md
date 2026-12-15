@@ -202,6 +202,12 @@ application", explain):
   session lasting from one request to the next), and `write.php`'s documents. On SQLite in memory
   (`TestDatabase`), each test in a transaction rolled back after it.
 
+`tests/Architecture/ConventionsTest.php` checks the conventions above, as PHPUnit tests: every use
+case has its feature and its context, every context is listed in `behat.php`, every endpoint is
+named in `Api` and every command in `Cli`, and each has its port test (the database commands run
+no use case: they are listed there as exceptions, tested end to end). A failure names the file to
+add or the line to write.
+
 `tests/Architecture/Layers.php` keeps the layers apart: the domain, the application and the adapters
 may use only what is listed for them (dependencies point inward; any other package, or a PHP class
 like `PDO`, has to be added to the list), the domain and the application use no HTTP and no console,

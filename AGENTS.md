@@ -49,6 +49,11 @@ See `README.md` for what it is and how to run and test it.
   - the in-memory `Users` and `Passwords` against the SQLite ones (`tests/Contract/`): the same
     cases;
   - end to end through the booted project (`tests/EndToEnd/`): a few, for what needs it.
+  The conventions are tested too (`tests/Architecture/ConventionsTest.php`, PHPUnit): every use
+  case has its feature and its context, every context is listed in `behat.php`, every endpoint is
+  named in `Api` and every command in `Cli`, and each has its port test (the database commands,
+  running no use case, are listed as exceptions there, with the reason); a failure names the file
+  to add or the line to write.
 - A field holding a secret is named so the trace recorder masks it (`password`,
   `confirmPassword`, `token`, …: see the library's tracing docs).
 - The viewer's end-to-end run is started on the documents `php write.php <folder>` writes (the
@@ -56,3 +61,36 @@ See `README.md` for what it is and how to run and test it.
   again), and draws the `example-*` pictures from them. A change here that changes what the viewer
   shows needs those documents and the viewer's unit-test fixture written again (see the viewer's
   README) and those pictures redrawn (`npm run e2e -- --docs` in the viewer).
+
+## Finding your way
+
+Read the application's shape and its runs as text before opening files:
+
+- `vendor/bin/turnout map`: every route and console command, one block each: its stages with
+  their file and line, a use case's steps inline in brackets (shown once; by name where used
+  again), the errors each stage gives, what answers them, and `⚡` on a stage that may throw.
+  `turnout map <text>` shows only the routes and commands whose name, path or class holds the
+  text (`turnout map SignUp`); `--no-files` leaves the files out.
+- `vendor/bin/turnout runs`: the runs kept in `var/traces/` (`php write.php` keeps a few), newest
+  first, one line each: when, the label, the outcome (a value, which error, or broken) and the
+  stage that broke. `--failed` shows the failed runs only.
+- `vendor/bin/turnout run <id>`: one run, stage by stage, nested stages indented, each with its
+  rail and its time, its values when the run kept them (long ones cut, `--full` for all), and
+  where a stage threw, the exception with its file and line.
+- `runs` and `run` take `--traces <folder>` for runs kept elsewhere (the folder `TURNOUT_TRACES`
+  names, a server's, a CI run's).
+- `vendor/bin/turnout view`: the same on boards, in the browser, for a person to look at.
+
+## Pitfalls
+
+Each with what to do instead. Add one when you find it; one fixed in Turnout leaves the list.
+
+- PHPStan reads no `@param` PHPDoc on an arrow function, so a handler typed there loses what the
+  PHPDoc said (`Invalid<InvalidValue>` read as `Invalid`). A handler taking `Invalid<X>`, or
+  anything only PHPDoc can say, is a class with a typed `__invoke()` (`ReportInvalid`), or a named
+  function.
+- `Pipeline::validateAll()` gives each part's value with its type widened: a part giving a
+  `non-empty-string` arrives as `string`. The step after it takes the wider type, and checks the
+  value again where the narrower one matters (a value object's `from()`).
+- PHPStan's result cache, kept from another PHP version, hides errors. After switching PHP
+  versions, run `vendor/bin/phpstan clear-result-cache` before `vendor/bin/phpstan analyse`.
