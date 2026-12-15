@@ -139,7 +139,7 @@ Pipeline::for(SignUpInput::class, 'Sign up command')   // users:sign-up <name> <
 | `users:import <file>` | `ImportUsers` | a JSON file read into `Import` as the endpoint reads the body (`{"rows": [...]}`); a file it cannot read, the invalid rows |
 | `db:migrate` | none | the database's tables made, the migrations not run yet run in order |
 | `db:seed` | none | the sample users added: ada and alan |
-| `users:delete-matching <prefix> [--yes]` | `DeleteMatchingUsers` | a step that asks in the middle of its work (`#[Effects]`): the users that match listed, then confirmed on the terminal (`AnswersQuestions`) or by `--yes`; its progress drawn as a bar; without a terminal and `--yes`, nothing deleted (exit code 2) |
+| `users:delete-matching <prefix> [--yes]` | `DeleteMatchingUsers` | a step that asks in the middle of its work (`#[Effects]`): the users that match listed, then confirmed on the terminal (`AnswersQuestions`) or by the command's own `--yes` (its input class declares it); its progress drawn as a bar; without a terminal and `--yes`, nothing asked and nothing deleted (exit code 2) |
 
 `DeleteMatchingUsers` asks its question as a value
 (`yield from Ask::for(new ConfirmDeletion($names, $ids))`) and knows nothing of who answers. Over

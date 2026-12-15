@@ -10,7 +10,12 @@ use Symfony\Component\Console\Application;
 use Symfony\Component\Console\Tester\ApplicationTester;
 use Turnout\Demo\Tests\TestDatabase;
 use Turnout\Kernel;
+use Turnout\Testing\CommandLines;
 use Turnout\Trace\Traces;
+
+use function Safe\exec;
+use function Safe\json_decode;
+use function Safe\mkdir;
 
 /** The console commands as `vendor/bin/turnout` runs them: the project booted, the command line given. */
 final class ConsoleTest extends TestCase
@@ -68,7 +73,8 @@ final class ConsoleTest extends TestCase
             ['command' => 'users:delete-matching', 'prefix' => 'a'],
             ['capture_stderr_separately' => true],
         ));
-        self::assertStringContainsString('Delete these 2 users?', $tester->getDisplay());
+        self::assertStringContainsString('Delete these 2 users?', $tester->getErrorOutput());
+        self::assertStringNotContainsString('Delete these', $tester->getDisplay(), 'asked on the error output');
         self::assertStringContainsString('[OK] Deleted 2 users: ada, alan', $tester->getDisplay());
         self::assertStringContainsString(
             'Deleting users 2/2 [============================] 100%',
@@ -98,6 +104,34 @@ final class ConsoleTest extends TestCase
             ['interactive' => false],
         ));
         self::assertStringContainsString('[OK] Deleted 2 users', $tester->getDisplay());
+    }
+
+    public function testRunWithoutATerminalNothingIsAskedAndNothingDeleted(): void
+    {
+        $folder = sys_get_temp_dir() . '/turnout-demo-' . bin2hex(random_bytes(4));
+        mkdir($folder);
+        $environment = ['DATABASE_PATH' => $folder . '/demo.sqlite', 'TURNOUT_TRACES' => $folder . '/traces'];
+        $root = dirname(__DIR__, 2);
+        $turnout = [PHP_BINARY, $root . '/vendor/bin/turnout'];
+        try {
+            CommandLines::process([...$turnout, 'db:migrate'], $root, $environment);
+            CommandLines::process([...$turnout, 'db:seed'], $root, $environment);
+
+            // as an agent or cron runs it: the standard input closed, no -n
+            $ran = CommandLines::process([...$turnout, 'users:delete-matching', 'a'], $root, $environment);
+            $listed = CommandLines::process([...$turnout, 'users:list', '--format', 'json'], $root, $environment);
+        } finally {
+            exec('rm -rf ' . escapeshellarg($folder));
+        }
+
+        self::assertSame(2, $ran->code);
+        self::assertStringNotContainsString('Delete these', $ran->output . $ran->errors, 'not asked');
+        self::assertStringContainsString('none deleted: answer yes, or pass --yes', $ran->errors);
+        self::assertSame(
+            ['ada <ada@example.com>', 'alan <alan@example.org>'],
+            json_decode($listed->output, true),
+            'nothing deleted',
+        );
     }
 
     public function testTheDatabaseIsMadeAndTheSampleUsersAdded(): void
