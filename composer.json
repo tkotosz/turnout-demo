@@ -31,7 +31,7 @@
         "tkotosz/turnout-opentelemetry": "^0.1",
         "tkotosz/turnout-phpstan": "^0.4",
         "tkotosz/turnout-schemas": "^0.2",
-        "tkotosz/turnout-viewer": "^0.5",
+        "tkotosz/turnout-viewer": "^0.6",
         "webmozart/assert": "^2.0"
     },
     "autoload": {

@@ -281,7 +281,7 @@ its route, with the pipeline's document beside them; passwords, tokens and cooki
 `vendor/bin/turnout view` (on http://127.0.0.1:8070) draws the application and replays the runs.
 The viewer alone, started on the folder, replays them too: `vendor/bin/turnout-viewer var/traces`.
 `vendor/bin/turnout plan` (on http://127.0.0.1:8071) plans a new pipeline on a board from the
-demo's components, then writes it as code.
+demo's components and new types, then writes it as code, with its test stubs.
 
 ### Spans
 

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "f2d8ee81fa06d30f17e6465006fb03d7",
+    "content-hash": "4e9cba9174ca6b07adf939335db1bcec",
     "packages": [
         {
             "name": "cuyz/valinor",
@@ -7191,16 +7191,16 @@
         },
         {
             "name": "tkotosz/turnout-viewer",
-            "version": "0.5.0",
+            "version": "0.6.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/tkotosz/turnout-viewer.git",
-                "reference": "d0b068aef2f55dcc9f391fbb02eca3fff81866e0"
+                "reference": "0c6282be3e8744e9284300b60f65d796126f28b2"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/tkotosz/turnout-viewer/zipball/d0b068aef2f55dcc9f391fbb02eca3fff81866e0",
-                "reference": "d0b068aef2f55dcc9f391fbb02eca3fff81866e0",
+                "url": "https://api.github.com/repos/tkotosz/turnout-viewer/zipball/0c6282be3e8744e9284300b60f65d796126f28b2",
+                "reference": "0c6282be3e8744e9284300b60f65d796126f28b2",
                 "shasum": ""
             },
             "require": {
@@ -7246,10 +7246,10 @@
             ],
             "support": {
                 "issues": "https://github.com/tkotosz/turnout-viewer/issues",
-                "source": "https://github.com/tkotosz/turnout-viewer/tree/0.5.0"
+                "source": "https://github.com/tkotosz/turnout-viewer/tree/0.6.0"
             },
-            "time": "2026-12-16T01:08:03+00:00",
-            "published-time": "2026-12-16T01:09:51+00:00"
+            "time": "2026-12-16T09:34:22+00:00",
+            "published-time": "2026-12-16T09:34:32+00:00"
         },
         {
             "name": "webmozart/assert",
