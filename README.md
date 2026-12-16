@@ -351,10 +351,9 @@ php write.php                              # a few requests' runs, kept in var/t
 the booted application, its services at hand: on its own container, `config/services.php` with
 the database; with `--services tests/services.php`, on the test container's definitions laid over
 it (the in-memory adapters). `run(SignUp::class, …)` runs a use case and sums its run up. The
-viewer (`turnout view`) has the same as a scratchpad beside the board, and "Try" to put a
-scenario together from the steps `features/` uses, run it with Behat on the test container and
-replay its runs at once ("Try from here" on an example run, "Copy as scenario" to paste it into a
-feature).
+viewer (`turnout view`) has "Try" to put a scenario together from the steps `features/` uses, run
+it with Behat on the test container and replay its runs at once ("Try from here" on an example
+run, "Copy as scenario" to paste it into a feature).
 
 ## License
 
