@@ -8,8 +8,8 @@
         "nyholm/psr7": "^1.8",
         "thecodingmachine/safe": "^3.5",
         "tkotosz/no-throw": "^1.0",
-        "tkotosz/turnout": "^0.9",
-        "tkotosz/turnout-pipeline": "^0.5",
+        "tkotosz/turnout": "^0.10",
+        "tkotosz/turnout-pipeline": "^0.6",
         "tkotosz/types": "^1.0"
     },
     "require-dev": {
@@ -31,7 +31,7 @@
         "tkotosz/turnout-opentelemetry": "^0.1",
         "tkotosz/turnout-phpstan": "^0.4",
         "tkotosz/turnout-schemas": "^0.2",
-        "tkotosz/turnout-viewer": "^0.4",
+        "tkotosz/turnout-viewer": "^0.5",
         "webmozart/assert": "^2.0"
     },
     "autoload": {
