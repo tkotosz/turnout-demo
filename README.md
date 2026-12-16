@@ -343,7 +343,11 @@ vendor/bin/phpstan analyse                 # level max, strict rules, Turnout's 
 vendor/bin/phpcs                           # code style: PSR-12, classes imported with use (vendor/bin/phpcbf fixes what it can)
 
 php write.php                              # a few requests' runs, kept in var/traces, for the viewer (on a database in memory)
+TURNOUT_EXAMPLES=1 vendor/bin/behat        # the tests' runs kept as examples, in var/examples/ (see Example runs)
+vendor/bin/turnout view                    # http://127.0.0.1:8070: the pipelines drawn, the runs and the examples replayed
 ```
+
+Without `TURNOUT_EXAMPLES`, the tests keep no runs, and the viewer lists no examples.
 
 `vendor/bin/turnout shell` (PsySH, `psy/psysh`, is required for development) opens a prompt on
 the booted application, its services at hand: on its own container, `config/services.php` with
