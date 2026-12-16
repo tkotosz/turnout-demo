@@ -303,8 +303,7 @@ The OpenTelemetry SDK is a development package here (`open-telemetry/sdk`), set 
 demo makes no spans. The tests leave them out (`tests/services.php`, and the end-to-end tests'
 kernels). An application sends them to its monitoring over OTLP instead, the provider made from
 the `OTEL_*` variables (`.env` sets `OTEL_SERVICE_NAME`): see turnout-opentelemetry's
-documentation, "Setting it up". Until the package is on Packagist, `composer.json` takes it from
-its GitHub repository.
+documentation, ["Setting it up"](https://turnout-opentelemetry.readthedocs.io/).
 
 ## On the command line
 

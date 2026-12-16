@@ -51,10 +51,5 @@
             "dealerdirect/phpcodesniffer-composer-installer": false,
             "tbachert/spi": false
         }
-    },
-    "repositories": [{
-        "name": "turnout-opentelemetry",
-        "type": "vcs",
-        "url": "https://github.com/tkotosz/turnout-opentelemetry"
-    }]
+    }
 }

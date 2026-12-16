@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "53f6b6b9509949cdb4d397588acdf8f4",
+    "content-hash": "f2d8ee81fa06d30f17e6465006fb03d7",
     "packages": [
         {
             "name": "cuyz/valinor",
@@ -7028,7 +7028,7 @@
             "version": "0.1.1",
             "source": {
                 "type": "git",
-                "url": "git@github.com:tkotosz/turnout-opentelemetry.git",
+                "url": "https://github.com/tkotosz/turnout-opentelemetry.git",
                 "reference": "bdb60a7278b4079ab959be571153417a31be81c9"
             },
             "dist": {
@@ -7064,14 +7064,7 @@
                     "Turnout\\OpenTelemetry\\": "src/"
                 }
             },
-            "autoload-dev": {
-                "psr-4": {
-                    "Turnout\\OpenTelemetry\\Tests\\": "tests/"
-                },
-                "files": [
-                    "tests/Fixtures/functions.php"
-                ]
-            },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -7083,7 +7076,12 @@
                 "tracing",
                 "turnout"
             ],
-            "time": "2026-12-16T01:28:26+00:00"
+            "support": {
+                "issues": "https://github.com/tkotosz/turnout-opentelemetry/issues",
+                "source": "https://github.com/tkotosz/turnout-opentelemetry/tree/0.1.1"
+            },
+            "time": "2026-12-16T01:28:26+00:00",
+            "published-time": "2026-12-16T08:23:01+00:00"
         },
         {
             "name": "tkotosz/turnout-phpstan",
