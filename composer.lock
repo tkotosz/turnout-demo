@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "bd5ac1070ffdaff19e8c5f0f6f5793fc",
+    "content-hash": "ab4a230a87e6d736d32c10b2cf764f9b",
     "packages": [
         {
             "name": "cuyz/valinor",
@@ -1683,16 +1683,16 @@
         },
         {
             "name": "tkotosz/turnout",
-            "version": "0.13.0",
+            "version": "0.14.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/tkotosz/turnout.git",
-                "reference": "d03233710f3f40f89a9e3d22f41624da6630be3d"
+                "reference": "e2e62244ad17cbbe4f5927fcc5bd4baa9438630e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/tkotosz/turnout/zipball/d03233710f3f40f89a9e3d22f41624da6630be3d",
-                "reference": "d03233710f3f40f89a9e3d22f41624da6630be3d",
+                "url": "https://api.github.com/repos/tkotosz/turnout/zipball/e2e62244ad17cbbe4f5927fcc5bd4baa9438630e",
+                "reference": "e2e62244ad17cbbe4f5927fcc5bd4baa9438630e",
                 "shasum": ""
             },
             "require": {
@@ -1726,12 +1726,12 @@
                 "symfony/var-dumper": "^5.4.40 || ^6.4.8 || ^7.0.8 || ^8.0",
                 "tkotosz/turnout-phpstan": "^0.4",
                 "tkotosz/turnout-schemas": "^0.3",
-                "tkotosz/turnout-viewer": "^0.9"
+                "tkotosz/turnout-viewer": "^0.10"
             },
             "suggest": {
                 "nyholm/psr7": "A PSR-7/17 implementation, found by php-http/discovery (or guzzlehttp/psr7, laminas/laminas-diactoros)",
                 "psy/psysh": "The PHP prompt `turnout shell` opens in a project (for development: composer require --dev), with symfony/var-dumper 5.4.40, 6.4.8, 7.0.8 or later on PHP 8.4",
-                "tkotosz/turnout-viewer": "The viewer of the pipelines and their runs, which `turnout view` starts, trying scenarios with Behat too (^0.9, for development: composer require --dev)"
+                "tkotosz/turnout-viewer": "The viewer of the pipelines and their runs, which `turnout view` starts, trying scenarios with Behat too (^0.10, for development: composer require --dev)"
             },
             "bin": [
                 "bin/turnout"
@@ -1749,10 +1749,10 @@
             "description": "A web framework on Turnout's typed two-track pipelines: an application as one pipeline from request to response, console commands as pipelines (Symfony Console) and command-line applications of their own, a kernel and a container for projects, and its tools: serve, export, view (with tkotosz/turnout-viewer), map, runs and run, the application and its runs as text, shell, a PHP prompt in the project (with psy/psysh)",
             "support": {
                 "issues": "https://github.com/tkotosz/turnout/issues",
-                "source": "https://github.com/tkotosz/turnout/tree/0.13.0"
+                "source": "https://github.com/tkotosz/turnout/tree/0.14.1"
             },
-            "time": "2026-12-16T17:22:19+00:00",
-            "published-time": "2026-12-16T17:22:34+00:00"
+            "time": "2026-12-16T21:11:58+00:00",
+            "published-time": "2026-12-16T21:21:40+00:00"
         },
         {
             "name": "tkotosz/turnout-pipeline",
@@ -7191,16 +7191,16 @@
         },
         {
             "name": "tkotosz/turnout-viewer",
-            "version": "0.9.0",
+            "version": "0.10.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/tkotosz/turnout-viewer.git",
-                "reference": "26a1c17e682561ea3876f454743a0ed6140bea77"
+                "reference": "6cf19b9bfa06276f76aac4793993ef7be4071b0b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/tkotosz/turnout-viewer/zipball/26a1c17e682561ea3876f454743a0ed6140bea77",
-                "reference": "26a1c17e682561ea3876f454743a0ed6140bea77",
+                "url": "https://api.github.com/repos/tkotosz/turnout-viewer/zipball/6cf19b9bfa06276f76aac4793993ef7be4071b0b",
+                "reference": "6cf19b9bfa06276f76aac4793993ef7be4071b0b",
                 "shasum": ""
             },
             "require": {
@@ -7242,10 +7242,10 @@
             ],
             "support": {
                 "issues": "https://github.com/tkotosz/turnout-viewer/issues",
-                "source": "https://github.com/tkotosz/turnout-viewer/tree/0.9.0"
+                "source": "https://github.com/tkotosz/turnout-viewer/tree/0.10.0"
             },
-            "time": "2026-12-16T16:57:19+00:00",
-            "published-time": "2026-12-16T16:57:29+00:00"
+            "time": "2026-12-16T21:04:13+00:00",
+            "published-time": "2026-12-16T21:04:21+00:00"
         },
         {
             "name": "webmozart/assert",
